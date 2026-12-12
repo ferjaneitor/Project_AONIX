@@ -1,5 +1,26 @@
 # 15 — Reglas de optimización
 
+<!-- estado:inicio -->
+> **Estado de implementación** — revisado el 2026-12-11.
+>
+> Vigente. Implementado un MVP con 4 transformaciones.
+>
+> | Sección o regla | Estado | Nota |
+> |-----------------|--------|------|
+> | Transformaciones legítimas | 🟡 | A.1, A.3, B.1, E.1 (ver docs/23) |
+> | Transformaciones prohibidas | ✅ | Imposibles por tipos |
+> | Garantía de preservación | 🟡 | Equivalencia contra el original: exhaustiva ≤ 16 entradas, muestreo de 4 096 por encima (H-10) |
+> | Pipeline — orden "eliminaciones primero" | ⚠️ | El código aplica A.3, B.1, E.1 y después A.1 |
+> | Pipeline — punto fijo, retroceso ante regresión | ✅ | Tope de 1 000 iteraciones |
+> | Memoria de optimización | 🟡 | Solo `OptReport.log` en memoria del proceso |
+> | Conservación de etiquetas y grupos | ❌ | H-05 |
+> | Optimización temporal | ⬜ | — |
+>
+> ✅ implementado · 🟡 parcial · ❌ el código lo incumple · ⬜ sin implementar · ⏸ en pausa · ⚠️ texto desactualizado
+>
+> Ver también: [Optimizador — interno](interno.md) · [hallazgos](../../revision/2026-12/02-hallazgos.md).
+<!-- estado:fin -->
+
 > **Documento normativo.** Define qué es optimización en AONIX, qué transformaciones son legítimas, qué garantías deben preservarse, qué se mide, cómo se decide reemplazar el oficial activo, y qué hacer cuando una optimización falla.
 
 ## Principio
@@ -40,7 +61,7 @@ Cada transformación tiene **precondición**, **efecto** y **garantía de preser
 ### Eliminaciones
 
 - **Eliminación de señales muertas.** Precondición: una señal no alcanza ninguna salida del circuito. Efecto: eliminar la señal y sus compuertas productoras si no alimentan otra salida viva. Garantía: comportamiento idéntico en toda entrada.
-- **Eliminación de compuertas redundantes.** Precondición: una compuerta produce un valor demostrablemente equivalente a otra señal ya disponible (por ejemplo, AND(x, x) ≡ x; AND(x, NOT x) ≡ 0). Efecto: redirigir los consumidores a la señal equivalente, eliminando la compuerta redundante y, si procede, propagando la eliminación (ver categoría A de [23 — Transformaciones del optimizador](23-optimizer-transformations.md)). En Fase 1, "constante" es propiedad emergente del análisis algebraico, no `SignalReference` primitiva: el optimizador transforma el grafo, no introduce nodos constantes. Garantía: comportamiento idéntico.
+- **Eliminación de compuertas redundantes.** Precondición: una compuerta produce un valor demostrablemente equivalente a otra señal ya disponible (por ejemplo, AND(x, x) ≡ x; AND(x, NOT x) ≡ 0). Efecto: redirigir los consumidores a la señal equivalente, eliminando la compuerta redundante y, si procede, propagando la eliminación (ver categoría A de [23 — Transformaciones del optimizador](23-transformaciones.md)). En Fase 1, "constante" es propiedad emergente del análisis algebraico, no `SignalReference` primitiva: el optimizador transforma el grafo, no introduce nodos constantes. Garantía: comportamiento idéntico.
 - **Eliminación de doble negación.** Precondición: `NOT(NOT(x))`. Efecto: reemplazar por `x`. Garantía: idéntica.
 
 ### Aplicación de leyes booleanas (preservan comportamiento por definición)
@@ -131,7 +152,7 @@ Cuando un circuito candidato pasa verificación inicial, el coordinador invoca e
 
 ## Memoria de optimización
 
-Toda transformación aplicada se registra en la **memoria de optimización** (ver [05](05-memory-system.md) y [18](18-operational-vs-non-operational-memory.md)) con:
+Toda transformación aplicada se registra en la **memoria de optimización** (ver [05](../memoria/05-sistema-de-memorias.md) y [18](../memoria/18-operativa-vs-no-operativa.md)) con:
 
 - Hash antes y hash después.
 - Tipo de transformación aplicada.
@@ -176,13 +197,13 @@ Si en el futuro se introducen heurísticas dependientes de azar (ej. orden aleat
 
 El circuito optimizado solo reemplaza al oficial activo si:
 
-1. Pasa la puerta de aceptación funcional (ver [13](13-circuit-acceptance.md)).
-2. **Mejora estricta** según `ranking_order` de la tarea (ver [13](13-circuit-acceptance.md) §28).
-3. No introduce regresión (ver [13](13-circuit-acceptance.md) §27 y [14](14-circuit-rejection.md) §L1.8).
-4. Pasa la puerta de promoción del coordinador (ver [14](14-circuit-rejection.md) §L4).
+1. Pasa la puerta de aceptación funcional (ver [13](../../arquitectura/13-aceptacion.md)).
+2. **Mejora estricta** según `ranking_order` de la tarea (ver [13](../../arquitectura/13-aceptacion.md) §28).
+3. No introduce regresión (ver [13](../../arquitectura/13-aceptacion.md) §27 y [14](../../arquitectura/14-rechazo.md) §L1.8).
+4. Pasa la puerta de promoción del coordinador (ver [14](../../arquitectura/14-rechazo.md) §L4).
 5. El reemplazo es **atómico transaccional**.
 
-La versión anterior se archiva en memoria histórica (ver [19](19-versioning-policy.md)).
+La versión anterior se archiva en memoria histórica (ver [19](../memoria/19-versionado.md)).
 
 ## Política de descarte de optimizaciones
 
@@ -220,4 +241,4 @@ Nada de esto cambia las reglas absolutas: la IA puede aprender a sugerir transfo
 - Un circuito que falla una prueba que el original superaba.
 - Un circuito que mejora métricas pero pierde semántica de señal etiquetada (ej. la salida `carry` deja de comportarse como acarreo).
 - Un circuito cuyo hash canónico se calcule mal por una transformación parcial.
-- Un circuito visualmente "agrupado" que sugiera primitivas falsas (la visualización no toca el grafo; ver [09](09-visualization-vulkan.md)).
+- Un circuito visualmente "agrupado" que sugiera primitivas falsas (la visualización no toca el grafo; ver [09](../visualizacion/09-visualizacion-vulkan.md)).

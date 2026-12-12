@@ -1,5 +1,24 @@
 # 11 — Hoja de ruta por fases
 
+<!-- estado:inicio -->
+> **Estado de implementación** — revisado el 2026-12-11.
+>
+> Vigente como plan; varias afirmaciones están desactualizadas. Estado real de cada fase en el progreso.
+>
+> | Sección o regla | Estado | Nota |
+> |-----------------|--------|------|
+> | Fase 0 "en curso" | ⚠️ | Cerrada |
+> | Fases 1–6 | 🟡 | Implementadas, pero los criterios de las Fases 2, 5 y 6 se validaron con circuitos de 1 bit en lugar de 4 y 8 bits (H-20) |
+> | Fase 2 — "N ≤ 12 por defecto" | ⚠️ | El código usa 20 (H-27) |
+> | Fase 7 | ⏸ | En pausa por la revisión estructural |
+> | Fases 8–14 | ⬜ | — |
+> | "Decisiones pendientes… antes de Fase 1" | ⚠️ | 1 tomada para `.aoncir` (TOML, T-01; `.aonclg` sigue pendiente), 2 tomada (archivos planos, T-09), 4 tomada (workspace, T-02); 3, 5, 6, 7 siguen pendientes |
+>
+> ✅ implementado · 🟡 parcial · ❌ el código lo incumple · ⬜ sin implementar · ⏸ en pausa · ⚠️ texto desactualizado
+>
+> Ver también: [Progreso](progreso.md) · [Decisiones](decisiones.md) · [Plan de migración](../revision/2026-12/05-plan-de-migracion.md) · [hallazgos](../revision/2026-12/02-hallazgos.md).
+<!-- estado:fin -->
+
 ## Filosofía del roadmap
 
 AONIX es un sistema grande, pero **no se construye todo a la vez**. La hoja de ruta organiza el trabajo en fases con entregables verificables, cada una con valor independiente. Una fase termina cuando sus entregables pasan tests y son utilizables, no antes.
@@ -37,8 +56,8 @@ Las fases pueden **solaparse parcialmente** si tienen dependencias compatibles. 
 **Entregables:**
 
 - `README.md` raíz.
-- `docs/00-vision.md` a `docs/11-roadmap.md`.
-- `docs/glossary.md`.
+- `docs/proyecto/00-vision.md` a `docs/proyecto/11-roadmap.md`.
+- `docs/proyecto/glosario.md`.
 - Memoria persistente del proyecto (perfil del usuario, reglas absolutas, stack).
 - Estructura inicial del workspace Cargo.
 
@@ -89,7 +108,7 @@ Las fases pueden **solaparse parcialmente** si tienen dependencias compatibles. 
 
 1. `crate aonix-validate`:
    - Lista enumerable de acciones permitidas.
-   - Reglas de validación (ver [08 — Acciones](08-actions-and-rewards.md)).
+   - Reglas de validación (ver [08 — Acciones](../subsistemas/validador/08-acciones-y-recompensas.md)).
    - Cálculo de acciones legales dado un estado.
 2. `crate aonix-verify` (versión inicial):
    - Verificación exhaustiva para entradas ≤ N (configurable, por defecto N ≤ 12).
@@ -253,7 +272,7 @@ Las fases pueden **solaparse parcialmente** si tienen dependencias compatibles. 
 **Entregables:**
 
 1. `crate aonix-coord`:
-   - Implementación del ciclo descrito en [10 — Coordinador](10-coordinator.md).
+   - Implementación del ciclo descrito en [10 — Coordinador](../subsistemas/coordinador/10-coordinador.md).
    - Soporte para múltiples agentes (humano CLI, búsqueda exhaustiva baseline, agente externo conectado).
    - Cierre limpio con persistencia completa.
 

@@ -1,5 +1,23 @@
 # 02 — Arquitectura por capas
 
+<!-- estado:inicio -->
+> **Estado de implementación** — revisado el 2026-12-11.
+>
+> Vigente como norma de responsabilidades. La sección de mapeo a crates está desactualizada.
+>
+> | Sección o regla | Estado | Nota |
+> |-----------------|--------|------|
+> | Capas 1, 2, 4–9 | 🟡 | Implementadas; detalle en el README de arquitectura |
+> | Capas 3, 10–15 | ⬜ | — |
+> | Capa 5 — modos 1 y 2 (y tabla exhaustiva) | ✅ | Modos 3–6 sin implementar |
+> | Regla de dependencia 6 (solo el coordinador muta la memoria canónica, vía verificador) | ❌ | `MemoryStore::promote` es público y no verifica (H-01) |
+> | "Implementación en Rust (mapeo previsto)" | ⚠️ | El workspace real tiene `aonix-test`, `aonix-opt` y la facade `aonix`, que no aparecen; y aún no tiene `aonix-curriculum`, `aonix-trans-*`, `aonix-vis`, `aonix-audit`, `aonix-coord` |
+>
+> ✅ implementado · 🟡 parcial · ❌ el código lo incumple · ⬜ sin implementar · ⏸ en pausa · ⚠️ texto desactualizado
+>
+> Ver también: [Arquitectura implementada](README.md) · [hallazgos](../revision/2026-12/02-hallazgos.md).
+<!-- estado:fin -->
+
 ## Vista general
 
 AONIX está organizado en **15 capas funcionales**. Cada capa tiene una responsabilidad delimitada, una interfaz formal y dependencias explícitas. La separación es deliberada: cualquier módulo puede evolucionar, reescribirse o sustituirse sin invadir las responsabilidades de otros.
@@ -62,7 +80,7 @@ Esta capa **no contiene** lógica de simulación, validación ni visualización.
 
 **Responsabilidad:** serializar y deserializar circuitos en su forma oficial activa.
 
-Ver [03 — Formato `.aoncir`](03-format-aoncir.md) para la especificación completa.
+Ver [03 — Formato `.aoncir`](../formatos/aoncir/03-especificacion.md) para la especificación completa.
 
 Funciones clave:
 
@@ -75,7 +93,7 @@ Funciones clave:
 
 **Responsabilidad:** serializar contexto de aprendizaje para IA sin contaminar la verdad técnica.
 
-Ver [04 — Formato `.aonclg`](04-format-aonclg.md).
+Ver [04 — Formato `.aonclg`](../formatos/aonclg/04-especificacion.md).
 
 Es **separable** del `.aoncir`: un circuito puede tener un `.aoncir` sin `.aonclg`, pero todo `.aonclg` referencia un `.aoncir` existente.
 
@@ -158,7 +176,7 @@ Métricas:
 
 **Responsabilidad:** definir suites de prueba proporcionales al nivel.
 
-Ver [07 — Pruebas y verificación](07-testing-and-verification.md) para detalle.
+Ver [07 — Pruebas y verificación](../subsistemas/verificador/07-pruebas-y-verificacion.md) para detalle.
 
 Niveles de exigencia:
 
@@ -171,7 +189,7 @@ Niveles de exigencia:
 
 **Responsabilidad:** persistencia técnica multi-rol.
 
-Ver [05 — Sistema de memorias](05-memory-system.md) para los 10 tipos.
+Ver [05 — Sistema de memorias](../subsistemas/memoria/05-sistema-de-memorias.md) para los 10 tipos.
 
 Reglas absolutas:
 
@@ -183,7 +201,7 @@ Reglas absolutas:
 
 **Responsabilidad:** organizar el aprendizaje en niveles y definir cuándo se avanza.
 
-Ver [06 — Sistema curricular](06-curriculum.md).
+Ver [06 — Sistema curricular](../subsistemas/curriculo/06-sistema-curricular.md).
 
 Niveles 0 a 13 mínimos; extensible a pipeline, hazards, caches, multinúcleo en visión futura.
 
@@ -236,7 +254,7 @@ La IA **no responde con texto libre ambiguo**. Responde con **acciones formales*
 
 **No decide, no verifica, no altera.** Solo visualiza.
 
-Ver [09 — Visualización 2D con Vulkan](09-visualization-vulkan.md).
+Ver [09 — Visualización 2D con Vulkan](../subsistemas/visualizacion/09-visualizacion-vulkan.md).
 
 ## Capa 14 — Experimentación y auditoría
 
@@ -255,7 +273,7 @@ Guarda:
 
 **Responsabilidad:** orquestar todas las capas durante un episodio o tarea.
 
-Ver [10 — Coordinador central](10-coordinator.md).
+Ver [10 — Coordinador central](../subsistemas/coordinador/10-coordinador.md).
 
 **No es una IA.** No inventa soluciones. Aplica reglas formales.
 
@@ -290,4 +308,4 @@ crates/
 └── aonix-cli/          # Punto de entrada / interfaz
 ```
 
-Esta partición se discutirá en [11 — Hoja de ruta](11-roadmap.md). No es obligatoria desde la fase 1; puede consolidarse a medida que crece el código.
+Esta partición se discutirá en [11 — Hoja de ruta](../proyecto/11-roadmap.md). No es obligatoria desde la fase 1; puede consolidarse a medida que crece el código.

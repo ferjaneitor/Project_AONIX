@@ -1,5 +1,31 @@
 # 24 — Convenciones de etiquetas semánticas
 
+<!-- estado:inicio -->
+> **Estado de implementación** — revisado el 2026-12-11.
+>
+> Vigente. El catálogo de las categorías 1–7 está implementado; las reglas de conflicto y de nivel, no.
+>
+> | Sección o regla | Estado | Nota |
+> |-----------------|--------|------|
+> | Categorías 1–5 y 7 (26 etiquetas) | ✅ | `SemanticTag` |
+> | `clock_edge_marker` (reservada) | ✅ | El parser la rechaza, como debe |
+> | Categoría 6 (7 tipos de grupo) | ✅ | `SemanticGroupKind` |
+> | Categoría 8 y `instruction_bus` | ❌ | El parser los rechaza (H-26) |
+> | U.1 una etiqueta o vacío | ✅ | Por construcción |
+> | U.2 coherencia familia → etiqueta (warning) | ⬜ | No hay canal de warnings |
+> | U.3 conservación bajo optimización | ❌ | El optimizador borra grupos (H-05) |
+> | U.4 etiquetas en el hash | ✅ | — |
+> | U.6–U.7 `bit_position`, LSB-first | ✅ | — |
+> | C.1 conflictos directos | ✅ | Imposibles: una señal lleva a lo sumo una etiqueta |
+> | C.2 conflictos por nivel | ⬜ | H-26 |
+> | C.3 compatibilidad miembro → grupo | ✅ | Regla B2 del validador de documento |
+> | Un solo `clock`, endianness coherente, namespaces | ⬜ | H-26 |
+>
+> ✅ implementado · 🟡 parcial · ❌ el código lo incumple · ⬜ sin implementar · ⏸ en pausa · ⚠️ texto desactualizado
+>
+> Ver también: [Modelo de circuito — interno](../../subsistemas/modelo-circuito/interno.md) · [hallazgos](../../revision/2026-12/02-hallazgos.md).
+<!-- estado:fin -->
+
 > **Documento normativo.** Cataloga las etiquetas semánticas iniciales reconocidas por AONIX, su significado, reglas de uso, conflictos entre etiquetas, y políticas de agrupación (buses, flags, control). El parser estricto de `.aoncir` rechaza etiquetas no listadas en este catálogo salvo configuración explícita de extensión namespaced.
 >
 > **Principio reiterado:** una etiqueta semántica **no es** una operación, **no es** una compuerta, **no introduce primitivas**. Solo informa al simulador, verificador, evaluador, visualizador y traductor sobre **qué papel** juega una señal en el circuito. AONIX puede aprovechar la información para verificación por señal semántica, layout, explicaciones humanas y traducción para IA. La verdad estructural del circuito permanece intacta.
@@ -118,7 +144,7 @@ No se permiten etiquetas múltiples directamente sobre una sola señal. Si una s
 
 ### U.2 — Coherencia familia → etiqueta
 
-Cada **familia de circuitos** (ver [22 — Catálogo de casos límite](22-edge-case-catalog.md)) tiene convenciones esperadas:
+Cada **familia de circuitos** (ver [22 — Catálogo de casos límite](../../subsistemas/pruebas/22-casos-limite.md)) tiene convenciones esperadas:
 
 | Familia | Etiquetas esperadas en salidas |
 |---------|-------------------------------|
@@ -147,7 +173,7 @@ El hash canónico **incluye** las etiquetas semánticas como parte de la topolog
 
 ### U.5 — Etiquetas en el `.aoncir`
 
-En el formato físico (ver [21 — Sintaxis física `.aoncir`](21-aoncir-syntax.md)) las etiquetas aparecen en:
+En el formato físico (ver [21 — Sintaxis física `.aoncir`](21-sintaxis.md)) las etiquetas aparecen en:
 
 - `[[ports.inputs]]` / `[[ports.outputs]]` (campo `semantic_tag`). Arrays de tablas: el orden de aparición es contrato formal del `InputVector` y `OutputVector`.
 - `[[signals]]` (campo `semantic_tag`).
@@ -161,7 +187,7 @@ El parser estricto rechaza:
 
 ### U.6 — `bit_position` y orden dentro de un bus
 
-Cuando varios puertos pertenecen al mismo `group` cuya `kind` admite agrupación por bits (`bus`, `address_bus`, `data_bus`, `select_bus`, `operand`, `flags` con orden definido), cada puerto declara un campo entero opcional `bit_position` (ver [21 — Sintaxis física `.aoncir` §P.4](21-aoncir-syntax.md)):
+Cuando varios puertos pertenecen al mismo `group` cuya `kind` admite agrupación por bits (`bus`, `address_bus`, `data_bus`, `select_bus`, `operand`, `flags` con orden definido), cada puerto declara un campo entero opcional `bit_position` (ver [21 — Sintaxis física `.aoncir` §P.4](21-sintaxis.md)):
 
 - `bit_position` ≥ 0, único dentro del grupo, contiguo desde 0 hasta `width - 1`.
 - Para puertos sin `group` o con `kind = "flags"` cuyo orden no está fijado, `bit_position` se omite o se ignora.
@@ -197,7 +223,7 @@ Consecuencia para el parser estricto:
 
 - Un `.aoncir` que declare explícitamente otra convención (por ejemplo, un campo `endianness = "big"` dentro de un `[[semantic_groups]]`) se **rechaza** en modo estricto. AONIX no admite endianness por grupo en la versión 1.0.0 del catálogo.
 
-Esta regla es **normativa para Fase 1** y forma parte del contrato físico del formato. Si en el futuro se necesita soportar otras convenciones (p.ej. por interoperabilidad con sistemas externos), se introducirá vía `format_version` superior con auditoría humana (ver [25 — Política de auditoría humana](25-human-audit-policy.md)), nunca como flag silencioso.
+Esta regla es **normativa para Fase 1** y forma parte del contrato físico del formato. Si en el futuro se necesita soportar otras convenciones (p.ej. por interoperabilidad con sistemas externos), se introducirá vía `format_version` superior con auditoría humana (ver [25 — Política de auditoría humana](../../subsistemas/auditoria/25-auditoria-humana.md)), nunca como flag silencioso.
 
 ---
 
@@ -270,7 +296,7 @@ Una flag-set es un grupo `kind = "flags"`. Reglas:
 1. Cada miembro lleva una etiqueta única de Categoría 3.
 2. La verificación por señal semántica se aplica a cada flag por separado.
 3. Una tarea puede declarar la flag-set como obligatoria para la promoción (el oficial activo de una ALU debe declarar su flag-set).
-4. El visualizador asigna colores reservados por tipo de flag (ver [09 §Estilo y semántica visual normativos](09-visualization-vulkan.md)).
+4. El visualizador asigna colores reservados por tipo de flag (ver [09 §Estilo y semántica visual normativos](../../subsistemas/visualizacion/09-visualizacion-vulkan.md)).
 
 ### G.3 — Control
 
@@ -327,7 +353,7 @@ SEMANTIC TAG VALIDATIONS
 ## Garantías del catálogo de etiquetas
 
 - **No introduce primitivas.** Las etiquetas son anotaciones; no son nodos del grafo.
-- **Estable** entre versiones del catálogo: las etiquetas existentes no se eliminan ni renombran sin auditoría humana ([25](25-human-audit-policy.md)).
+- **Estable** entre versiones del catálogo: las etiquetas existentes no se eliminan ni renombran sin auditoría humana ([25](../../subsistemas/auditoria/25-auditoria-humana.md)).
 - **Coherencia transversal.** La misma etiqueta en distintos circuitos significa lo mismo.
 - **Inspeccionable.** Las etiquetas aparecen explícitas en el `.aoncir`; el revisor humano puede auditarlas.
 - **Usable por todos los módulos.** Simulador (verificación semántica), verificador (suites específicas), evaluador (métricas por categoría), visualizador (colores), traductores (explicaciones).

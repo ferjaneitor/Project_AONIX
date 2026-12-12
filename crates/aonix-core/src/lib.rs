@@ -1,6 +1,6 @@
 //! AONIX core — foundational circuit model and canonical `.aoncir` format.
 //!
-//! Covers architecture layers 1–3 of `docs/02-architecture.md`:
+//! Covers architecture layers 1–3 of `docs/arquitectura/02-capas.md`:
 //!
 //! - [`circuit_model`] — the logical world: logical values, ports, signals,
 //!   primitive gates, semantic groups and the immutable circuit DAG.

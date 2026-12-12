@@ -1,6 +1,23 @@
 # 12 — Especificación formal de tareas
 
-> **Documento normativo.** Define la estructura de toda tarea en AONIX. Cualquier tarea cargada por el coordinador debe ajustarse a esta especificación. El catálogo curricular concreto vive en [06 — Sistema curricular](06-curriculum.md); aquí se fija la **forma** de una tarea.
+<!-- estado:inicio -->
+> **Estado de implementación** — revisado el 2026-12-11.
+>
+> Vigente como diseño. `Task` no existe. De las cinco formas de `Specification`, el código tiene dos y de forma distinta.
+>
+> | Sección o regla | Estado | Nota |
+> |-----------------|--------|------|
+> | `TruthTable { rows, coverage }` | 🟡 | Sin `coverage`: una tabla parcial da PASA (H-08) |
+> | `ReferenceFunction { impl: software_function_id }` | 🟡 | Implementada como puntero a función, no por id (H-09) |
+> | `PropertyList`, `ReferenceCircuit`, `TemporalSpec` | ⬜ | D-3 |
+> | `Task`, `SuccessCriteria`, `FailureCriteria`, `AgentVisibilitySet` | ⬜ | Fase 7 |
+>
+> ✅ implementado · 🟡 parcial · ❌ el código lo incumple · ⬜ sin implementar · ⏸ en pausa · ⚠️ texto desactualizado
+>
+> Ver también: [Verificador — interno](../verificador/interno.md) · [hallazgos](../../revision/2026-12/02-hallazgos.md).
+<!-- estado:fin -->
+
+> **Documento normativo.** Define la estructura de toda tarea en AONIX. Cualquier tarea cargada por el coordinador debe ajustarse a esta especificación. El catálogo curricular concreto vive en [06 — Sistema curricular](06-sistema-curricular.md); aquí se fija la **forma** de una tarea.
 
 ## Definición
 
@@ -161,7 +178,7 @@ Las condiciones de fallo se evalúan **en orden de aparición**; la primera que 
 
 ### `AgentVisibilitySet`
 
-Lista enumerable de lo que el agente puede observar durante el episodio. Definida en detalle en [16 — Límites de visibilidad para IA](16-ai-visibility-limits.md). Algunos ejemplos:
+Lista enumerable de lo que el agente puede observar durante el episodio. Definida en detalle en [16 — Límites de visibilidad para IA](../traduccion-ia/16-limites-de-visibilidad.md). Algunos ejemplos:
 
 ```
 visible:
@@ -238,7 +255,7 @@ Una tarea **nunca** puede:
 
 ## Declaración del catálogo
 
-El catálogo de tareas vive como un conjunto de archivos tipados (formato a decidir, ver [11 — Roadmap](11-roadmap.md)). Cada tarea tiene **id único, versionado semántico y hash canónico** de su contenido.
+El catálogo de tareas vive como un conjunto de archivos tipados (formato a decidir, ver [11 — Roadmap](../../proyecto/11-roadmap.md)). Cada tarea tiene **id único, versionado semántico y hash canónico** de su contenido.
 
 Modificar una tarea publicada **incrementa la versión**. Las versiones anteriores quedan referenciables (algunos `.aonclg` históricos pueden depender de una versión previa).
 
@@ -258,7 +275,7 @@ Aún en este modo, las primitivas siguen siendo solo AND/OR/NOT. La temporalidad
 
 ## Tareas y currículo
 
-El currículo (ver [06](06-curriculum.md)) ordena tareas en niveles. Cada nivel:
+El currículo (ver [06](06-sistema-curricular.md)) ordena tareas en niveles. Cada nivel:
 
 - Declara qué clases de tareas existen.
 - Declara qué tareas concretas son obligatorias para considerar el nivel "dominado".
@@ -271,7 +288,7 @@ Una tarea **pertenece a un único nivel** (su `level`), pero puede aparecer como
 
 Cada tarea referencia **explícitamente** las suites que la verifican. El verificador no inventa pruebas: ejecuta lo que la tarea declara. Esto garantiza reproducibilidad: dos agentes resolviendo la misma versión de la misma tarea son juzgados por las mismas pruebas.
 
-La política exacta de pruebas por nivel está en [07 — Pruebas y verificación](07-testing-and-verification.md) y se cruza con la matriz de pruebas por nivel reforzada en ese documento.
+La política exacta de pruebas por nivel está en [07 — Pruebas y verificación](../verificador/07-pruebas-y-verificacion.md) y se cruza con la matriz de pruebas por nivel reforzada en ese documento.
 
 ## Trazabilidad
 

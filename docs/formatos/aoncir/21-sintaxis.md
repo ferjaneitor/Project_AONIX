@@ -1,6 +1,35 @@
 # 21 — Sintaxis física de `.aoncir` (versión inicial, TOML)
 
-> **Documento normativo.** Define la sintaxis física **propuesta para fase inicial** del formato `.aoncir`. El contenido lógico de un `.aoncir` (qué información representa) está fijado en [03 — Formato `.aoncir`](03-format-aoncir.md). Aquí se concreta **cómo se serializa**.
+<!-- estado:inicio -->
+> **Estado de implementación** — revisado el 2026-12-11.
+>
+> Vigente; es la sintaxis implementada (TOML 1.0.0). Varias validaciones del parser no se aplican y hay contradicciones a decidir (D-10, D-11).
+>
+> | Sección o regla | Estado | Nota |
+> |-----------------|--------|------|
+> | "Propuesta para fase inicial" | ⚠️ | Adoptada e implementada |
+> | Sección `[meta]` — reglas de valores (`name`, nombres reservados, `status`, `parameters`) | ❌ | Nada se valida (H-23) |
+> | `hash_canonical` incluye `predecessor` | ❌ | El código no lo incluye; docs/03 y docs/19 tampoco (H-24, D-10) |
+> | P.1 orden de puertos | ✅ | — |
+> | P.2 `semantic_tag` y `group` obligatorios | ⚠️ | El parser los trata como opcionales (H-27) |
+> | P.3 al menos una salida | ✅ | — |
+> | P.4 `bit_position` único y contiguo, LSB-first | ✅ | — |
+> | P.5 validaciones de puertos | ✅ | — |
+> | Validación 3 (al menos 1 `[[gates]]`) | ⚠️ | No se exige; `pass_through` tiene 0 compuertas (H-27) |
+> | Validaciones 4, 8–10, 12–14, 17–19 | ✅ | 17: solo las 26 etiquetas de las categorías 1–5 y 7 (H-26) |
+> | Validaciones 5–7, 15–16 (nombre, estado, hash, predecesor) | ❌ | H-23 |
+> | Validación 11 (señales sin uso) | ❌ | Se aceptan; no hay canal de warnings |
+> | Validación 20 (warning por `bit_position` suelto) | 🟡 | Se ignora sin warning |
+> | Validación 1 (UTF-8, BOM) | ⬜ | No comprobado |
+> | `[verification]`, `[metrics]` "rellenadas por verificador/evaluador" | ⬜ | Se aceptan y nunca se escriben |
+> | Hash BLAKE3 | ✅ | Adoptado; la decisión "BLAKE3 vs SHA-256" puede cerrarse |
+>
+> ✅ implementado · 🟡 parcial · ❌ el código lo incumple · ⬜ sin implementar · ⏸ en pausa · ⚠️ texto desactualizado
+>
+> Ver también: [`.aoncir` — interno](interno.md) · [hallazgos](../../revision/2026-12/02-hallazgos.md).
+<!-- estado:fin -->
+
+> **Documento normativo.** Define la sintaxis física **propuesta para fase inicial** del formato `.aoncir`. El contenido lógico de un `.aoncir` (qué información representa) está fijado en [03 — Formato `.aoncir`](03-especificacion.md). Aquí se concreta **cómo se serializa**.
 >
 > **Decisión de fase inicial.** Se adopta **TOML legible** como sintaxis física. Las razones, las garantías y las alternativas futuras se discuten al final del documento. La elección no compromete a binario; un futuro `format_version` puede migrar a representación binaria o híbrida sin cambiar el modelo lógico.
 
@@ -82,7 +111,7 @@ Reglas adicionales:
 - `name` solo `[a-z][a-z0-9_]*`. No empieza con dígito. No contiene mayúsculas, espacios, guiones ni caracteres especiales.
 - `name` no puede ser `"and_gate"`, `"or_gate"`, `"not_gate"`, `"xor_gate"`, `"xnor_gate"`, `"nand_gate"`, `"nor_gate"`, ni cualquier alias coloquial de primitiva. Esos nombres están **reservados** y el parser los rechaza.
 - `parameters` es un objeto TOML inline; sus claves son nombres de parámetros estructurales (`width`, etc.) y sus valores son números enteros positivos o strings.
-- `hash_canonical` se calcula sobre la topología abstracta y el campo `predecessor` (ver [03](03-format-aoncir.md) y [19](19-versioning-policy.md)). El algoritmo recomendado es **BLAKE3** prefijado con `blake3:`; cualquier algoritmo se identifica con prefijo.
+- `hash_canonical` se calcula sobre la topología abstracta y el campo `predecessor` (ver [03](03-especificacion.md) y [19](../../subsistemas/memoria/19-versionado.md)). El algoritmo recomendado es **BLAKE3** prefijado con `blake3:`; cualquier algoritmo se identifica con prefijo.
 - `predecessor` puede ser cadena vacía `""` o ausente si la versión es la primera.
 
 ---
@@ -137,7 +166,7 @@ Cada `[[ports.inputs]]` y `[[ports.outputs]]` declara:
 | Campo | Obligatorio | Significado |
 |------|-------------|-------------|
 | `name` | sí | Identificador snake_case único en el archivo (no colisiona con otros puertos, señales ni gates). |
-| `semantic_tag` | sí | Etiqueta del catálogo de [24 — Convenciones de etiquetas semánticas](24-semantic-tag-conventions.md). Puede ser cadena vacía `""` si el rol es genérico. |
+| `semantic_tag` | sí | Etiqueta del catálogo de [24 — Convenciones de etiquetas semánticas](24-etiquetas-semanticas.md). Puede ser cadena vacía `""` si el rol es genérico. |
 | `group` | sí | Cadena vacía `""` si el puerto no pertenece a ningún grupo; nombre del grupo si pertenece a uno declarado en `[[semantic_groups]]`. |
 | `bit_position` | no | Entero ≥ 0. Significativo solo dentro de un mismo `group`; define el orden de bits del bus. No se usa en circuitos de Fase 1 (puertos sueltos). Documentado para uso futuro en buses multi-bit. |
 
@@ -154,7 +183,7 @@ Cuando varios puertos pertenecen al mismo `group`:
 
 - `bit_position` debe ser **único** dentro del grupo.
 - `bit_position` debe formar un **rango contiguo desde 0** hasta `width - 1` (siendo `width` el número de miembros del grupo).
-- La convención canónica de mapeo `bit_position` ↔ MSB/LSB queda fijada por AONIX: **`bit_position = 0` es siempre LSB**, `bit_position = width - 1` es siempre MSB. Esta regla es normativa, fija y sin parámetro de instalación (ver [24 — Convenciones de etiquetas semánticas §U.7](24-semantic-tag-conventions.md)).
+- La convención canónica de mapeo `bit_position` ↔ MSB/LSB queda fijada por AONIX: **`bit_position = 0` es siempre LSB**, `bit_position = width - 1` es siempre MSB. Esta regla es normativa, fija y sin parámetro de instalación (ver [24 — Convenciones de etiquetas semánticas §U.7](24-etiquetas-semanticas.md)).
 
 Para puertos **sin grupo** (puertos sueltos), `bit_position` es irrelevante; si está, se ignora.
 
@@ -187,7 +216,7 @@ kind    = "flags"
 members = ["zero_flag", "carry_flag", "overflow_flag", "negative_flag"]
 ```
 
-`kind` toma uno de los valores normados de [24](24-semantic-tag-conventions.md): `bus`, `address_bus`, `data_bus`, `flags`, `select_bus`, `control_bus`, `operand`. Otros valores rechazados.
+`kind` toma uno de los valores normados de [24](24-etiquetas-semanticas.md): `bus`, `address_bus`, `data_bus`, `flags`, `select_bus`, `control_bus`, `operand`. Otros valores rechazados.
 
 ---
 
@@ -259,7 +288,7 @@ Reglas de validación del parser:
 
 1. `kind` ∈ `{"AND", "OR", "NOT"}` exactamente. **Cualquier otro valor invalida el archivo (L3, causa: ABSOLUTE_RULE).**
 2. Si `kind = "NOT"` ⇒ `inputs` tiene **exactamente 1** elemento.
-3. Si `kind = "AND"` o `"OR"` ⇒ `inputs` tiene **exactamente 2** elementos (aridad estricta de Fase 1; ver [01 — Reglas absolutas](01-rules-absolute.md)).
+3. Si `kind = "AND"` o `"OR"` ⇒ `inputs` tiene **exactamente 2** elementos (aridad estricta de Fase 1; ver [01 — Reglas absolutas](../../proyecto/01-reglas-absolutas.md)).
 4. Cada elemento de `inputs` referencia el nombre de un puerto de entrada o de una señal interna. **Las constantes (`"0"`, `"1"`) no son referencias válidas en Fase 1**; un circuito que necesite un valor constante debe derivarlo (por ejemplo, `y = a AND NOT a` ≡ 0).
 5. `output` referencia una señal interna declarada en `[[signals]]` o (excepcionalmente) un puerto de salida si la compuerta alimenta directamente la salida (en cuyo caso `[[outputs]]` puede declararse implícitamente; ver siguiente sección).
 6. `id` de compuerta es único en el archivo.
@@ -315,7 +344,7 @@ Reglas:
 
 - Coordenadas son números (enteros o reales).
 - `target` solo referencia elementos existentes.
-- Si `strategy = "force_directed"`, debe acompañar `seed = <u64>` para determinismo (ver [09](09-visualization-vulkan.md)).
+- Si `strategy = "force_directed"`, debe acompañar `seed = <u64>` para determinismo (ver [09](../../subsistemas/visualizacion/09-visualizacion-vulkan.md)).
 
 ---
 
@@ -817,7 +846,7 @@ La versión oficial activa serializa el grafo **completamente expandido**, sin i
 | Identificadores de compuerta | `g<n>` recomendado, libre snake_case |
 | Identificadores de señal | snake_case, libre, evitar prefijo `xor`, `nand`, `nor`, `xnor` para no inducir confusión con la lista negra |
 | Nombres de puerto | snake_case |
-| Etiquetas semánticas | snake_case, según catálogo de [24](24-semantic-tag-conventions.md) |
+| Etiquetas semánticas | snake_case, según catálogo de [24](24-etiquetas-semanticas.md) |
 | Indentación | 2 espacios (TOML estándar) |
 | Comentarios | `#` (TOML estándar), permitidos en todo el archivo |
 | Cadenas | UTF-8 con escape estándar TOML |

@@ -1,5 +1,5 @@
 //! Construction actions an agent proposes
-//! (`docs/08-actions-and-rewards.md` §"Acciones permitidas").
+//! (`docs/subsistemas/validador/08-acciones-y-recompensas.md` §"Acciones permitidas").
 
 use aonix_core::circuit_model::{GateKind, SemanticTag};
 

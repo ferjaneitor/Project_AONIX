@@ -1,8 +1,8 @@
-//! AONIX action validator — layer 4 of `docs/02-architecture.md`.
+//! AONIX action validator — layer 4 of `docs/arquitectura/02-capas.md`.
 //!
 //! The validator is the gate every agent action passes through before the
 //! simulator, verifier, evaluator or coordinator ever see it
-//! (`docs/08-actions-and-rewards.md`). It models the **incremental
+//! (`docs/subsistemas/validador/08-acciones-y-recompensas.md`). It models the **incremental
 //! construction** of a circuit:
 //!
 //! - [`Action`] — the closed set of construction actions. Only AND/OR/NOT
@@ -15,7 +15,7 @@
 //!   structurally re-checked [`aonix_core::circuit_model::Circuit`] to the
 //!   verifier.
 //! - [`ValidationError`] — typed rejection causes (rejection level L0 of
-//!   `docs/14-circuit-rejection.md`).
+//!   `docs/arquitectura/14-rechazo.md`).
 
 pub mod action;
 pub mod state;

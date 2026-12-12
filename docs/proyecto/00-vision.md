@@ -1,5 +1,22 @@
 # 00 — Visión y principio rector
 
+<!-- estado:inicio -->
+> **Estado de implementación** — revisado el 2026-12-11.
+>
+> Vigente. Es la norma de más alto nivel; todo lo demás se mide contra ella.
+>
+> | Sección o regla | Estado | Nota |
+> |-----------------|--------|------|
+> | Módulos deterministas (validador, simulador, verificador, evaluador, pruebas, memoria) | 🟡 | Existen; el coordinador no |
+> | "Si pasa, gana. Si no pasa, no entra" | ❌ | La memoria promueve sin verificar (H-01) |
+> | AONIX funciona sin IA | ✅ | Todo es determinista; no hay ninguna dependencia de IA |
+> | Visualización, traducciones, currículo | ⬜ | Fases 7–11 |
+>
+> ✅ implementado · 🟡 parcial · ❌ el código lo incumple · ⬜ sin implementar · ⏸ en pausa · ⚠️ texto desactualizado
+>
+> Ver también: [Subsistemas](../subsistemas/README.md) · [hallazgos](../revision/2026-12/02-hallazgos.md).
+<!-- estado:fin -->
+
 ## Definición
 
 **AONIX (AND-OR-NOT Integrated eXploration)** es una plataforma formal, determinista, 2D, escalable y verificable. Su propósito es ser el **mundo formal** donde agentes humanos, buscadores automáticos y modelos de IA aprendan a construir, simular, verificar, optimizar, visualizar y explicar circuitos digitales utilizando exclusivamente tres compuertas primitivas: **AND, OR y NOT**.

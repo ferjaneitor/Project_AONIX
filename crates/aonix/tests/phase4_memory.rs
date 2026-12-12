@@ -1,6 +1,6 @@
 //! Phase 4 integration: canonical/historical memory with atomic promotion.
 //!
-//! Acceptance criteria (`docs/11-roadmap.md` Phase 4): promotion is
+//! Acceptance criteria (`docs/proyecto/11-roadmap.md` Phase 4): promotion is
 //! transactional; a strictly-better version replaces the active one and the
 //! previous one is archived; the archived version is recoverable without loss.
 

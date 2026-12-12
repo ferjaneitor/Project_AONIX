@@ -1,7 +1,7 @@
-//! AONIX structural evaluator — layer 7 of `docs/02-architecture.md`.
+//! AONIX structural evaluator — layer 7 of `docs/arquitectura/02-capas.md`.
 //!
 //! The evaluator **measures quality, it does not decide correctness**
-//! (`docs/02` §"Capa 7", `docs/15-optimization-rules.md`). Correctness is the
+//! (`docs/02` §"Capa 7", `docs/subsistemas/optimizador/15-reglas.md`). Correctness is the
 //! verifier's job; the evaluator only computes structural [`Metrics`] and a
 //! deterministic [`compare`](fn@compare) used to rank competing versions of a
 //! circuit.

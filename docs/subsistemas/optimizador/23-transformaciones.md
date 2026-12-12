@@ -1,6 +1,25 @@
 # 23 — Lista inicial de transformaciones del optimizador
 
-> **Documento normativo.** Catálogo formal de transformaciones que el optimizador estructural puede aplicar. Complementa a [15 — Reglas de optimización](15-optimization-rules.md): allí se definen principios y pipeline; aquí se enumeran transformaciones concretas con su contrato. **No se implementan algoritmos**; se especifican.
+<!-- estado:inicio -->
+> **Estado de implementación** — revisado el 2026-12-11.
+>
+> Vigente como catálogo. 4 de 25 transformaciones implementadas.
+>
+> | Sección o regla | Estado | Nota |
+> |-----------------|--------|------|
+> | A.1 `dead_signal_elimination` | ✅ | — |
+> | A.3 `double_negation_elimination` | ✅ | — |
+> | B.1 `idempotence` | ✅ | — |
+> | E.1 `common_subexpression_elimination` | ✅ | Conmutativa |
+> | A.2, B.2–B.5, C.*, D.*, E.2, F.*, G.*, H.2, I.1 | ⬜ | — |
+> | H.1 `gate_arity_collapse` | ✅ | Deshabilitada, como dice la norma |
+>
+> ✅ implementado · 🟡 parcial · ❌ el código lo incumple · ⬜ sin implementar · ⏸ en pausa · ⚠️ texto desactualizado
+>
+> Ver también: [Optimizador — interno](interno.md) · [hallazgos](../../revision/2026-12/02-hallazgos.md).
+<!-- estado:fin -->
+
+> **Documento normativo.** Catálogo formal de transformaciones que el optimizador estructural puede aplicar. Complementa a [15 — Reglas de optimización](15-reglas.md): allí se definen principios y pipeline; aquí se enumeran transformaciones concretas con su contrato. **No se implementan algoritmos**; se especifican.
 >
 > **Garantía global.** Toda transformación de este catálogo preserva el comportamiento del circuito sobre el dominio relevante de la tarea. La preservación se asegura por **dos vías obligatorias**: vía algebraica (la transformación corresponde a una ley booleana o equivalencia probada) y vía verificación (tras aplicarla, el verificador re-ejecuta las suites de la tarea). Si la verificación falla, la transformación se descarta y se anota la causa en la memoria de optimización.
 
@@ -486,8 +505,8 @@ notes           Combina bien con E.1 (CSE).
 # Categoría G — Pliegue de constantes (reformulada para Fase 1)
 
 > **Nota normativa de Fase 1.** AONIX no admite constantes (`0`, `1`)
-> como `SignalReference` primitiva (ver [03 — Formato `.aoncir`](03-format-aoncir.md)
-> y [21 — Sintaxis física](21-aoncir-syntax.md)). Por tanto, las
+> como `SignalReference` primitiva (ver [03 — Formato `.aoncir`](../../formatos/aoncir/03-especificacion.md)
+> y [21 — Sintaxis física](../../formatos/aoncir/21-sintaxis.md)). Por tanto, las
 > transformaciones de esta categoría **no introducen nodos constantes**;
 > reorganizan el grafo cuando un subgrafo es **demostrablemente equivalente**
 > a un valor constante. La "constante" es propiedad emergente del análisis,
@@ -719,7 +738,7 @@ Estas prohibiciones se hacen cumplir por:
 
 ## Pipeline operativo de aplicación (referencia)
 
-Ver [15 — Reglas de optimización §"Pipeline de optimización"](15-optimization-rules.md) para el flujo completo. Resumen aplicado a este catálogo:
+Ver [15 — Reglas de optimización §"Pipeline de optimización"](15-reglas.md) para el flujo completo. Resumen aplicado a este catálogo:
 
 ```
 Orden recomendado (no obligatorio; el optimizador puede reordenar

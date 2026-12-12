@@ -1,5 +1,13 @@
 # 16 — Límites de visibilidad para la IA
 
+<!-- estado:inicio -->
+> **Estado de implementación** — revisado el 2026-12-11.
+>
+> Vigente como diseño. Nada implementado (Fase 9).
+>
+> Ver también: [hallazgos](../../revision/2026-12/02-hallazgos.md).
+<!-- estado:fin -->
+
 > **Documento normativo.** Define **qué puede ver y qué no puede ver** un agente (humano, búsqueda o IA) durante un episodio. Sin estos límites, la memoria se convertiría en un catálogo de atajos, y la IA aprendería a buscar respuestas en lugar de construir lógica desde AND/OR/NOT. Este documento es la regla operativa que impide ese atajo.
 
 ## Principio
@@ -113,7 +121,7 @@ Al cierre de cada episodio:
 
 ## Visibilidad sobre la memoria
 
-La separación se trata en detalle en [18 — Memoria operativa vs no operativa](18-operational-vs-non-operational-memory.md). Resumen rápido:
+La separación se trata en detalle en [18 — Memoria operativa vs no operativa](../memoria/18-operativa-vs-no-operativa.md). Resumen rápido:
 
 | Memoria | Visible al agente durante episodio | Usable como atajo |
 |---------|------------------------------------|-------------------|
@@ -133,7 +141,7 @@ La separación se trata en detalle en [18 — Memoria operativa vs no operativa]
 
 ## Implementación: la cara visible es enumerable
 
-El traductor para IA (capa 12, ver [02](02-architecture.md)) **construye y entrega** explícitamente el conjunto visible en cada paso. No hay "información oculta accesible por error": si AONIX no la añade al payload del estado, la IA no la recibe.
+El traductor para IA (capa 12, ver [02](../../arquitectura/02-capas.md)) **construye y entrega** explícitamente el conjunto visible en cada paso. No hay "información oculta accesible por error": si AONIX no la añade al payload del estado, la IA no la recibe.
 
 Esquema simplificado:
 

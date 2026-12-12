@@ -1,5 +1,36 @@
 # 13 — Reglas de aceptación de un circuito
 
+<!-- estado:inicio -->
+> **Estado de implementación** — revisado el 2026-12-11.
+>
+> Vigente. Buena parte de las puertas no se comprueban porque aún no existen tareas ni coordinador.
+>
+> | Sección o regla | Estado | Nota |
+> |-----------------|--------|------|
+> | 1–2 (R2, aridad) | ✅ | Aridad saltable con campos `pub` (H-04) |
+> | 3 (2D), 4 (subcircuitos) | ⬜ | No hay layout ni subcircuitos |
+> | 5 (toda entrada proviene de puerto o de otro nodo) | ❌ | Se acepta una señal sin productor (H-03) |
+> | 6, 7, 9 | ✅ | — |
+> | 8 (DAG) | ✅ | Sin modo temporal |
+> | 10–11 (parser, versión) | ✅ | — |
+> | 12 (metadatos obligatorios) | 🟡 | Exige `name`, `version`, `level`; no `created_at`; no valida valores (H-23) |
+> | 13 (hash declarado = calculado) | ❌ | No se compara (H-23) |
+> | 14 (simulable) | ❌ | Un circuito "válido" puede fallar o entrar en pánico al simular (H-03, H-04) |
+> | 15–16 (visualizable, traducible) | ⬜ | — |
+> | 17–24 (verificación) | 🟡 | Exhaustiva ≤ 20 entradas, aleatoria, casos límite genéricos, regresión en memoria y función de referencia; sin suites por tarea, propiedades, señales semánticas ni temporal |
+> | 25 (umbrales del evaluador) | ⬜ | — |
+> | 26 (sin señales muertas en oficial activo) | ❌ | H-25 |
+> | 27 (sin regresión contra oficial activo) | ❌ | H-01 |
+> | 28 (mejora estricta por `ranking_order`) | 🟡 | Mejora estricta sí; ranking por defecto distinto y no se usa el de la tarea (H-11) |
+> | 29 (re-verificación tras optimizar) | 🟡 | El optimizador comprueba equivalencia con el original; la memoria no re-verifica |
+> | 30 (reemplazo atómico) | 🟡 | Rename atómico; sin bloqueo ni fsync (H-18) |
+> | 31 (primera versión: basta puertas 1 y 2) | ❌ | La primera versión se instala sin comprobar nada |
+>
+> ✅ implementado · 🟡 parcial · ❌ el código lo incumple · ⬜ sin implementar · ⏸ en pausa · ⚠️ texto desactualizado
+>
+> Ver también: [Memoria — interno](../subsistemas/memoria/interno.md) · [hallazgos](../revision/2026-12/02-hallazgos.md).
+<!-- estado:fin -->
+
 > **Documento normativo.** Lista cerrada de condiciones que un circuito propuesto debe satisfacer para ser **aceptado** por AONIX, ya sea como solución correcta de una tarea o como candidato a versión oficial activa. Sin todas estas condiciones, no hay aceptación. No hay excepciones por contexto, autor, recompensa, ni narrativa.
 
 ## Resumen
@@ -27,7 +58,7 @@ Un circuito es **estructuralmente válido** si cumple **todas** las siguientes c
 
 ### B. Conformidad de grafo
 
-5. Toda señal usada como entrada de algún nodo está definida (proviene de un puerto de entrada o de la salida de otro nodo). **Las constantes (`0`, `1`) no son fuentes primitivas válidas en Fase 1** (ver [03 — Formato `.aoncir`](03-format-aoncir.md) §A regla 5).
+5. Toda señal usada como entrada de algún nodo está definida (proviene de un puerto de entrada o de la salida de otro nodo). **Las constantes (`0`, `1`) no son fuentes primitivas válidas en Fase 1** (ver [03 — Formato `.aoncir`](../formatos/aoncir/03-especificacion.md) §A regla 5).
 6. Toda salida del circuito está conectada a una señal existente.
 7. Los identificadores de señal son únicos.
 8. El grafo es un **DAG**. Excepción: en circuitos con feedback temporal gobernado por señales etiquetadas `clock`, se permite el ciclo siempre que la rotura del ciclo (gating temporal) esté explícitamente documentada en el `.aoncir` y validada por el modo temporal del simulador.
@@ -50,7 +81,7 @@ Cualquier violación de A–D abortará el procesamiento con error y mensaje esp
 
 ## Puerta 2 — Corrección funcional y calidad
 
-Un circuito estructuralmente válido es **funcionalmente aceptado** como solución de una tarea si cumple **todas** las siguientes condiciones (definidas con detalle en [07 — Pruebas y verificación](07-testing-and-verification.md) y [12 — Especificación formal de tareas](12-task-specification.md)):
+Un circuito estructuralmente válido es **funcionalmente aceptado** como solución de una tarea si cumple **todas** las siguientes condiciones (definidas con detalle en [07 — Pruebas y verificación](../subsistemas/verificador/07-pruebas-y-verificacion.md) y [12 — Especificación formal de tareas](../subsistemas/curriculo/12-especificacion-de-tareas.md)):
 
 ### A. Verificación
 
@@ -108,7 +139,7 @@ Un circuito compuesto **nunca** se acepta como entidad canónica si:
 Un `.aonclg` se acepta para registro en memoria de aprendizaje si:
 
 38. Referencia un `.aoncir` válido (que puede ser final, intermedio o histórico) por hash canónico.
-39. Cumple el esquema definido en [04 — Formato .aonclg](04-format-aonclg.md).
+39. Cumple el esquema definido en [04 — Formato .aonclg](../formatos/aonclg/04-especificacion.md).
 40. No introduce primitivas ni modifica el grafo del `.aoncir` referenciado.
 41. Su trayectoria es consistente con las decisiones del validador (toda acción listada como legal debe tener `validator_feedback: legal`).
 42. Está cerrado: el episodio ha terminado con resultado registrado.

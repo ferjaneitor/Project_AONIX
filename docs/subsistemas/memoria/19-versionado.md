@@ -1,5 +1,30 @@
 # 19 — Política de versionado: oficial activo vs versiones históricas
 
+<!-- estado:inicio -->
+> **Estado de implementación** — revisado el 2026-12-11.
+>
+> Vigente. Implementado el núcleo (un oficial activo, histórico append-only, mejora estricta, dedupe por hash); falta la trazabilidad.
+>
+> | Sección o regla | Estado | Nota |
+> |-----------------|--------|------|
+> | V.1 unicidad del oficial activo | ✅ | Sin bloqueo entre procesos (H-18) |
+> | V.2 historial append-only | ✅ | — |
+> | V.3 promoción atómica | 🟡 | Paso 1 (puertas de aceptación) no; 2 sí con ranking por defecto; 3 sin `archived_at`/`superseded_by`; 4 sí; 5–7 no |
+> | V.4 no degradar | 🟡 | Empate gana el titular; sin verificación funcional (H-01) |
+> | V.5 sin reversión automática | ✅ | — |
+> | V.6 trazabilidad | ❌ | No se guarda ninguno de esos campos (H-06) |
+> | V.7 versiones paramétricas independientes | ✅ | `CircuitKey { name, parameters }` |
+> | V.8 coherencia de familia | ⬜ | — |
+> | Ranking por defecto (`…, fan_out_max, …`) | ❌ | El código usa `reuse` (H-11) |
+> | Concurrencia | ⬜ | H-18 |
+> | Hashing y deduplicación | ✅ | Por hash estructural (depende de nombres, H-16) |
+> | Re-verificación periódica, estados `degraded`/`withdrawn` | ⬜ | — |
+>
+> ✅ implementado · 🟡 parcial · ❌ el código lo incumple · ⬜ sin implementar · ⏸ en pausa · ⚠️ texto desactualizado
+>
+> Ver también: [Memoria — interno](interno.md) · [hallazgos](../../revision/2026-12/02-hallazgos.md).
+<!-- estado:fin -->
+
 > **Documento normativo.** Define qué es una versión, cuántas pueden existir, cómo se promueve una nueva, cómo se archiva la anterior, qué garantías de inmutabilidad rigen sobre cada estado, y cómo se gestionan colisiones, regresiones y conflictos de concurrencia.
 
 ## Principio
@@ -56,7 +81,7 @@ Las versiones históricas **nunca se borran ni modifican**. Se añaden. Una vers
 
 Cambiar el oficial activo es una **transacción atómica** que incluye:
 
-1. Verificar que la nueva versión pasa todas las puertas de aceptación (ver [13](13-circuit-acceptance.md)).
+1. Verificar que la nueva versión pasa todas las puertas de aceptación (ver [13](../../arquitectura/13-aceptacion.md)).
 2. Verificar que mejora estrictamente al incumbente bajo el `ranking_order` aplicable (ver más abajo).
 3. Mover la versión incumbente a memoria histórica con `archived_at` y `superseded_by`.
 4. Escribir la nueva versión como oficial activa.
@@ -264,7 +289,7 @@ Son ciudadanas de primera clase del versionado.
 
 ## Hashing y deduplicación
 
-El `hash_canonical` se calcula sobre la topología abstracta del grafo (ver [03](03-format-aoncir.md)). Dos versiones con el mismo hash son la **misma versión estructural** y no se duplican en memoria canónica.
+El `hash_canonical` se calcula sobre la topología abstracta del grafo (ver [03](../../formatos/aoncir/03-especificacion.md)). Dos versiones con el mismo hash son la **misma versión estructural** y no se duplican en memoria canónica.
 
 Si dos episodios distintos producen el mismo hash:
 

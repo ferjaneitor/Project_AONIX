@@ -1,6 +1,6 @@
 //! Phase 2 integration: parser/validator ⇒ simulator ⇒ verifier.
 //!
-//! Demonstrates the acceptance criteria of `docs/11-roadmap.md` Phase 2:
+//! Demonstrates the acceptance criteria of `docs/proyecto/11-roadmap.md` Phase 2:
 //!
 //! - a circuit can be built step by step (action by action) through the
 //!   validator without any legitimate action being rejected,

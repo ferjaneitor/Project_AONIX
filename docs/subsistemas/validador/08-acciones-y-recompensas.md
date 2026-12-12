@@ -1,5 +1,27 @@
 # 08 — Acciones y función de recompensa
 
+<!-- estado:inicio -->
+> **Estado de implementación** — revisado el 2026-12-11.
+>
+> Vigente. Las acciones de construcción están implementadas; las de control, la lista explícita de acciones legales y la recompensa, no.
+>
+> | Sección o regla | Estado | Nota |
+> |-----------------|--------|------|
+> | `create_gate_AND/OR/NOT` | ✅ | Como `Action::CreateGate { kind }` |
+> | `declare_signal`, `assign_output`, `stop_construction` | ✅ | — |
+> | `delete_dead_signal` | ⚠️ | El código exige "sin productor ni consumidor", no "no alcanzable" (H-27) |
+> | `delete_gate` | ⚠️ | El código exige que nadie consuma su salida; no hay batches (H-27) |
+> | `connect` | ⬜ | No hace falta con la representación actual |
+> | Acciones de control e introspección | ⬜ | — |
+> | Acciones prohibidas | ✅ | No se pueden expresar en `Action` |
+> | Lista explícita de acciones legales | 🟡 | Solo tipos (`legal_action_kinds`), H-19 |
+> | Función de recompensa | ⬜ | Fase 9 |
+>
+> ✅ implementado · 🟡 parcial · ❌ el código lo incumple · ⬜ sin implementar · ⏸ en pausa · ⚠️ texto desactualizado
+>
+> Ver también: [Validador — interno](interno.md) · [hallazgos](../../revision/2026-12/02-hallazgos.md).
+<!-- estado:fin -->
+
 ## Acciones permitidas
 
 Las acciones son la **única interfaz** entre un agente y AONIX. El validador las revisa antes de ejecutarlas; el simulador, verificador, evaluador y coordinador solo operan sobre acciones ya validadas.
@@ -65,7 +87,7 @@ La IA elige una acción **de esa lista**. Si elige fuera, el validador rechaza y
 
 ## Validador (resumen formal)
 
-Reglas que el validador aplica antes de aceptar una acción (ver [02 — Arquitectura](02-architecture.md) para detalle completo):
+Reglas que el validador aplica antes de aceptar una acción (ver [02 — Arquitectura](../../arquitectura/02-capas.md) para detalle completo):
 
 1. **Tipo permitido:** la compuerta es AND, OR o NOT. Cualquier otra cosa se rechaza.
 2. **Señales definidas:** todas las señales referenciadas existen.
@@ -156,7 +178,7 @@ Cada acción del episodio, junto con su recompensa parcial, se registra en el `.
 
 ### Recompensa y currículo
 
-El currículo no usa la recompensa directamente para decidir avance. Usa **criterios formales** (ver [06 — Currículo](06-curriculum.md)). La recompensa sirve al agente para aprender; el avance lo decide AONIX por demostración objetiva.
+El currículo no usa la recompensa directamente para decidir avance. Usa **criterios formales** (ver [06 — Currículo](../curriculo/06-sistema-curricular.md)). La recompensa sirve al agente para aprender; el avance lo decide AONIX por demostración objetiva.
 
 ## Comprobación cruzada: la recompensa no es la verdad
 

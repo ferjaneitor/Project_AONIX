@@ -17,7 +17,7 @@ AONIX no es la IA. AONIX es el mundo formal donde la IA aprende.
 
 No existen como primitivas: XOR, XNOR, NAND, NOR, ni ninguna otra derivada. Los circuitos compuestos (multiplexores, full adders, ALUs, registros, CPUs mínimas) **sí** pueden guardarse como entidades canónicas, siempre que estén expandidos internamente a AND/OR/NOT.
 
-Detalle exhaustivo: [docs/01-rules-absolute.md](docs/01-rules-absolute.md).
+Detalle exhaustivo: [docs/proyecto/01-reglas-absolutas.md](docs/proyecto/01-reglas-absolutas.md).
 
 ---
 
@@ -41,67 +41,34 @@ Detalle exhaustivo: [docs/01-rules-absolute.md](docs/01-rules-absolute.md).
 | 14 | Experimentación y auditoría | Intentos, regresiones, benchmarks, trazabilidad |
 | 15 | Coordinador central | Orquesta todos los módulos por episodio |
 
-Detalle por capa: [docs/02-architecture.md](docs/02-architecture.md).
+Detalle por capa: [docs/arquitectura/02-capas.md](docs/arquitectura/02-capas.md).
 
 ---
 
 ## Documentación
 
-Núcleo:
+Toda la documentación está en [`docs/`](docs/README.md), organizada por áreas:
 
-- [00 — Visión y principio rector](docs/00-vision.md)
-- [01 — Reglas absolutas](docs/01-rules-absolute.md)
-- [02 — Arquitectura por capas](docs/02-architecture.md)
+| Carpeta | Contenido |
+|---------|-----------|
+| [proyecto/](docs/proyecto/README.md) | Visión, reglas absolutas, glosario, hoja de ruta, progreso, decisiones |
+| [arquitectura/](docs/arquitectura/README.md) | Capas, crates, dependencias, aceptación y rechazo |
+| [formatos/](docs/formatos/README.md) | `.aoncir` y `.aonclg` |
+| [subsistemas/](docs/subsistemas/README.md) | Una carpeta por capa: norma, estado y funcionamiento interno |
+| [desarrollo/](docs/desarrollo/README.md) | Compilar, probar, fixtures, convenciones |
+| [revision/](docs/revision/README.md) | Revisiones estructurales fechadas |
 
-Formatos canónicos:
-
-- [03 — Formato `.aoncir`](docs/03-format-aoncir.md)
-- [04 — Formato `.aonclg`](docs/04-format-aonclg.md)
-- [17 — Relación formal entre `.aoncir` y `.aonclg`](docs/17-aoncir-aonclg-relationship.md)
-
-Subsistemas:
-
-- [05 — Sistema de memorias](docs/05-memory-system.md)
-- [06 — Sistema curricular](docs/06-curriculum.md)
-- [07 — Pruebas y verificación](docs/07-testing-and-verification.md)
-- [08 — Acciones y función de recompensa](docs/08-actions-and-rewards.md)
-- [09 — Visualización 2D con Vulkan](docs/09-visualization-vulkan.md)
-- [10 — Coordinador central](docs/10-coordinator.md)
-
-Especificaciones formales (consolidación):
-
-- [12 — Especificación formal de tareas](docs/12-task-specification.md)
-- [13 — Reglas de aceptación de un circuito](docs/13-circuit-acceptance.md)
-- [14 — Reglas de rechazo](docs/14-circuit-rejection.md)
-- [15 — Reglas de optimización](docs/15-optimization-rules.md)
-- [16 — Límites de visibilidad para la IA](docs/16-ai-visibility-limits.md)
-- [18 — Memoria operativa vs no operativa](docs/18-operational-vs-non-operational-memory.md)
-- [19 — Política de versionado (oficial activo vs histórica)](docs/19-versioning-policy.md)
-
-Cierre normativo concreto (catálogos y políticas):
-
-- [20 — Catálogo inicial de tareas (niveles 0–5)](docs/20-task-catalog-levels-0-5.md)
-- [21 — Sintaxis física de `.aoncir` (TOML inicial)](docs/21-aoncir-syntax.md)
-- [22 — Catálogo de casos límite por familia](docs/22-edge-case-catalog.md)
-- [23 — Catálogo de transformaciones del optimizador](docs/23-optimizer-transformations.md)
-- [24 — Convenciones de etiquetas semánticas](docs/24-semantic-tag-conventions.md)
-- [25 — Política de auditoría humana](docs/25-human-audit-policy.md)
-
-Operativa:
-
-- [Registro de progreso (PROGRESS)](docs/PROGRESS.md)
-- [11 — Hoja de ruta por fases](docs/11-roadmap.md)
-- [Glosario AONIX (normativo)](docs/glossary.md)
+Punto de entrada: [docs/README.md](docs/README.md). Estado del desarrollo: [docs/proyecto/progreso.md](docs/proyecto/progreso.md).
 
 ---
 
 ## Estado
 
-**Fases 1–6 completas y verificadas.** Implementados el modelo de circuito, el parser/writer `.aoncir`, la validación documental, el simulador determinista (vector único, por lotes y tabla de verdad exhaustiva), el **hash canónico** `blake3:`, una **CLI**, el **validador de acciones**, el **verificador exhaustivo** (decisión PASA/FALLA), el **evaluador estructural** (métricas + ranking determinista), la **memoria canónica/histórica** (promoción atómica, dedupe, histórico append-only), las **pruebas escalables** (exhaustiva/aleatoria con semilla/casos límite/regresión) y el **optimizador estructural** (transformaciones que preservan comportamiento con doble garantía algebraica + equivalencia diferencial). El código está organizado como **workspace multi-crate** (`aonix-core`, `aonix-sim`, `aonix-validate`, `aonix-verify`, `aonix-eval`, `aonix-memory`, `aonix-test`, `aonix-opt`, `aonix`, `aonix-cli`).
+**Fases 1–6 implementadas; Fase 7 en pausa** por una revisión estructural que encontró 28 problemas, 4 de ellos críticos (ver [docs/revision/2026-12](docs/revision/2026-12/00-README.md)). Implementados el modelo de circuito, el parser/writer `.aoncir`, la validación documental, el simulador determinista (vector único, por lotes y tabla de verdad exhaustiva), el **hash canónico** `blake3:`, una **CLI**, el **validador de acciones**, el **verificador exhaustivo** (decisión PASA/FALLA), el **evaluador estructural** (métricas + ranking determinista), la **memoria canónica/histórica** (promoción atómica, dedupe, histórico append-only), las **pruebas escalables** (exhaustiva/aleatoria con semilla/casos límite/regresión) y el **optimizador estructural** (transformaciones que preservan comportamiento, comprobadas por equivalencia contra el original). El código está organizado como **workspace multi-crate** (`aonix-core`, `aonix-sim`, `aonix-validate`, `aonix-verify`, `aonix-eval`, `aonix-memory`, `aonix-test`, `aonix-opt`, `aonix`, `aonix-cli`).
 
-El registro de avance vivo está en [docs/PROGRESS.md](docs/PROGRESS.md); las fases siguientes, en [docs/11-roadmap.md](docs/11-roadmap.md).
+El registro de avance vivo está en [docs/proyecto/progreso.md](docs/proyecto/progreso.md); las fases siguientes, en [docs/proyecto/11-roadmap.md](docs/proyecto/11-roadmap.md).
 
-Verificación: `cargo test --workspace` (233 tests), `cargo clippy --workspace --all-targets` y `cargo doc` sin warnings.
+Verificación: `cargo test --workspace` (233 tests en verde) y `cargo doc` sin warnings; `cargo clippy --workspace --all-targets` da 15 avisos `collapsible_if` con `rustc 1.89` (hallazgo H-28).
 
 ## Stack
 

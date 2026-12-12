@@ -5,7 +5,7 @@
 //! same for outputs.
 //!
 //! Semantic tags belong to a closed catalog defined in
-//! `docs/24-semantic-tag-conventions.md`. The [`SemanticTag`] enum mirrors
+//! `docs/formatos/aoncir/24-etiquetas-semanticas.md`. The [`SemanticTag`] enum mirrors
 //! that catalog. Extension via namespace is out of scope for Sub-phase 1.A.
 
 use crate::circuit_model::error::{AonixError, AonixResult};
@@ -53,7 +53,7 @@ impl GroupIdentifier {
 
 /// Closed catalog of semantic tags recognized by AONIX, version 1.0.0.
 ///
-/// Mirrors `docs/24-semantic-tag-conventions.md`. Adding a tag is an
+/// Mirrors `docs/formatos/aoncir/24-etiquetas-semanticas.md`. Adding a tag is an
 /// audited change of the catalog (severity S3 in `docs/25`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum SemanticTag {
@@ -128,7 +128,7 @@ impl SemanticTag {
     ///
     /// Returns [`AonixError::UnknownSemanticTag`] for any name not in the
     /// closed catalog (a parser-stage rejection that aligns with L3 in
-    /// `docs/14-circuit-rejection.md`).
+    /// `docs/arquitectura/14-rechazo.md`).
     pub fn from_canonical_name(name: &str) -> AonixResult<Self> {
         Ok(match name {
             "data_bit" => SemanticTag::DataBit,

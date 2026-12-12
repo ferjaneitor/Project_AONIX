@@ -10,19 +10,24 @@
 
 ## Estado actual (resumen)
 
-- **Fase del roadmap:** Fases 1–6 **COMPLETAS y verificadas**.
+- **Fase del roadmap:** Fases 1–6 **implementadas**; los criterios de aceptación de
+  las Fases 2, 5 y 6 se validaron con circuitos de 1 bit y quedan por re-certificar.
+  **Fase 7 en pausa** por la [revisión estructural](../revision/2026-12/00-README.md)
+  (28 hallazgos, 4 críticos).
 - **Estructura:** **workspace Cargo multi-crate** (10 crates).
-- **Salud:** `cargo build` / `cargo test --workspace` / `cargo clippy --workspace --all-targets`
-  / `cargo doc -D warnings` → **todo en verde**. **233 tests** pasando.
-- **Reglas absolutas (R1 2D, R2 AND/OR/NOT):** respetadas y blindadas a nivel de tipos
-  (y reforzadas en el validador de acciones).
+- **Salud (2026-12-11, `rustc 1.89`):** `cargo build`, `cargo test --workspace`
+  (**233 tests** en verde) y `cargo doc -D warnings` limpios;
+  `cargo clippy --workspace --all-targets` da **15 avisos** `collapsible_if` (H-28).
+- **Reglas absolutas:** R2 (solo AND/OR/NOT) blindada por tipos en el **tipo** de
+  compuerta; la **aridad** se puede saltar por los campos `pub` de `Gate` (H-04).
+  R1 (2D) aún no tiene representación geométrica que imponer.
 
 ### Cómo verificar (un solo bloque)
 
 ```bash
 cargo build --workspace
 cargo test  --workspace            # 233 tests, 0 fallos
-cargo clippy --workspace --all-targets   # 0 warnings
+cargo clippy --workspace --all-targets   # hoy: 15 avisos collapsible_if (H-28)
 RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps   # 0 warnings
 # CLI:
 cargo run -q -p aonix-cli -- hash        crates/aonix/tests/data/one_bit_full_adder.aoncir
@@ -111,6 +116,46 @@ encadenada, con verificación exhaustiva y este historial por cada cambio**.
 ---
 
 ## Bitácora (entradas, más reciente arriba)
+
+### 2026-12-11 — Segunda pasada: norma ↔ código, hallazgos reproducidos
+- Cada documento normativo (`NN-*.md`) y el glosario llevan al inicio un bloque
+  `<!-- estado:inicio -->…<!-- estado:fin -->` con qué está implementado, qué
+  no, qué incumple el código y qué texto está desactualizado (decisión D-9,
+  aplicada).
+- 13 hallazgos reproducidos ejecutando (CLI o programa de prueba fuera del
+  repo): entre ellos, una AND reemplaza al full adder en memoria (H-01) y el
+  optimizador deja 0 de 2 grupos semánticos (H-05). Línea base: tabla
+  exhaustiva de 20 entradas = 11,8 s; `optimize` de 16 entradas = 2,5 s (H-13).
+- 6 hallazgos nuevos (H-23 a H-28): `[meta]` sin validar, hash sin
+  `predecessor` contra docs/21, oficial activo con señales muertas, reglas de
+  etiquetas de docs/24 sin aplicar, contradicciones dentro de la norma, y
+  clippy con 15 avisos `collapsible_if` en `rustc 1.89`. Total: 28.
+- 2 decisiones nuevas (D-10, D-11). El plan de migración incorpora la
+  validación de `[meta]` (Etapa 3) y la regla de señales muertas (Etapa 4).
+
+### 2026-12-11 — Documentación reorganizada por subsistema
+- `docs/` pasa de una lista plana a carpetas: `proyecto/`, `arquitectura/`,
+  `formatos/{aoncir,aonclg}/`, `subsistemas/<parte>/`, `desarrollo/`,
+  `revision/2026-12/`. Índice maestro: [docs/README.md](../README.md).
+- Los 28 documentos existentes se movieron con `git mv` conservando su número
+  `NN` (identificador estable que cita el código como `docs/NN`). Este archivo
+  pasa de `docs/PROGRESS.md` a `docs/proyecto/progreso.md`.
+- Nuevo: `README.md` por carpeta y subsistema; `interno.md` con el
+  funcionamiento actual de cada crate implementado; `desarrollo/` (comandos,
+  inventario de tests y fixtures, convenciones); `proyecto/decisiones.md`.
+- Código: solo se actualizaron las rutas `docs/NN-*.md` citadas en comentarios
+  (40 líneas). Sin cambios de comportamiento.
+
+### 2026-12-11 — Revisión estructural (solo documentación, sin código)
+- Fase 7 **en pausa**. Análisis completo del repositorio en
+  [`docs/revision/`](../revision/2026-12/00-README.md): estado real, 22 hallazgos
+  (4 críticos: memoria promueve sin verificar, productores múltiples aceptados,
+  señales sin productor aceptadas, campos `pub` de `Gate`), veredicto
+  mantener/cambiar/eliminar, arquitectura propuesta y plan en 8 etapas.
+- Comprobado con la CLI: un `.aoncir` con dos compuertas escribiendo la misma
+  señal pasa `validate` y simula como la última; uno con una señal sin
+  productor pasa `validate` y falla al simular.
+- Pendiente: respuestas del usuario a `docs/revision/2026-12/06-decisiones-abiertas.md`.
 
 ### 2026-06-24 — Fase 6: optimizador estructural (MVP)
 - **Crate `aonix-opt`** (Fase 6). Catálogo cerrado `TransformId` (espejo docs/23):

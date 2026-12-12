@@ -1,5 +1,5 @@
-//! AONIX structural optimizer — Phase 6 (`docs/15-optimization-rules.md`,
-//! `docs/23-optimizer-transformations.md`).
+//! AONIX structural optimizer — Phase 6 (`docs/subsistemas/optimizador/15-reglas.md`,
+//! `docs/subsistemas/optimizador/23-transformaciones.md`).
 //!
 //! "Optimizar es mejorar sin mentir": transform a circuit to improve its
 //! structural metrics while **preserving behaviour exactly**. Every

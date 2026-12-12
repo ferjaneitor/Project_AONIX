@@ -1,7 +1,7 @@
 //! AONIX — umbrella crate re-exporting the workspace's public API.
 //!
 //! The implementation lives in focused crates following the layered
-//! architecture of `docs/02-architecture.md`:
+//! architecture of `docs/arquitectura/02-capas.md`:
 //!
 //! - `aonix-core` — circuit model and canonical `.aoncir` format (layers 1–3).
 //! - `aonix-sim` — deterministic combinational simulator (layer 5).

@@ -1,7 +1,7 @@
 //! Phase 3 integration: the structural evaluator and its deterministic
 //! comparator.
 //!
-//! Acceptance criterion (`docs/11-roadmap.md` Phase 3): given two versions of
+//! Acceptance criterion (`docs/proyecto/11-roadmap.md` Phase 3): given two versions of
 //! `one_bit_full_adder`, the evaluator returns a stable, reproducible order.
 
 use std::cmp::Ordering;

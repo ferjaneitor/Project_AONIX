@@ -1,7 +1,7 @@
 //! Canonical hashing of a [`Circuit`] (sub-phase 1.J).
 //!
-//! Implements `hash_canonical` per `docs/03-format-aoncir.md` §"Hash
-//! canónico" and `docs/21-aoncir-syntax.md`. The hash is computed over a
+//! Implements `hash_canonical` per `docs/formatos/aoncir/03-especificacion.md` §"Hash
+//! canónico" and `docs/formatos/aoncir/21-sintaxis.md`. The hash is computed over a
 //! deterministic serialization of the **logical model only**:
 //!
 //! - input and output ports in their declared order (that order is the

@@ -1,0 +1,103 @@
+# Arquitectura
+
+| Documento | Contenido |
+|-----------|-----------|
+| [02 — Capas](02-capas.md) | Las 15 capas funcionales, sus responsabilidades y las reglas de dependencia (norma) |
+| [13 — Aceptación](13-aceptacion.md) | Puertas que un circuito debe superar para ser solución y para ser oficial activo |
+| [14 — Rechazo](14-rechazo.md) | Niveles de rechazo L0–L5, qué módulo rechaza y con qué retroalimentación |
+
+Este README describe la arquitectura **tal como está implementada hoy**. La
+arquitectura objetivo está en
+[revision/2026-12/04-arquitectura-propuesta.md](../revision/2026-12/04-arquitectura-propuesta.md).
+
+## Capas → crates
+
+| Capa | Nombre | Crate | Estado |
+|------|--------|-------|--------|
+| 1 | Mundo lógico | `aonix-core` (`circuit_model`) | Implementada |
+| 2 | `.aoncir` | `aonix-core` (`format::aoncir`) | Implementada |
+| 3 | `.aonclg` | — | Pendiente (Fase 9) |
+| 4 | Validador de acciones | `aonix-validate` | Implementada |
+| 5 | Simulador | `aonix-sim` | Implementada (modos único, lote, exhaustivo) |
+| 6 | Verificador | `aonix-verify` | Implementada (exhaustiva) |
+| 7 | Evaluador estructural | `aonix-eval` | Implementada |
+| 8 | Pruebas escalables | `aonix-test` | Implementada (básica) |
+| 9 | Memoria | `aonix-memory` | Canónica, histórica y experimental; resto pendiente |
+| 10 | Currículo | — | Pendiente (Fase 7) |
+| 11 | Traducción humana | — | Pendiente (Fase 8) |
+| 12 | Traducción para IA | — | Pendiente (Fase 9) |
+| 13 | Visualización 2D | — | Pendiente (Fase 11) |
+| 14 | Experimentación y auditoría | — | Pendiente |
+| 15 | Coordinador central | — | Pendiente (Fase 10) |
+| — | Optimizador (fase 6) | `aonix-opt` | Implementado (4 transformaciones) |
+| — | Facade | `aonix` | Re-exporta todo; aloja los tests de integración |
+| — | Interfaz | `aonix-cli` | Binario `aonix-cli` |
+
+## Dependencias entre crates
+
+Tomado de cada `Cargo.toml`:
+
+| Crate | Depende de (workspace) | Dependencias externas |
+|-------|------------------------|-----------------------|
+| `aonix-core` | — | `blake3`, `toml`, `serde`, `thiserror` |
+| `aonix-sim` | `aonix-core` | — |
+| `aonix-validate` | `aonix-core` | `thiserror` |
+| `aonix-eval` | `aonix-core` | — |
+| `aonix-verify` | `aonix-core`, `aonix-sim` | `thiserror` |
+| `aonix-test` | `aonix-core`, `aonix-verify` | — |
+| `aonix-memory` | `aonix-core`, `aonix-eval` | `thiserror` |
+| `aonix-opt` | `aonix-core`, `aonix-sim`, `aonix-eval` | `thiserror` |
+| `aonix` (facade) | los 8 anteriores | — |
+| `aonix-cli` | `aonix` | — |
+
+```
+aonix-core ◄── aonix-sim ◄── aonix-verify ◄── aonix-test
+    ▲  ▲  ▲          ▲
+    │  │  │          └──────────── aonix-opt ──► aonix-eval
+    │  │  └── aonix-eval ◄── aonix-memory
+    │  └───── aonix-validate
+    └──────── (todos dependen de aonix-core)
+```
+
+Versiones de las dependencias externas: `[workspace.dependencies]` del
+`Cargo.toml` raíz (`blake3 1.5`, `toml 0.8`, `serde 1.0`, `thiserror 1.0`).
+
+## Flujo de datos
+
+```
+ .aoncir (texto)
+     │ parse()                       valida TOML, versión, grupos, reglas C1/C2
+     ▼
+ Circuit (inmutable, sin meta)       CircuitBuilder::finish(): unicidad,
+     │                               referencias, salidas asignadas, DAG
+     ├──► simulate / simulate_exhaustive        (aonix-sim)
+     ├──► verify / run_suite                    (aonix-verify, aonix-test)
+     ├──► evaluate / compare                    (aonix-eval)
+     ├──► optimize                              (aonix-opt)
+     ├──► MemoryStore::promote                  (aonix-memory)
+     └──► write / hash_canonical                (aonix-core)
+
+ Agente ──► Action ──► BuildState::validate/apply ──► finalize() ──► Circuit
+                       (aonix-validate)
+```
+
+## Reglas de dependencia (de docs/02) y cómo se cumplen hoy
+
+| Regla | Estado |
+|-------|--------|
+| Las capas inferiores no dependen de las superiores | ✅ Impuesto por el grafo de crates |
+| El simulador no depende del verificador | ✅ |
+| El evaluador no decide, solo mide | ✅ `aonix-eval` solo devuelve métricas y órdenes |
+| La visualización no escribe en memoria canónica | — (no existe aún) |
+| La traducción para IA no genera acciones | — (no existe aún) |
+| Solo el coordinador muta la memoria canónica, y solo a través del verificador | ❌ `MemoryStore::promote` es público y no exige verificación (hallazgo H-01) |
+
+## Decisiones arquitectónicas transversales
+
+- **Determinismo:** colecciones ordenadas (`BTreeMap`/`BTreeSet`), desempates
+  por identificador, PRNG con semilla explícita (`SplitMix64`).
+- **R2 por tipos:** `GateKind` es un enum cerrado de 3 variantes; todo `match`
+  sobre él es exhaustivo.
+- **Inmutabilidad:** un `Circuit` solo se crea con `CircuitBuilder::finish()` y
+  no tiene métodos de mutación. (Excepción: los campos públicos de `Gate`,
+  hallazgo H-04.)

@@ -1,7 +1,7 @@
 //! Functional specifications a circuit can be verified against.
 //!
 //! Phase 2 supports the two strongest self-contained forms of
-//! `docs/12-task-specification.md` §`Specification`:
+//! `docs/subsistemas/curriculo/12-especificacion-de-tareas.md` §`Specification`:
 //!
 //! - [`TruthTable`] — an explicit (possibly exhaustive) mapping from input
 //!   bit-vector to expected output bit-vector.

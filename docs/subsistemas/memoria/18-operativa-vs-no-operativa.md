@@ -1,6 +1,14 @@
 # 18 — Memoria operativa vs memoria no operativa
 
-> **Documento normativo.** Refina la taxonomía de [05 — Sistema de memorias](05-memory-system.md) introduciendo una distinción crítica: qué memorias se pueden usar **como atajo operativo durante un episodio activo**, y cuáles **no pueden serlo nunca, aunque existan y sean consultables**.
+<!-- estado:inicio -->
+> **Estado de implementación** — revisado el 2026-12-11.
+>
+> Vigente como diseño. Nada implementado: no existen todavía las memorias ni los agentes a los que restringe.
+>
+> Ver también: [hallazgos](../../revision/2026-12/02-hallazgos.md).
+<!-- estado:fin -->
+
+> **Documento normativo.** Refina la taxonomía de [05 — Sistema de memorias](05-sistema-de-memorias.md) introduciendo una distinción crítica: qué memorias se pueden usar **como atajo operativo durante un episodio activo**, y cuáles **no pueden serlo nunca, aunque existan y sean consultables**.
 
 ## Por qué importa esta distinción
 
@@ -50,7 +58,7 @@ Una memoria es **no operativa para A en E** si AONIX no la incluye en `AgentStat
 ### 1. Memoria canónica
 
 - **Operativa** cuando el agente consulta el `.aoncir` de **otra tarea** que ya resolvió, como subcomponente conceptual de su tarea actual. Cuidado: lo que el agente lee es la **entidad canónica** (composición jerárquica), pero al producir su propio `.aoncir` debe expandir a primitivas. La consulta canónica de otra tarea **no convierte ese circuito en una primitiva invocable**.
-- **No operativa** cuando el agente está resolviendo precisamente esa tarea. Se le oculta. Ver [16 — Visibilidad](16-ai-visibility-limits.md).
+- **No operativa** cuando el agente está resolviendo precisamente esa tarea. Se le oculta. Ver [16 — Visibilidad](../traduccion-ia/16-limites-de-visibilidad.md).
 
 ### 2. Memoria histórica
 
@@ -122,7 +130,7 @@ Algunas memorias cambian de operatividad según el momento:
 
 ## Operatividad por modo
 
-Los modos del currículo (ver [16](16-ai-visibility-limits.md) § Modos de estudio) modifican qué es operativo:
+Los modos del currículo (ver [16](../traduccion-ia/16-limites-de-visibilidad.md) § Modos de estudio) modifican qué es operativo:
 
 - **review-after-solve**: tras cerrar episodio, oficial activo y comparación se vuelven operativos.
 - **study-historical**: memoria histórica se vuelve operativa para análisis.
@@ -147,7 +155,7 @@ Lo que **no** ocurre es que se entregue al agente **dentro** de su episodio acti
 
 1. **Capa de traducción para IA (capa 12)**: construye el `AgentState` filtrando por operatividad. Si una información es no operativa, **no se incluye**.
 2. **Validador de acciones**: rechaza consultas que intenten acceder a memoria no operativa.
-3. **Tests de filtración** (ver [16](16-ai-visibility-limits.md)): garantizan que canales laterales no filtren información no operativa.
+3. **Tests de filtración** (ver [16](../traduccion-ia/16-limites-de-visibilidad.md)): garantizan que canales laterales no filtren información no operativa.
 4. **Auditoría por episodio**: el `.aonclg` registra qué memorias estuvieron operativas durante el episodio. Cualquier discrepancia entre política declarada y operatividad efectiva se detecta a posteriori.
 
 ## Lista de no-negociables

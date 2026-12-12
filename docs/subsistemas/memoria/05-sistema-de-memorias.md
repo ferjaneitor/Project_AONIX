@@ -1,5 +1,22 @@
 # 05 — Sistema de memorias
 
+<!-- estado:inicio -->
+> **Estado de implementación** — revisado el 2026-12-11.
+>
+> Vigente como diseño. Implementadas 3 de 10 memorias.
+>
+> | Sección o regla | Estado | Nota |
+> |-----------------|--------|------|
+> | 1 canónica, 2 histórica, 4 experimental | ✅ | `aonix-memory` |
+> | 3, 5–10 | ⬜ | — |
+> | Reglas inviolables | 🟡 | Un oficial activo y sin borrado sí; verificación previa no (H-01) |
+> | "Almacenamiento físico (decisión pendiente)" | ⚠️ | Decidido: solo archivos planos, sin DB (T-09); la recomendación "híbrido" no se adoptó |
+>
+> ✅ implementado · 🟡 parcial · ❌ el código lo incumple · ⬜ sin implementar · ⏸ en pausa · ⚠️ texto desactualizado
+>
+> Ver también: [Memoria — interno](interno.md) · [hallazgos](../../revision/2026-12/02-hallazgos.md).
+<!-- estado:fin -->
+
 ## Principio general
 
 AONIX **no tiene una memoria, tiene varias**. Cada memoria cumple un rol distinto, tiene políticas de escritura propias y reglas de uso separadas. Mezclarlas es un anti-patrón.
@@ -69,7 +86,7 @@ AONIX **no tiene una memoria, tiene varias**. Cada memoria cumple un rol distint
 
 **Propósito:** alimentar el entrenamiento futuro de IA y registrar el contexto formativo.
 
-**Contenido:** archivos `.aonclg` (ver [04 — Formato `.aonclg`](04-format-aonclg.md)), organizados por tarea, nivel y agente.
+**Contenido:** archivos `.aonclg` (ver [04 — Formato `.aonclg`](../../formatos/aonclg/04-especificacion.md)), organizados por tarea, nivel y agente.
 
 **Política:** append-only. Cada episodio cerrado produce un `.aonclg` inmutable.
 

@@ -1,5 +1,27 @@
 # 01 — Reglas absolutas
 
+<!-- estado:inicio -->
+> **Estado de implementación** — revisado el 2026-12-11.
+>
+> Vigente. R2 está impuesta por tipos en todo el código; R1 (2D) aún no tiene nada que imponer porque no hay representación geométrica.
+>
+> | Sección o regla | Estado | Nota |
+> |-----------------|--------|------|
+> | R2 — solo AND, OR, NOT | ✅ | `GateKind` es un enum cerrado de 3 variantes; parser, validador, simulador y optimizador lo respetan |
+> | R2 — aridad estricta | 🟡 | `Gate::new` la impone, pero los campos `pub` permiten saltarla (H-04) |
+> | R1 — mundo 2D | ⬜ | No hay layout; la sección `[layout]` se acepta y se ignora |
+> | Mecanismo 1 — validador de acciones | ✅ | `Action::create_gate` rechaza XOR/NAND/NOR/XNOR |
+> | Mecanismo 2 — parser | ✅ | `UnknownGateKind` |
+> | Mecanismo 3 — verificador niega el sello | 🟡 | No comprueba R1/R2 explícitamente; los tipos lo hacen innecesario para R2 |
+> | Mecanismo 4 — memoria canónica | ✅ | Solo guarda `Circuit`, que no puede contener otra primitiva |
+> | Mecanismos 5–6 — coordinador, traductor IA | ⬜ | No existen |
+> | Mecanismo 7 — tests de regla absoluta | ✅ | Fixtures `kind_xor`, `kind_nand`, `kind_nor`, `kind_xnor` y tests del optimizador |
+>
+> ✅ implementado · 🟡 parcial · ❌ el código lo incumple · ⬜ sin implementar · ⏸ en pausa · ⚠️ texto desactualizado
+>
+> Ver también: [Modelo de circuito — interno](../subsistemas/modelo-circuito/interno.md) · [hallazgos](../revision/2026-12/02-hallazgos.md).
+<!-- estado:fin -->
+
 ## Declaración formal
 
 AONIX tiene **exactamente dos** restricciones absolutas. Son inviolables, no admiten excepciones, no caducan, no pueden modificarse por una IA, por un usuario, por una rama experimental, ni por ningún módulo del sistema.
@@ -23,7 +45,7 @@ Las únicas compuertas lógicas **primitivas** son:
 - `OR` (aridad estricta: exactamente 2 entradas)
 - `NOT` (aridad estricta: exactamente 1 entrada)
 
-> **Nota normativa sobre aridad (Fase 1).** AONIX usa **aridad estricta binaria** para `AND` y `OR`. Un `AND` de 3 entradas debe construirse como composición de dos `AND` de 2 entradas; lo mismo para `OR`. Esto preserva la honestidad de las métricas de conteo, profundidad y costo: cada `AND` real cuenta como uno; un agente que quiera combinar más entradas paga el precio estructural correspondiente. Una eventual extensión a versiones N-arias en una `format_version` futura sería un cambio auditado del catálogo (severidad S3 en [25 — Política de auditoría humana](25-human-audit-policy.md)), nunca silencioso.
+> **Nota normativa sobre aridad (Fase 1).** AONIX usa **aridad estricta binaria** para `AND` y `OR`. Un `AND` de 3 entradas debe construirse como composición de dos `AND` de 2 entradas; lo mismo para `OR`. Esto preserva la honestidad de las métricas de conteo, profundidad y costo: cada `AND` real cuenta como uno; un agente que quiera combinar más entradas paga el precio estructural correspondiente. Una eventual extensión a versiones N-arias en una `format_version` futura sería un cambio auditado del catálogo (severidad S3 en [25 — Política de auditoría humana](../subsistemas/auditoria/25-auditoria-humana.md)), nunca silencioso.
 
 **No existen como primitivas** y **no pueden existir como operaciones invocables**:
 

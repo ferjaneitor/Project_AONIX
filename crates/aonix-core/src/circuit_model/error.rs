@@ -2,7 +2,7 @@
 //!
 //! Every operation in the circuit model returns [`AonixResult<T>`] and
 //! emits a specific [`AonixError`] variant describing the cause. The
-//! variants are aligned with the rejection levels of `docs/14-circuit-rejection.md`.
+//! variants are aligned with the rejection levels of `docs/arquitectura/14-rechazo.md`.
 
 use thiserror::Error;
 
@@ -101,7 +101,7 @@ pub enum AonixError {
     },
 
     /// Semantic group declared with a `kind` outside the closed catalog
-    /// of `docs/24-semantic-tag-conventions.md`.
+    /// of `docs/formatos/aoncir/24-etiquetas-semanticas.md`.
     #[error("unknown semantic group kind {kind:?} in group {group:?}")]
     UnknownGroupKind { group: String, kind: String },
 

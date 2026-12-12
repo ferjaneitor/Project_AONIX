@@ -1,5 +1,5 @@
 //! AONIX canonical and historical memory — layer 9 of
-//! `docs/02-architecture.md`, governed by `docs/19-versioning-policy.md`.
+//! `docs/arquitectura/02-capas.md`, governed by `docs/subsistemas/memoria/19-versionado.md`.
 //!
 //! Principle: **one official-active truth per circuit + size, complete
 //! history**. For each `(name, parameters)` ([`CircuitKey`]) there is at most

@@ -1,5 +1,5 @@
 //! Typed validation errors (rejection level L0 of
-//! `docs/14-circuit-rejection.md`). The actual rule logic lives on
+//! `docs/arquitectura/14-rechazo.md`). The actual rule logic lives on
 //! [`crate::BuildState`]; this module is the closed error catalog.
 
 use thiserror::Error;

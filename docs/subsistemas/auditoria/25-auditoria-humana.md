@@ -1,5 +1,19 @@
 # 25 — Política de auditoría humana
 
+<!-- estado:inicio -->
+> **Estado de implementación** — revisado el 2026-12-11.
+>
+> Vigente como política para personas. No hay herramientas que la apliquen.
+>
+> | Sección o regla | Estado | Nota |
+> |-----------------|--------|------|
+> | Cambios S0 no auditables (reglas absolutas) | ✅ | Respetado: `GateKind` no se ha ampliado |
+>
+> ✅ implementado · 🟡 parcial · ❌ el código lo incumple · ⬜ sin implementar · ⏸ en pausa · ⚠️ texto desactualizado
+>
+> Ver también: [hallazgos](../../revision/2026-12/02-hallazgos.md).
+<!-- estado:fin -->
+
 > **Documento normativo.** Define cuándo y cómo se requiere intervención humana auditada en AONIX. Las reglas absolutas (R1, R2) **no son auditables**: son inmutables. Todo lo demás —reversión, degradación, importación, retiro, cambios de pruebas y excepciones de memoria— admite cambios solo bajo procedimientos formales con doble revisión y registro inmutable.
 
 ## Principio
@@ -70,7 +84,7 @@ rollback_plan:      pasos para revertir si fuese necesario
 post_audit_check:   resultado de verificación post-aplicación
 ```
 
-Los artefactos de auditoría se almacenan en una **memoria de auditoría** dedicada (puede considerarse una undécima memoria; ver [05 — Sistema de memorias](05-memory-system.md) §"Política de retención"). Esta memoria es **append-only** sin excepción y constituye la traza histórica de toda operación humana sobre AONIX.
+Los artefactos de auditoría se almacenan en una **memoria de auditoría** dedicada (puede considerarse una undécima memoria; ver [05 — Sistema de memorias](../memoria/05-sistema-de-memorias.md) §"Política de retención"). Esta memoria es **append-only** sin excepción y constituye la traza histórica de toda operación humana sobre AONIX.
 
 ---
 
@@ -311,7 +325,7 @@ Toda acción de auditoría con severidad ≥ S2 dispara comunicación a:
 - **Agentes de IA en entrenamiento** que pudieran haberse basado en un oficial activo ahora retirado: se les notifica en el siguiente `AgentState` que la información ha cambiado y se les ofrece la versión actualizada.
 - **Memoria curricular**: si un agente avanzó dominando una tarea cuyo oficial activo se retira, el avance **no se anula** (es histórico), pero se registra que el dominio fue sobre una versión que ya no es vigente.
 
-La comunicación no entrega el nuevo oficial activo dentro de un episodio en curso del agente si la tarea coincide: respeta las reglas de visibilidad (ver [16](16-ai-visibility-limits.md)).
+La comunicación no entrega el nuevo oficial activo dentro de un episodio en curso del agente si la tarea coincide: respeta las reglas de visibilidad (ver [16](../traduccion-ia/16-limites-de-visibilidad.md)).
 
 ## Casos no contemplados
 

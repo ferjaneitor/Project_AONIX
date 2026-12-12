@@ -1,5 +1,5 @@
 //! Serde schema mirroring the `.aoncir` TOML 1.0.0 grammar of
-//! `docs/21-aoncir-syntax.md`.
+//! `docs/formatos/aoncir/21-sintaxis.md`.
 //!
 //! These types are intermediate: the parser deserializes a TOML document
 //! into [`AoncirDocument`] and then converts it into the strongly typed
@@ -10,7 +10,7 @@
 //! All structs use `#[serde(deny_unknown_fields)]` so that any field
 //! outside the documented grammar produces a deserialization error,
 //! aligned with the spirit of the parser strictness defined in
-//! `docs/21-aoncir-syntax.md`. Optional auxiliary sections
+//! `docs/formatos/aoncir/21-sintaxis.md`. Optional auxiliary sections
 //! (`[verification]`, `[metrics]`, `[layout]`, `[history]`) are accepted
 //! but kept as raw `toml::Value`s; Phase 1.B does not validate their
 //! contents.
@@ -121,7 +121,7 @@ pub struct PortEntry {
     pub name: String,
 
     /// Empty string means "no semantic tag". Otherwise must belong to the
-    /// closed catalog of `docs/24-semantic-tag-conventions.md`.
+    /// closed catalog of `docs/formatos/aoncir/24-etiquetas-semanticas.md`.
     #[serde(default)]
     pub semantic_tag: String,
 

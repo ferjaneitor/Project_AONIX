@@ -1,5 +1,26 @@
 # 07 — Pruebas y verificación
 
+<!-- estado:inicio -->
+> **Estado de implementación** — revisado el 2026-12-11.
+>
+> Vigente. Implementadas la verificación exhaustiva y las suites básicas; no la composición completa de la decisión.
+>
+> | Sección o regla | Estado | Nota |
+> |-----------------|--------|------|
+> | Exhaustiva (≤ 20 entradas) | ✅ | Coincide con la tabla de umbrales |
+> | Aleatoria reproducible | ✅ | `SplitMix64` con semilla |
+> | Casos límite | 🟡 | Solo los universales; por familia no (docs/22) |
+> | Regresión automática | 🟡 | Solo dentro del proceso; no se persiste |
+> | Propiedades, modular, incremental, por señal semántica, temporal | ⬜ | — |
+> | Umbrales de cobertura aleatoria | ❌ | El optimizador usa 4 096 vectores por encima de 16 entradas, menos de lo exigido (H-10) |
+> | Composición de la decisión final | ⬜ | Necesita tareas (suites requeridas, propiedades, regresión contra oficial) |
+> | Matriz por nivel | ⬜ | Necesita currículo |
+>
+> ✅ implementado · 🟡 parcial · ❌ el código lo incumple · ⬜ sin implementar · ⏸ en pausa · ⚠️ texto desactualizado
+>
+> Ver también: [Verificador — interno](interno.md) · [Pruebas — interno](../pruebas/interno.md) · [hallazgos](../../revision/2026-12/02-hallazgos.md).
+<!-- estado:fin -->
+
 ## Tres conceptos distintos
 
 AONIX distingue tres conceptos que con frecuencia se confunden:

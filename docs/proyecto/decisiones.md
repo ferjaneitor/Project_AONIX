@@ -1,0 +1,35 @@
+# Registro de decisiones
+
+Cada decisión tiene un identificador, una fecha y dónde está aplicada. Las
+decisiones de la revisión de 2026-12 (D-1 … D-9) están detalladas en
+[revision/2026-12/06-decisiones-abiertas.md](../revision/2026-12/06-decisiones-abiertas.md).
+
+## Tomadas
+
+| Id | Fecha | Decisión | Motivo | Dónde se aplica |
+|----|-------|----------|--------|-----------------|
+| T-01 | 2026-06 | `.aoncir` es **texto TOML 1.0.0**, versión de formato `1.0.0` | Legible por humanos, parser estricto disponible (`toml` + `serde`) | `aonix-core/src/format/aoncir`, [docs/21](../formatos/aoncir/21-sintaxis.md) |
+| T-02 | 2026-06-23 | **Workspace multi-crate**, un crate por capa | Los límites de crate imponen en compilación las reglas de dependencia de [docs/02](../arquitectura/02-capas.md) | `Cargo.toml` raíz |
+| T-03 | 2026-06 | **Aridad binaria estricta**: AND y OR exactamente 2 entradas, NOT exactamente 1 | Métricas honestas; ninguna primitiva "más potente" encubierta | `Gate::new` |
+| T-04 | 2026-06 | **Sin constantes lógicas** como referencia de señal | Evita valores "gratis"; las tareas `constant_zero/one` se resuelven con compuertas | `SignalReference` (solo `Port` e `InternalSignal`) |
+| T-05 | 2026-06 | Convención **LSB-first**: `bit_position 0` = bit menos significativo; en tablas de verdad la entrada de índice 0 es el bit bajo del contador | Coherencia entre buses, simulación exhaustiva y [docs/24](../formatos/aoncir/24-etiquetas-semanticas.md) | `simulate_exhaustive`, validación A7 |
+| T-06 | 2026-06 | Hash canónico **`blake3:<hex>`** sobre el modelo lógico, **dependiente de nombres** internos, excluye `[meta]` y secciones auxiliares | Estable y rápido; la invariancia a renombrado se aplazó | `format/aoncir/hash.rs` |
+| T-07 | 2026-06-23 | Orden determinista: `BTreeMap`/`BTreeSet` en todo lo que se itera; desempates por identificador | Determinismo total (filosofía 1 de [docs/00](00-vision.md)) | Todo el workspace |
+| T-08 | 2026-06-23 | Binario llamado **`aonix-cli`** (no `aonix`) | Evita colisión de documentación con el crate facade `aonix` | `crates/aonix-cli/Cargo.toml` |
+| T-09 | 2026-06-24 | Memoria en **archivos planos** (`active.aoncir`, `history/`, `experimental/`) | Suficiente para la escala actual; sin dependencias | `aonix-memory` |
+| T-10 | 2026-06-24 | La facade expone las suites como **`aonix::testing`** | `aonix::test` chocaría con el espacio de nombres de tests | `crates/aonix/src/lib.rs` |
+| T-11 | 2026-06-24 | Límite exhaustivo del simulador: **20 entradas** | Evitar explosiones accidentales (2²⁰ ≈ 1 M vectores) | `MAX_EXHAUSTIVE_INPUT_BITS` |
+| T-12 | 2026-06-24 | Una optimización solo se acepta con **mejora estricta** y equivalencia **contra el original** | Garantiza terminación y evita deriva acumulada | `aonix-opt/src/optimize.rs` |
+| T-13 | 2026-06 | Cadencia de trabajo **autónoma y encadenada**, con verificación exhaustiva y entrada en el progreso por cada cambio | Acordado con el usuario | [progreso.md](progreso.md) |
+| T-14 | 2026-12-11 | **Pausa de la Fase 7** hasta cerrar la revisión estructural | Hallazgos críticos en núcleo y memoria | [revision/2026-12](../revision/2026-12/00-README.md) |
+| T-15 | 2026-12-11 | Documentación organizada **por subsistema**, conservando el número `NN` de cada documento normativo | Encontrar norma e implementación de cada parte en un mismo sitio | [docs/README.md](../README.md) |
+
+## Pendientes
+
+| Id | Decisión | Bloquea | Detalle |
+|----|----------|---------|---------|
+| D-1 … D-9 | Decisiones de la revisión estructural | Etapas 0–6 del plan | [06-decisiones-abiertas](../revision/2026-12/06-decisiones-abiertas.md) |
+| P-01 | Backend de Vulkan: `ash`, `wgpu` o `vulkano` | Fase 11 | [docs/09](../subsistemas/visualizacion/09-visualizacion-vulkan.md) |
+| P-02 | Licencia del proyecto | Publicación | — |
+| P-03 | Representación física de `.aonclg` | Fase 9 | [docs/04](../formatos/aonclg/04-especificacion.md) |
+| P-04 | Política de versionado del propio AONIX (semver o calendario) | Primera versión pública | [docs/11](11-roadmap.md) |

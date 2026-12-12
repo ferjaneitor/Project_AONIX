@@ -1,8 +1,8 @@
-//! AONIX verifier — layer 6 of `docs/02-architecture.md`.
+//! AONIX verifier — layer 6 of `docs/arquitectura/02-capas.md`.
 //!
 //! The verifier answers the single question "does this circuit satisfy its
 //! specification?" with a **binary** decision (PASA/FALLA — no shades), per
-//! `docs/07-testing-and-verification.md`. It is the *only* authority on
+//! `docs/subsistemas/verificador/07-pruebas-y-verificacion.md`. It is the *only* authority on
 //! correctness; the simulator computes and the evaluator measures, but
 //! neither decides.
 //!

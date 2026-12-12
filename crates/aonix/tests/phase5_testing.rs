@@ -1,6 +1,6 @@
 //! Phase 5 integration: scalable test suites and automatic regression.
 //!
-//! Acceptance (`docs/11-roadmap.md` Phase 5 / `docs/07`): combined suites give
+//! Acceptance (`docs/proyecto/11-roadmap.md` Phase 5 / `docs/07`): combined suites give
 //! an aggregate PASA/FALLA; a failing case recorded once **reappears
 //! automatically** in every later run.
 

@@ -1,5 +1,19 @@
 # 09 — Visualización 2D con Vulkan
 
+<!-- estado:inicio -->
+> **Estado de implementación** — revisado el 2026-12-11.
+>
+> Vigente como diseño. Nada implementado (Fase 11). Backend pendiente (P-01).
+>
+> | Sección o regla | Estado | Nota |
+> |-----------------|--------|------|
+> | Persistencia del layout en `[layout]` | ⬜ | Hoy se acepta y se pierde al reescribir (D-7) |
+>
+> ✅ implementado · 🟡 parcial · ❌ el código lo incumple · ⬜ sin implementar · ⏸ en pausa · ⚠️ texto desactualizado
+>
+> Ver también: [hallazgos](../../revision/2026-12/02-hallazgos.md).
+<!-- estado:fin -->
+
 ## Principio
 
 La visualización es **observación, no autoridad**.
@@ -53,7 +67,7 @@ La capa de visualización 2D existe para que humanos y herramientas externas pue
 
 ## Lo que la visualización **no** hace
 
-- **No modifica el `.aoncir`.** Cambiar el layout en pantalla no cambia la verdad técnica. El layout vive en la **memoria visual** (ver [05 — Memorias](05-memory-system.md)), separada de la memoria canónica.
+- **No modifica el `.aoncir`.** Cambiar el layout en pantalla no cambia la verdad técnica. El layout vive en la **memoria visual** (ver [05 — Memorias](../memoria/05-sistema-de-memorias.md)), separada de la memoria canónica.
 - **No declara correcto un circuito.** Resaltar visualmente que la salida coincide con la esperada no equivale a verificación.
 - **No oculta complejidad.** Si el circuito es feo, la visualización debe mostrarlo feo. No hay "modo elegancia" que esconda compuertas reales.
 - **No inventa primitivas.** Aunque visualmente se pudiera agrupar varias compuertas en un icono de "XOR", el agrupamiento es solo etiqueta visual. El grafo subyacente sigue siendo AND/OR/NOT, y el `.aoncir` se exporta sin esa abstracción.
@@ -328,7 +342,7 @@ Cada interacción del usuario es:
 3. **Routed to the appropriate module** (validador para construcción, simulador para test, traductor para explicación).
 4. **Result rendered as updated visual state**.
 
-Las interacciones **no** modifican directamente el `.aoncir`. Cualquier modificación pasa por una acción formal validada (ver [08](08-actions-and-rewards.md)).
+Las interacciones **no** modifican directamente el `.aoncir`. Cualquier modificación pasa por una acción formal validada (ver [08](../validador/08-acciones-y-recompensas.md)).
 
 ### Garantías del modelo visual
 
@@ -349,4 +363,4 @@ Las interacciones **no** modifican directamente el `.aoncir`. Cualquier modifica
 
 ### Decisión pendiente
 
-El **backend gráfico** concreto (`ash`, `wgpu`, `vulkano`) sigue como decisión documentada pero no fijada. Ver [11 — Roadmap, decisiones pendientes](11-roadmap.md). El modelo visual normativo definido aquí es **independiente del backend**.
+El **backend gráfico** concreto (`ash`, `wgpu`, `vulkano`) sigue como decisión documentada pero no fijada. Ver [11 — Roadmap, decisiones pendientes](../../proyecto/11-roadmap.md). El modelo visual normativo definido aquí es **independiente del backend**.

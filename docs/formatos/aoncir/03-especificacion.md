@@ -1,5 +1,30 @@
 # 03 — Formato `.aoncir`
 
+<!-- estado:inicio -->
+> **Estado de implementación** — revisado el 2026-12-11.
+>
+> Vigente para el modelo lógico. La sección "Decisión pendiente: representación física" está cerrada.
+>
+> | Sección o regla | Estado | Nota |
+> |-----------------|--------|------|
+> | "Decisión pendiente: representación física" | ⚠️ | Decidido: TOML 1.0.0 (T-01, docs/21) |
+> | Reglas del grafo 1–3 (tipos, aridad) | ✅ | Aridad saltable con campos `pub` (H-04) |
+> | Regla 4, 6, 9, 10 | ✅ | — |
+> | Regla 5 (entrada = puerto o salida de otro nodo) | ❌ | H-03 |
+> | Regla 7 (DAG) | ✅ | — |
+> | Regla 8 (sin muertas en oficial activo) | ❌ | H-25 |
+> | Hash canónico | ✅ | `blake3:`; depende de nombres internos (H-16) |
+> | Operativa 1 (un oficial activo, pasa el verificador) | 🟡 | Uno solo sí; sin verificación (H-01) |
+> | Operativa 2 (`predecessor`) | ❌ | No se escribe (H-06) |
+> | Operativas 3–4 | ✅ | Histórico append-only, reemplazo atómico |
+> | Operativa 5 (parser estricto) | 🟡 | Estricto con el grafo; `[meta]` sin validar (H-23) |
+> | Pseudocódigo del parser (devuelve `meta`, `graph`, `hash`) | 🟡 | Devuelve solo el `Circuit`, sin meta ni hash |
+>
+> ✅ implementado · 🟡 parcial · ❌ el código lo incumple · ⬜ sin implementar · ⏸ en pausa · ⚠️ texto desactualizado
+>
+> Ver también: [`.aoncir` — interno](interno.md) · [hallazgos](../../revision/2026-12/02-hallazgos.md).
+<!-- estado:fin -->
+
 ## Identidad del formato
 
 **`.aoncir`** — **AON C**ircuit **I**ntermediate **R**epresentation.
@@ -97,13 +122,13 @@ El grafo extraído de un `.aoncir` debe cumplir, sin excepción:
 
 1. Todo nodo es de tipo `AND`, `OR` o `NOT`. **Cualquier otro tipo invalida el archivo.**
 2. Todo `NOT` tiene aridad de entrada **exactamente 1**.
-3. Todo `AND` y todo `OR` tienen aridad de entrada **exactamente 2** (regla normativa de Fase 1; ver [01 — Reglas absolutas](01-rules-absolute.md)).
+3. Todo `AND` y todo `OR` tienen aridad de entrada **exactamente 2** (regla normativa de Fase 1; ver [01 — Reglas absolutas](../../proyecto/01-reglas-absolutas.md)).
 4. Toda señal está definida antes de ser usada (no hay referencias colgantes).
 5. Toda señal usada como entrada de algún nodo proviene de:
    - un puerto de entrada del circuito, **o**
    - la salida de otro nodo.
 
-   **Las constantes lógicas (`0`, `1`) no son fuentes primitivas de señal en Fase 1.** Un circuito que necesite producir un valor constante debe construirlo (por ejemplo, `y = a AND NOT a` para constante 0, o `y = a OR NOT a` para constante 1), lo cual lo convierte en tarea legítima de aprendizaje (ver tareas `constant_zero` y `constant_one` del nivel 1 en [20 — Catálogo](20-task-catalog-levels-0-5.md)). Una futura excepción explícita y auditada podría reintroducir constantes; hasta entonces, no existen como fuentes primitivas.
+   **Las constantes lógicas (`0`, `1`) no son fuentes primitivas de señal en Fase 1.** Un circuito que necesite producir un valor constante debe construirlo (por ejemplo, `y = a AND NOT a` para constante 0, o `y = a OR NOT a` para constante 1), lo cual lo convierte en tarea legítima de aprendizaje (ver tareas `constant_zero` y `constant_one` del nivel 1 en [20 — Catálogo](../../subsistemas/curriculo/20-catalogo-tareas-0-5.md)). Una futura excepción explícita y auditada podría reintroducir constantes; hasta entonces, no existen como fuentes primitivas.
 6. Toda salida del circuito se asigna a alguna señal existente.
 7. El grafo es un DAG. No hay ciclos salvo cuando el nivel lo permite explícitamente (estructuras de memoria con feedback gobernado por `clock`), y en ese caso la "rotura" del ciclo está documentada en el archivo.
 8. No hay señales muertas en la versión oficial activa (las muertas pueden existir en versiones experimentales, pero el verificador rechaza promoverlas a oficiales).
@@ -123,7 +148,7 @@ Dos `.aoncir` con el mismo hash canónico son **estructuralmente equivalentes**.
 
 ## Esqueleto ilustrativo (no normativo)
 
-Esqueleto **alineado con la sintaxis física aprobada** ([21 — Sintaxis física de `.aoncir`](21-aoncir-syntax.md)): arrays de tablas `[[ports.inputs]]` / `[[ports.outputs]]` para preservar el orden de aparición como contrato formal del vector, identificadores explícitos sin abreviaturas, y `bit_position` opcional para buses futuros.
+Esqueleto **alineado con la sintaxis física aprobada** ([21 — Sintaxis física de `.aoncir`](21-sintaxis.md)): arrays de tablas `[[ports.inputs]]` / `[[ports.outputs]]` para preservar el orden de aparición como contrato formal del vector, identificadores explícitos sin abreviaturas, y `bit_position` opcional para buses futuros.
 
 ```toml
 [format]
@@ -205,7 +230,7 @@ dead_signals = 0
 ## Reglas operativas
 
 1. **Un `.aoncir` oficial activo por circuito y tamaño.** Si existe `four_bit_full_adder.aoncir` oficial, una propuesta nueva solo puede reemplazarlo si pasa el verificador en el nivel correspondiente y mejora bajo los criterios del evaluador.
-2. **Reemplazo trazable.** El campo `predecessor` registra el hash canónico de la versión anterior. La versión reemplazada se mueve a memoria histórica (ver [05 — Memorias](05-memory-system.md)).
+2. **Reemplazo trazable.** El campo `predecessor` registra el hash canónico de la versión anterior. La versión reemplazada se mueve a memoria histórica (ver [05 — Memorias](../../subsistemas/memoria/05-sistema-de-memorias.md)).
 3. **Nunca se borra historia.** La versión histórica permanece disponible para auditoría, comparación y entrenamiento.
 4. **Inmutabilidad del archivo activo.** Un `.aoncir` oficial activo no se edita en sitio. Se crea uno nuevo y se reemplaza atómicamente.
 5. **Parser estricto.** Cualquier desviación de las reglas estructurales hace fallar el parser. No hay "modo permisivo".

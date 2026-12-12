@@ -1,6 +1,30 @@
 # 14 — Reglas de rechazo
 
-> **Documento normativo.** Catálogo exhaustivo de causas por las que AONIX **rechaza** una acción, un circuito o un `.aoncir`. Complementa a [13 — Reglas de aceptación](13-circuit-acceptance.md): toda condición que viole una regla de aceptación es causa de rechazo aquí, pero este documento añade el cómo, dónde y qué retroalimentación se emite.
+<!-- estado:inicio -->
+> **Estado de implementación** — revisado el 2026-12-11.
+>
+> Vigente. Los niveles L0 y L3 existen en parte; L1 y L2 existen como resultados; L4 y L5 necesitan coordinador y tareas.
+>
+> | Sección o regla | Estado | Nota |
+> |-----------------|--------|------|
+> | L0 — causas 1, 5–10 | ✅ | `ValidationError` en `aonix-validate` |
+> | L0 — causas 2–4, 16–18 | ✅ | No hay forma de expresar esas acciones (no existen en `Action`) |
+> | L0 — causas 11–15, 19–22 | ⬜ | Necesitan tipos de señal, layout, tareas o episodios |
+> | L1 — verificador | ✅ | `Decision::Fail` con casos fallidos |
+> | L2 — evaluador | 🟡 | `compare` / `is_strictly_better`; sin retroalimentación estructurada |
+> | L3 — causas 1–9 | ✅ | `AonixError` |
+> | L3 — causas 10–11 (hash, predecesor) | ❌ | H-23 |
+> | L3 — causa 12 (layout) | ⬜ | — |
+> | L3 — causa 13 (etiquetas) | 🟡 | Etiqueta desconocida sí; conflictos no (H-26) |
+> | L4 — promoción | ❌ | La memoria solo compara métricas (H-01) |
+> | L5 — tareas | ⬜ | No hay tareas |
+>
+> ✅ implementado · 🟡 parcial · ❌ el código lo incumple · ⬜ sin implementar · ⏸ en pausa · ⚠️ texto desactualizado
+>
+> Ver también: [Validador — interno](../subsistemas/validador/interno.md) · [hallazgos](../revision/2026-12/02-hallazgos.md).
+<!-- estado:fin -->
+
+> **Documento normativo.** Catálogo exhaustivo de causas por las que AONIX **rechaza** una acción, un circuito o un `.aoncir`. Complementa a [13 — Reglas de aceptación](13-aceptacion.md): toda condición que viole una regla de aceptación es causa de rechazo aquí, pero este documento añade el cómo, dónde y qué retroalimentación se emite.
 
 ## Principio
 
@@ -41,7 +65,7 @@ El validador rechaza una acción **antes** de ejecutarla. El estado del circuito
 **Por inconsistencia estructural:**
 
 5. Compuerta `NOT` con aridad distinta de 1.
-6. Compuerta `AND` u `OR` con aridad distinta de 2 (aridad estricta de Fase 1; ver [01 — Reglas absolutas](01-rules-absolute.md)).
+6. Compuerta `AND` u `OR` con aridad distinta de 2 (aridad estricta de Fase 1; ver [01 — Reglas absolutas](../proyecto/01-reglas-absolutas.md)).
 7. Acción que referencia una señal indefinida.
 8. Acción que duplica un identificador ya existente (señal, nodo).
 9. Acción que crearía un ciclo no permitido en el nivel actual.

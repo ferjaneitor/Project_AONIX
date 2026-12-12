@@ -1,5 +1,19 @@
 # 10 — Coordinador central
 
+<!-- estado:inicio -->
+> **Estado de implementación** — revisado el 2026-12-11.
+>
+> Vigente como diseño. Nada implementado (Fase 10).
+>
+> | Sección o regla | Estado | Nota |
+> |-----------------|--------|------|
+> | "Único que muta la memoria canónica" | ❌ | Cualquier código puede llamar a `MemoryStore::promote` (H-01) |
+>
+> ✅ implementado · 🟡 parcial · ❌ el código lo incumple · ⬜ sin implementar · ⏸ en pausa · ⚠️ texto desactualizado
+>
+> Ver también: [hallazgos](../../revision/2026-12/02-hallazgos.md).
+<!-- estado:fin -->
+
 ## Naturaleza
 
 El coordinador central **no es una IA**.

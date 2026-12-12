@@ -4,7 +4,7 @@
 //! corresponding **schema** types. Writing back to TOML and computing the
 //! canonical hash are scheduled for sub-phases 1.D and 1.H respectively.
 //!
-//! See `docs/21-aoncir-syntax.md` for the normative specification.
+//! See `docs/formatos/aoncir/21-sintaxis.md` for the normative specification.
 //!
 //! [`Circuit`]: crate::circuit_model::Circuit
 

@@ -1,6 +1,20 @@
 # 20 — Catálogo inicial concreto de tareas (niveles 0–5)
 
-> **Documento normativo.** Define el catálogo concreto de tareas para los niveles 0 a 5 de AONIX. Cada entrada cumple el esquema formal definido en [12 — Especificación formal de tareas](12-task-specification.md). Las pruebas referenciadas siguen la matriz de [07 — Pruebas y verificación](07-testing-and-verification.md). Los criterios de avance siguen la matriz de [06 — Sistema curricular](06-curriculum.md).
+<!-- estado:inicio -->
+> **Estado de implementación** — revisado el 2026-12-11.
+>
+> Vigente como catálogo. Ninguna tarea está implementada; algunos fixtures coinciden con tareas (`inverter`, `two_input_and`, `two_input_or`, `multiplexer_2_to_1`, `one_bit_full_adder`, `pass_through`).
+>
+> | Sección o regla | Estado | Nota |
+> |-----------------|--------|------|
+> | "Se cierran… en Fase 1" (suites, propiedades, modelos de referencia) | ⚠️ | No se cerraron en la Fase 1; pasan a la Fase 7 |
+>
+> ✅ implementado · 🟡 parcial · ❌ el código lo incumple · ⬜ sin implementar · ⏸ en pausa · ⚠️ texto desactualizado
+>
+> Ver también: [hallazgos](../../revision/2026-12/02-hallazgos.md).
+<!-- estado:fin -->
+
+> **Documento normativo.** Define el catálogo concreto de tareas para los niveles 0 a 5 de AONIX. Cada entrada cumple el esquema formal definido en [12 — Especificación formal de tareas](12-especificacion-de-tareas.md). Las pruebas referenciadas siguen la matriz de [07 — Pruebas y verificación](../verificador/07-pruebas-y-verificacion.md). Los criterios de avance siguen la matriz de [06 — Sistema curricular](06-sistema-curricular.md).
 >
 > **Regla absoluta no negociable:** las tareas pueden pedir construir comportamientos cuya tabla de verdad coincide con XOR, XNOR, NAND, NOR o cualquier otra función booleana derivada, **pero el agente debe construir el circuito usando exclusivamente AND, OR y NOT como compuertas invocables**. Ninguna tarea de este catálogo expone XOR/XNOR/NAND/NOR como compuerta usable, sólo como **meta funcional** que el agente debe lograr componiendo primitivas.
 
@@ -252,7 +266,7 @@ metrics         gate_count, depth, dead_signals
 | `func2_14` | **comportamiento NAND** | y = NOT (a AND b) | true | NAND como composición. |
 | `func2_15` | constante 1 | y = 1 | true | |
 
-**Casos límite obligatorios para todas:** `(0,0)`, `(0,1)`, `(1,0)`, `(1,1)` (exhaustiva cubre todos), más entradas declaradas como casos de regresión por familia (catálogo, ver [22](22-edge-case-catalog.md)).
+**Casos límite obligatorios para todas:** `(0,0)`, `(0,1)`, `(1,0)`, `(1,1)` (exhaustiva cubre todos), más entradas declaradas como casos de regresión por familia (catálogo, ver [22](../pruebas/22-casos-limite.md)).
 
 **Reemplazo a oficial activo:** desde este nivel, una solución correcta puede competir por oficial activo de su tarea. Hash canónico determina identidad. Una solución estructuralmente equivalente a la oficial no la reemplaza (empate ⇒ se queda el incumbente).
 
@@ -284,7 +298,7 @@ metrics         gate_count, depth
 notes           Solución óptima: composición de 2 AND binarios
                 (por ejemplo, t = a AND b; y = t AND c).
                 AONIX usa aridad estricta binaria en Fase 1 para AND y OR
-                (ver docs/01-rules-absolute.md). Un "AND de 3 entradas" se
+                (ver docs/proyecto/01-reglas-absolutas.md). Un "AND de 3 entradas" se
                 construye encadenando dos AND, lo cual cuenta como dos
                 gates en las métricas — comportamiento honesto deseado.
 ```
@@ -721,9 +735,9 @@ Pueden añadirse para enriquecer el corpus de aprendizaje, sin cambiar la condic
 
 1. **Ninguna tarea introduce XOR/XNOR/NAND/NOR como compuerta invocable.** Aparecen exclusivamente como **comportamiento esperado** que el agente compone a partir de AND/OR/NOT.
 2. **Ningún `expected_behavior` instruye al agente a "usar XOR".** La meta se declara como tabla de verdad o equivalencia algebraica con primitivas; el "qué" lógico es responsabilidad del agente.
-3. **Toda tarea respeta el esquema de [12](12-task-specification.md).**
+3. **Toda tarea respeta el esquema de [12](12-especificacion-de-tareas.md).**
 4. **Toda tarea referencia suites de pruebas existentes o por existir; la creación de esas suites es prerequisito de Fase 1.**
-5. **Ninguna tarea otorga visibilidad sobre el oficial activo de la misma tarea durante el episodio activo.** Modos de estudio solo post-cierre, según [16](16-ai-visibility-limits.md).
+5. **Ninguna tarea otorga visibilidad sobre el oficial activo de la misma tarea durante el episodio activo.** Modos de estudio solo post-cierre, según [16](../traduccion-ia/16-limites-de-visibilidad.md).
 
 ## Trazabilidad
 
@@ -736,13 +750,13 @@ Toda activación de una tarea de este catálogo queda registrada con:
 ## Decisiones pendientes específicas del catálogo
 
 - Identidad exacta de cada suite referenciada (`exhaustive_suite_4cases`, `regression_suite_mux_family_v1`, etc.): los **nombres** son normativos; las **definiciones físicas** (qué casos concretos contiene cada suite) se cierran cuando se materialice la memoria de pruebas en Fase 1.
-- Catálogo de etiquetas semánticas referenciadas (`data_bit`, `operand_bit`, `carry`, `select`, etc.) — fijado en [24 — Convenciones de etiquetas semánticas](24-semantic-tag-conventions.md).
+- Catálogo de etiquetas semánticas referenciadas (`data_bit`, `operand_bit`, `carry`, `select`, etc.) — fijado en [24 — Convenciones de etiquetas semánticas](../../formatos/aoncir/24-etiquetas-semanticas.md).
 - Propiedades como `property_sum_symmetry`, `property_one_hot_output`, `property_mux_select_behavior` — sus **enunciados** se redactarán al consolidar la suite de pruebas en Fase 1; aquí solo se referencian por nombre.
 
 ## Lo que el catálogo **no** define
 
-- La sintaxis física del `.aoncir` (ver [21](21-aoncir-syntax.md)).
-- Casos límite específicos por familia (ver [22](22-edge-case-catalog.md)).
-- Transformaciones del optimizador (ver [23](23-optimizer-transformations.md)).
+- La sintaxis física del `.aoncir` (ver [21](../../formatos/aoncir/21-sintaxis.md)).
+- Casos límite específicos por familia (ver [22](../pruebas/22-casos-limite.md)).
+- Transformaciones del optimizador (ver [23](../optimizador/23-transformaciones.md)).
 - Implementación de las suites (Fase 1).
 - Implementación de los modelos de referencia (Fase 1).

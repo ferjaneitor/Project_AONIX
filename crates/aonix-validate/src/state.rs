@@ -3,7 +3,7 @@
 //! [`BuildState`] mirrors what [`aonix_core::circuit_model::CircuitBuilder`]
 //! will eventually accumulate, but is mutable and queryable so that each
 //! agent action can be validated *before* it is applied (incremental
-//! construction). The 10 validator rules of `docs/08-actions-and-rewards.md`
+//! construction). The 10 validator rules of `docs/subsistemas/validador/08-acciones-y-recompensas.md`
 //! are enforced by [`BuildState::validate`].
 
 use std::collections::{BTreeMap, BTreeSet};

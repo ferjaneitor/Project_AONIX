@@ -1,5 +1,13 @@
 # 06 — Sistema curricular
 
+<!-- estado:inicio -->
+> **Estado de implementación** — revisado el 2026-12-11.
+>
+> Vigente como diseño. Nada implementado (Fase 7, en pausa).
+>
+> Ver también: [hallazgos](../../revision/2026-12/02-hallazgos.md).
+<!-- estado:fin -->
+
 ## Filosofía
 
 AONIX es un mundo formal **organizado como videojuego**. El aprendizaje progresa por niveles, cada uno con metas claras, pruebas proporcionales y criterios de avance objetivos.
@@ -307,7 +315,7 @@ El avance no se anula porque el avance es un hecho histórico (se ganó en su mo
 2. **Estabilidad** mide la consistencia bajo distintas semillas aleatorias de pruebas reproducibles; la tasa de éxito debe mantenerse dentro de una banda razonable entre semillas.
 3. **Tasa L0** es el porcentaje de acciones que el validador rechaza por acción inválida (excluye intentos categóricamente prohibidos como XOR/NAND/etc., que producen penalización aparte). Una tasa L0 alta indica falta de comprensión del nivel.
 4. **Mejora estructural mínima** respecto al baseline: el "baseline" es el oficial activo conocido al momento del avance. No promover, pero igualar dentro del rango indicado, es aceptable.
-5. **Explicación humana requerida**: niveles ≥ 7 exigen que el traductor humano pueda generar explicación coherente del circuito producido por el agente (ver [11 — Capa de traducción humana](02-architecture.md)).
+5. **Explicación humana requerida**: niveles ≥ 7 exigen que el traductor humano pueda generar explicación coherente del circuito producido por el agente (ver [11 — Capa de traducción humana](../../arquitectura/02-capas.md)).
 
 ## Catálogo de criterios complementarios (no exclusivos)
 
@@ -321,7 +329,7 @@ Además de la matriz, el sistema curricular puede aplicar:
 
 ## Plantilla normativa de criterios (formato Task)
 
-Cuando una tarea declara sus criterios de avance específicos, usa este esquema (consistente con [12 — Especificación formal de tareas](12-task-specification.md)):
+Cuando una tarea declara sus criterios de avance específicos, usa este esquema (consistente con [12 — Especificación formal de tareas](12-especificacion-de-tareas.md)):
 
 ```
 advancement_contribution: {

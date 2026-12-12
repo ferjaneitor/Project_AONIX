@@ -1,5 +1,5 @@
-//! AONIX scalable testing — layer 8 of `docs/02-architecture.md`,
-//! specified in `docs/07-testing-and-verification.md`.
+//! AONIX scalable testing — layer 8 of `docs/arquitectura/02-capas.md`,
+//! specified in `docs/subsistemas/verificador/07-pruebas-y-verificacion.md`.
 //!
 //! Builds the input sets that feed the verifier, scaling coverage by level:
 //!

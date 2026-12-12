@@ -1,5 +1,19 @@
 # 17 — Relación formal entre `.aoncir` y `.aonclg`
 
+<!-- estado:inicio -->
+> **Estado de implementación** — revisado el 2026-12-11.
+>
+> Vigente como diseño. Nada implementado (Fase 9).
+>
+> | Sección o regla | Estado | Nota |
+> |-----------------|--------|------|
+> | "Formato físico (decisiones pendientes)" | ⚠️ | Para `.aoncir` ya se decidió: TOML y hash `blake3:<hex>` (T-01, T-06). Para `.aonclg` sigue pendiente (P-03) |
+>
+> ✅ implementado · 🟡 parcial · ❌ el código lo incumple · ⬜ sin implementar · ⏸ en pausa · ⚠️ texto desactualizado
+>
+> Ver también: [hallazgos](../../revision/2026-12/02-hallazgos.md).
+<!-- estado:fin -->
+
 > **Documento normativo.** Fija qué representa cada formato, cómo se enlazan, qué garantías ofrecen separados y juntos, y por qué la separación es inviolable.
 
 ## Resumen en una línea
@@ -72,7 +86,7 @@ Un `.aoncir` puede tener **0 o muchos** `.aonclg` asociados:
 
 ### R-AC.4 — Cardinalidad de versiones canónicas
 
-Para un circuito y tamaño dados existe **una sola versión oficial activa** (un solo `.aoncir` oficial). Sus versiones previas viven en memoria histórica. Detalle completo en [19 — Política de versionado](19-versioning-policy.md).
+Para un circuito y tamaño dados existe **una sola versión oficial activa** (un solo `.aoncir` oficial). Sus versiones previas viven en memoria histórica. Detalle completo en [19 — Política de versionado](../../subsistemas/memoria/19-versionado.md).
 
 Los `.aonclg` históricos pueden referenciar:
 
@@ -181,7 +195,7 @@ Un investigador inspecciona memoria histórica. No hay episodio, no hay `.aonclg
 
 ## Formato físico (decisiones pendientes)
 
-Ambos formatos comparten decisiones pendientes (ver [11 — Roadmap](11-roadmap.md)):
+Ambos formatos comparten decisiones pendientes (ver [11 — Roadmap](../../proyecto/11-roadmap.md)):
 
 1. Representación: texto legible, binario, o híbrido.
 2. Codificación del hash canónico (función hash, longitud).

@@ -1,0 +1,9 @@
+# Revisiones estructurales
+
+Análisis periódicos del estado real del repositorio frente a la norma. Cada
+revisión vive en su carpeta fechada y no se modifica después de cerrarse
+(salvo para marcar qué se resolvió).
+
+| Revisión | Estado | Resumen |
+|----------|--------|---------|
+| [2026-12](2026-12/00-README.md) | Abierta: decisiones pendientes | 28 hallazgos (4 críticos, 14 reproducidos), arquitectura propuesta, plan en 8 etapas, 11 decisiones |

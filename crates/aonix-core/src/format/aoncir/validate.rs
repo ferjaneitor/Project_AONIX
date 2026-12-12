@@ -1,7 +1,7 @@
 //! Document-level validation of a parsed `.aoncir` (`AoncirDocument`).
 //!
-//! This module enforces the rules of `docs/21-aoncir-syntax.md` and
-//! `docs/24-semantic-tag-conventions.md` that operate on the **whole
+//! This module enforces the rules of `docs/formatos/aoncir/21-sintaxis.md` and
+//! `docs/formatos/aoncir/24-etiquetas-semanticas.md` that operate on the **whole
 //! document** and that the strongly typed [`crate::circuit_model::Circuit`]
 //! cannot express on its own (semantic groups, `bit_position` ordering,
 //! tag/kind consistency, gate-vs-port reference rules).
@@ -241,7 +241,7 @@ fn validate_group_references_and_tag_consistency(
     Ok(())
 }
 
-/// Compatibility table of `docs/24-semantic-tag-conventions.md` §C.3.
+/// Compatibility table of `docs/formatos/aoncir/24-etiquetas-semanticas.md` §C.3.
 fn tag_compatible_with_group_kind(tag: &str, group_kind: &str) -> bool {
     match group_kind {
         "bus" => matches!(

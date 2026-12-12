@@ -1,5 +1,13 @@
 # 04 — Formato `.aonclg`
 
+<!-- estado:inicio -->
+> **Estado de implementación** — revisado el 2026-12-11.
+>
+> Vigente como diseño. Nada implementado (Fase 9). La representación física sigue pendiente (P-03).
+>
+> Ver también: [hallazgos](../../revision/2026-12/02-hallazgos.md).
+<!-- estado:fin -->
+
 ## Identidad del formato
 
 **`.aonclg`** — **AON C**anonical **L**earning **G**raph (también descrito como AON Circuit Learning Graph).
@@ -162,7 +170,7 @@ Un log genérico es texto libre. Un `.aonclg`:
 
 ## Política de retención
 
-Los `.aonclg` no se borran automáticamente. La memoria de aprendizaje (ver [05 — Memorias](05-memory-system.md)) los conserva organizados por tarea, nivel y agente. Se pueden archivar o comprimir, pero no eliminar sin política explícita.
+Los `.aonclg` no se borran automáticamente. La memoria de aprendizaje (ver [05 — Memorias](../../subsistemas/memoria/05-sistema-de-memorias.md)) los conserva organizados por tarea, nivel y agente. Se pueden archivar o comprimir, pero no eliminar sin política explícita.
 
 ## Privacidad y trazabilidad
 

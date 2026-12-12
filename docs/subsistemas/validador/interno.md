@@ -1,0 +1,86 @@
+# Validador de acciones — funcionamiento interno
+
+Código: `crates/aonix-validate/src/`
+
+| Archivo | Contenido |
+|---------|-----------|
+| `action.rs` | `Action`, `ActionKind`, `Action::create_gate` |
+| `validate.rs` | `ValidationError` |
+| `state.rs` | `BuildState`: validar, aplicar, acciones legales, finalizar |
+
+## 1. Acciones
+
+```rust
+pub enum Action {
+    DeclareSignal { id: String, semantic_tag: Option<SemanticTag>, group: Option<String> },
+    CreateGate    { id: String, kind: GateKind, inputs: Vec<String>, output: String },
+    AssignOutput  { port: String, source: String },
+    DeleteSignal  { id: String },
+    DeleteGate    { id: String },
+    StopConstruction,
+}
+```
+
+`ActionKind` es el mismo enum sin datos. `Action::create_gate(id, "XOR", …)`
+convierte el nombre de compuerta y devuelve `ForbiddenGateKind` para todo lo que
+no sea `AND`/`OR`/`NOT`: el rechazo de R2 ocurre ya en la capa de acción.
+
+Los puertos **no** se crean con acciones: se fijan al crear el estado
+(`BuildState::new(input_ports, output_ports)`), porque los define la tarea.
+
+## 2. Estado
+
+`BuildState` guarda todo con `String`: nombres de puertos de entrada y salida,
+señales declaradas (en orden), compuertas (`BTreeMap<String, GateRecord>`),
+asignaciones y el conjunto de identificadores usados.
+
+## 3. Reglas de `validate(&Action)`
+
+| Acción | Reglas, en orden | Errores |
+|--------|------------------|---------|
+| `DeclareSignal` | identificador `snake_case`; no usado | `InvalidIdentifier`, `DuplicateIdentifier` |
+| `CreateGate` | identificador válido y libre; aridad (NOT 1, AND/OR 2); la salida es una señal declarada; esa señal no tiene ya productor; ninguna entrada es puerto de salida; toda entrada es puerto de entrada o señal; sin auto-bucle; sin ciclo | `InvalidIdentifier`, `DuplicateIdentifier`, `InvalidArity`, `GateOutputNotDeclaredSignal`, `SignalAlreadyProduced`, `GateInputReferencesOutputPort`, `UndefinedReference`, `SelfLoop`, `CycleIntroduced` |
+| `AssignOutput` | el puerto es de salida; sin asignación previa; la fuente es puerto de entrada o señal | `UnknownOutputPort`, `DuplicateOutputAssignment`, `UndefinedReference` |
+| `DeleteSignal` | existe; no la produce ni la consume nadie | `UndefinedReference`, `SignalNotDead` |
+| `DeleteGate` | existe; su salida no la consume nadie | `UnknownGate`, `GateOutputStillConsumed` |
+| `StopConstruction` | siempre legal | — |
+
+Detección de ciclo (`would_create_cycle`): para cada entrada, recorre
+recursivamente hacia atrás por los productores buscando la salida de la nueva
+compuerta. Los productores se buscan con un recorrido lineal de todas las
+compuertas (`producer_of`), así que el coste crece de forma cuadrática.
+
+Nota: aquí **sí** se impide que dos compuertas produzcan la misma señal; el
+parser de `.aoncir` no lo impide (H-02).
+
+## 4. `apply(&Action)`
+
+Llama a `validate` y, si pasa, modifica el estado. `apply` nunca deja el estado
+a medias: o valida y aplica, o devuelve el error sin cambios.
+
+## 5. `legal_action_kinds()`
+
+Devuelve qué **tipos** de acción tienen al menos una instancia legal:
+
+| Tipo | Condición |
+|------|-----------|
+| `DeclareSignal`, `StopConstruction` | siempre |
+| `CreateGate` | hay alguna fuente (puerto o señal) y alguna señal sin productor |
+| `AssignOutput` | hay fuente y algún puerto de salida sin asignar |
+| `DeleteSignal` | hay alguna señal sin productor ni consumidor |
+| `DeleteGate` | hay alguna compuerta cuya salida nadie consume |
+
+No enumera las acciones concretas (H-19).
+
+## 6. `finalize()`
+
+Construye un `Circuit` con `CircuitBuilder` a partir del estado (puertos,
+señales con su etiqueta y grupo, compuertas vía `Gate::new`, asignaciones) y
+llama a `finish()`. Los errores son `AonixError` (por ejemplo, una salida sin
+asignar → `UnassignedOutputPort`).
+
+## 7. Tests
+
+- Unitarios: 12.
+- Integración: `crates/aonix/tests/phase2_pipeline.rs` (6): half adder construido
+  acción por acción, finalizado y verificado; rechazo de XOR.

@@ -4,7 +4,7 @@
 //! is **not** a logical operation and introduces **no** new primitive: it
 //! only labels how a set of one-bit wires is read by the simulator,
 //! verifier, visualizer and human/AI translators (see
-//! `docs/24-semantic-tag-conventions.md`).
+//! `docs/formatos/aoncir/24-etiquetas-semanticas.md`).
 //!
 //! The kind of a group is a **closed enum** ([`SemanticGroupKind`]),
 //! mirroring the catalog of `docs/24` §6. Free strings are never the
@@ -61,7 +61,7 @@ impl SemanticGroupMember {
 
 /// Closed catalog of semantic group kinds, version 1.0.0.
 ///
-/// Mirrors `docs/24-semantic-tag-conventions.md` §6. Adding a kind is an
+/// Mirrors `docs/formatos/aoncir/24-etiquetas-semanticas.md` §6. Adding a kind is an
 /// audited change of the catalog. **Not extensible by external code.**
 /// This enum carries no logical behavior and is unrelated to
 /// [`crate::circuit_model::GateKind`]; a semantic group never introduces

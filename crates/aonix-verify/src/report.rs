@@ -1,5 +1,5 @@
 //! The verifier's binary decision and structured failure report
-//! (`docs/07-testing-and-verification.md` §"Decisión binaria del verificador").
+//! (`docs/subsistemas/verificador/07-pruebas-y-verificacion.md` §"Decisión binaria del verificador").
 
 use thiserror::Error;
 

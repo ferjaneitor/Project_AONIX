@@ -1,6 +1,6 @@
 //! Phase 6 integration: the structural optimizer on real circuits.
 //!
-//! Acceptance (`docs/11-roadmap.md` Phase 6 / `docs/15`): a circuit with known
+//! Acceptance (`docs/proyecto/11-roadmap.md` Phase 6 / `docs/15`): a circuit with known
 //! redundancy is reduced to a measurable improvement without breaking
 //! behaviour, and the result contains only AND/OR/NOT (R2, `docs/23` P.1–P.7).
 

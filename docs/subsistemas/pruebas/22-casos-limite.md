@@ -1,6 +1,22 @@
 # 22 — Catálogo de casos límite por familia de circuito
 
-> **Documento normativo.** Define el catálogo inicial de casos límite que el verificador aplica por familia de circuito. Cada caso es **inmutable una vez añadido**; las suites son append-only (ver [07 — Pruebas y verificación](07-testing-and-verification.md), [19 — Política de versionado](19-versioning-policy.md)).
+<!-- estado:inicio -->
+> **Estado de implementación** — revisado el 2026-12-11.
+>
+> Vigente como catálogo. Solo están implementados los casos universales (todo 0, todo 1, un bit encendido o apagado, alternados).
+>
+> | Sección o regla | Estado | Nota |
+> |-----------------|--------|------|
+> | Universales transversales | 🟡 | `edge_cases(n)` cubre una parte |
+> | Familias (booleana, multi-salida, mux, comparadores, sumadores, buses, flags, reloj) | ⬜ | — |
+> | Mapeo a suites | ⬜ | — |
+>
+> ✅ implementado · 🟡 parcial · ❌ el código lo incumple · ⬜ sin implementar · ⏸ en pausa · ⚠️ texto desactualizado
+>
+> Ver también: [Pruebas — interno](interno.md) · [hallazgos](../../revision/2026-12/02-hallazgos.md).
+<!-- estado:fin -->
+
+> **Documento normativo.** Define el catálogo inicial de casos límite que el verificador aplica por familia de circuito. Cada caso es **inmutable una vez añadido**; las suites son append-only (ver [07 — Pruebas y verificación](../verificador/07-pruebas-y-verificacion.md), [19 — Política de versionado](../memoria/19-versionado.md)).
 
 ## Estructura de una entrada
 
@@ -17,7 +33,7 @@ rationale       motivo de por qué este caso es importante
 introduced_in   versión del catálogo en que se incorporó
 ```
 
-Una vez añadido, un caso límite **no se elimina** sin auditoría humana (ver [25](25-human-audit-policy.md) §"Cambios de pruebas").
+Una vez añadido, un caso límite **no se elimina** sin auditoría humana (ver [25](../auditoria/25-auditoria-humana.md) §"Cambios de pruebas").
 
 ## Categorías de casos límite (transversales)
 
@@ -517,8 +533,8 @@ blocking        true (cuando aplique)
 1. **Append-only.** Toda entrada que alguna vez detectó un bug se queda. Sin excepciones por "obsolescencia".
 2. **Categorización obligatoria.** Cada caso pertenece a una familia y declara `applies_to` explícito.
 3. **Versionado.** El catálogo lleva su propio `version`; cada incorporación incrementa el patch.
-4. **Auditoría humana** requerida para eliminar o desbloquear una entrada (ver [25](25-human-audit-policy.md) §"Cambios de pruebas").
-5. **No filtración.** Los casos concretos no se entregan al agente antes de evaluarse, salvo política de tarea explícita (ver [16](16-ai-visibility-limits.md)).
+4. **Auditoría humana** requerida para eliminar o desbloquear una entrada (ver [25](../auditoria/25-auditoria-humana.md) §"Cambios de pruebas").
+5. **No filtración.** Los casos concretos no se entregan al agente antes de evaluarse, salvo política de tarea explícita (ver [16](../traduccion-ia/16-limites-de-visibilidad.md)).
 
 ## Mapeo a suites
 
@@ -548,6 +564,6 @@ Las definiciones físicas concretas de estas suites se cierran cuando se impleme
 ## Lo que el catálogo **no** hace
 
 - **No reemplaza la suite exhaustiva** cuando ésta es viable. Los casos límite **complementan**, no sustituyen.
-- **No favorece a un agente** entregándole los casos antes de la evaluación (ver [16](16-ai-visibility-limits.md), [18](18-operational-vs-non-operational-memory.md)).
+- **No favorece a un agente** entregándole los casos antes de la evaluación (ver [16](../traduccion-ia/16-limites-de-visibilidad.md), [18](../memoria/18-operativa-vs-no-operativa.md)).
 - **No introduce primitivas.** Todos los casos se expresan como vectores de entrada y expectativas de salida; nada más.
 - **No decide promoción.** Aporta evidencia al verificador; el verificador decide; el coordinador promueve.
