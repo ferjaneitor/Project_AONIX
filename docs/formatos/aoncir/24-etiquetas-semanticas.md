@@ -3,7 +3,7 @@
 <!-- estado:inicio -->
 > **Estado de implementación** — revisado el 2026-12-11.
 >
-> Vigente. El catálogo de las categorías 1–7 está implementado; las reglas de conflicto y de nivel, no.
+> Vigente. Catálogo y reglas por nivel implementados; faltan la coherencia de endianness, los avisos y los espacios de nombres.
 >
 > | Sección o regla | Estado | Nota |
 > |-----------------|--------|------|

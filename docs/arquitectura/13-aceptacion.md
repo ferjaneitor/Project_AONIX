@@ -3,12 +3,12 @@
 <!-- estado:inicio -->
 > **Estado de implementación** — revisado el 2026-12-11.
 >
-> Vigente. Buena parte de las puertas no se comprueban porque aún no existen tareas ni coordinador.
+> Vigente. Las tareas, el coordinador y la visualización ya existen; varias puertas siguen sin comprobarse como tales.
 >
 > | Sección o regla | Estado | Nota |
 > |-----------------|--------|------|
 > | 1–2 (R2, aridad) | ✅ | — |
-> | 3 (2D), 4 (subcircuitos) | ⬜ | No hay layout ni subcircuitos |
+> | 4 (subcircuitos) | ⬜ | No hay subcircuitos; el 2D lo cubre `aonix-vis` |
 > | 5 (toda entrada proviene de puerto o de otro nodo) | ✅ | `UndrivenSignal` |
 > | 6, 7, 9 | ✅ | — |
 > | 8 (DAG) | ✅ | El lazo temporal se rompe en los cables de `[temporal]` |
@@ -16,8 +16,8 @@
 > | 12 (metadatos obligatorios) | 🟡 | Exige y valida `name`, `version`, `level`; no `created_at` |
 > | 13 (hash declarado = calculado) | ✅ | `HashMismatch` |
 > | 14 (simulable) | ✅ | Todo `Circuit` construido se puede simular |
-> | 15–16 (visualizable, traducible) | ⬜ | — |
-> | 17–24 (verificación) | 🟡 | Exhaustiva ≤ 20 entradas, aleatoria, casos límite genéricos, función y circuito de referencia; sin suites por tarea, propiedades, señales semánticas ni temporal |
+> | 15–16 (visualizable, traducible) | ✅ | `aonix-vis` y `aonix-trans-human` |
+> | 17–24 (verificación) | 🟡 | Exhaustiva ≤ 20, muestreo por encima y secuencias (tareas temporales); sin propiedades ni señales semánticas |
 > | 25 (umbrales del evaluador) | ⬜ | — |
 > | 26 (sin señales muertas en oficial activo) | ✅ | `RejectedDeadSignals` |
 > | 27 (sin regresión contra oficial activo) | ✅ | Debe computar lo mismo en todas las entradas |

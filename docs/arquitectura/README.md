@@ -16,7 +16,7 @@ arquitectura objetivo está en
 |------|--------|-------|--------|
 | 1 | Mundo lógico | `aonix-core` (`circuit_model`) | Implementada |
 | 2 | `.aoncir` | `aonix-core` (`format::aoncir`) | Implementada |
-| 3 | `.aonclg` | — | Pendiente (Fase 9) |
+| 3 | `.aonclg` | `aonix-trans-ai` | Registro de intentos en TOML |
 | 4 | Validador de acciones | `aonix-validate` | Implementada |
 | 5 | Simulador | `aonix-sim` | Implementada (único, lote, exhaustivo, temporal) |
 | 6 | Verificador | `aonix-verify` | Implementada (exhaustiva; `Verified`) |

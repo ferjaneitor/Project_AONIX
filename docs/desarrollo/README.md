@@ -12,8 +12,11 @@ Cómo compilar, probar y modificar AONIX.
 - Rust **1.89** o superior (edición 2024, resolver 3), declarado con
   `rust-version` en `Cargo.toml`. No hay `rust-toolchain.toml`; el CI usa
   exactamente `1.89.0`.
-- Sin otras herramientas. Dependencias externas: `blake3`, `toml`, `serde`,
-  `thiserror`.
+- Dependencias externas: `blake3`, `toml`, `serde`, `thiserror`; y, solo para el
+  visor `aonix-viewer`, `wgpu` (backend Vulkan) y `winit`.
+- Para **abrir** el visor hace falta un controlador Vulkan; compilar y probar lo
+  demás, no.
+- Python 3.11 o superior, solo para los scripts de documentación de `tools/`.
 
 ## Comandos
 
@@ -73,15 +76,22 @@ Cargo.toml                 workspace virtual: miembros, versión 0.1.0, edición
                            dependencias compartidas ([workspace.dependencies])
 crates/
 ├── aonix-core/            modelo + formato .aoncir
-├── aonix-sim/             simulador
+├── aonix-sim/             simulador (combinacional y temporal)
 ├── aonix-validate/        validador de acciones
-├── aonix-verify/          verificador y suites de prueba
+├── aonix-verify/          verificador, suites y verificación temporal
 ├── aonix-eval/            evaluador
 ├── aonix-memory/          memoria
 ├── aonix-opt/             optimizador
+├── aonix-curriculum/      currículo y la partida (catalog/ con los niveles)
+├── aonix-trans-human/     explicaciones
+├── aonix-trans-ai/        interfaz para agentes y .aonclg
+├── aonix-coord/           coordinador
+├── aonix-vis/             modelo visual, escena e interacción (sin GPU)
+├── aonix-viewer/          visor Vulkan (binario; demo/)
 ├── aonix/                 facade + tests/ de integración + tests/data/ (fixtures)
 └── aonix-cli/             binario aonix-cli
 docs/                      esta documentación
+tools/                     status_blocks.py y counts.py
 target/                    salida de compilación (ignorada por git)
 ```
 
@@ -109,6 +119,6 @@ toma sus dependencias con `<dep>.workspace = true`.
 ## CI
 
 GitHub Actions, en [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml):
-en cada pull request y en cada push a `master` ejecuta los tests, clippy con
-`-D warnings` y la documentación con `-D warnings`, en `windows-latest` con
+en cada pull request y en cada push a `master` comprueba el formato y ejecuta los
+tests, clippy con `-D warnings` y la documentación con `-D warnings`, en `windows-latest` con
 Rust `1.89.0` y `--locked` (un `Cargo.lock` desactualizado falla).

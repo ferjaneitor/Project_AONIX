@@ -11,10 +11,10 @@
 > | Aleatoria reproducible | ✅ | `SplitMix64` con semilla |
 > | Casos límite | 🟡 | Solo los universales; por familia no (docs/22) |
 > | Regresión automática | ✅ | `run_recorded_suite` la guarda en un archivo |
-> | Propiedades, modular, incremental, por señal semántica, temporal | ⬜ | — |
+> | Propiedades, modular, incremental, por señal semántica | ⬜ | La verificación temporal sí existe (`verify_sequence`) |
 > | Umbrales de cobertura aleatoria | ✅ | El optimizador usa los mínimos por encima de 20 entradas y lo declara |
 > | Composición de la decisión final | ⬜ | Necesita tareas (suites requeridas, propiedades, regresión contra oficial) |
-> | Matriz por nivel | ⬜ | Necesita currículo |
+> | Matriz por nivel | 🟡 | La aplica el currículo; no el verificador |
 >
 > ✅ implementado · 🟡 parcial · ❌ el código lo incumple · ⬜ sin implementar · ⏸ en pausa · ⚠️ texto desactualizado
 >

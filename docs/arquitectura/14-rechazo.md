@@ -3,7 +3,7 @@
 <!-- estado:inicio -->
 > **Estado de implementación** — revisado el 2026-12-11.
 >
-> Vigente. Los niveles L0 y L3 existen en parte; L1 y L2 existen como resultados; L4 y L5 necesitan coordinador y tareas.
+> Vigente. Los niveles L0 y L3 existen en parte; L1, L2 y L4 como resultados; L5 no se comprueba como nivel propio.
 >
 > | Sección o regla | Estado | Nota |
 > |-----------------|--------|------|
@@ -17,7 +17,7 @@
 > | L3 — causa 12 (layout) | ⬜ | — |
 > | L3 — causa 13 (etiquetas) | 🟡 | Desconocidas y conflictos por nivel; falta endianness (H-26) |
 > | L4 — promoción | 🟡 | Resultados `Rejected*` de la memoria; sin conflicto de concurrencia ni políticas de tarea |
-> | L5 — tareas | ⬜ | No hay tareas |
+> | L5 — tareas | 🟡 | Las tareas y sus condiciones existen; sin retroalimentación de nivel L5 |
 >
 > ✅ implementado · 🟡 parcial · ❌ el código lo incumple · ⬜ sin implementar · ⏸ en pausa · ⚠️ texto desactualizado
 >

@@ -3,7 +3,7 @@
 <!-- estado:inicio -->
 > **Estado de implementación** — revisado el 2026-12-11.
 >
-> Vigente como diseño. Nada implementado: no existen todavía las memorias ni los agentes a los que restringe.
+> Vigente como diseño. Los agentes existen y su estado no lee la memoria; no hay memorias no operativas separadas.
 >
 > Ver también: [hallazgos](../../revision/2026-12/02-hallazgos.md).
 <!-- estado:fin -->

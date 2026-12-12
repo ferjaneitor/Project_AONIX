@@ -3,18 +3,18 @@
 <!-- estado:inicio -->
 > **Estado de implementación** — revisado el 2026-12-11.
 >
-> Vigente. R2 está impuesta por tipos en todo el código; R1 (2D) aún no tiene nada que imponer porque no hay representación geométrica.
+> Vigente. R2 está impuesta por tipos en todo el código; R1 (2D) se cumple en la capa de visualización.
 >
 > | Sección o regla | Estado | Nota |
 > |-----------------|--------|------|
 > | R2 — solo AND, OR, NOT | ✅ | `GateKind` es un enum cerrado de 3 variantes; parser, validador, simulador y optimizador lo respetan |
 > | R2 — aridad estricta | ✅ | `Gate::new` es la única forma de crear una compuerta |
-> | R1 — mundo 2D | ⬜ | No hay layout; la sección `[layout]` se acepta y se ignora |
+> | R1 — mundo 2D | ✅ | Disposición 2D determinista en `aonix-vis`; `[layout]` se conserva |
 > | Mecanismo 1 — validador de acciones | ✅ | `Action::create_gate` rechaza XOR/NAND/NOR/XNOR |
 > | Mecanismo 2 — parser | ✅ | `UnknownGateKind` |
 > | Mecanismo 3 — verificador niega el sello | 🟡 | No comprueba R1/R2 explícitamente; los tipos lo hacen innecesario para R2 |
 > | Mecanismo 4 — memoria canónica | ✅ | Solo guarda `Circuit`, que no puede contener otra primitiva |
-> | Mecanismos 5–6 — coordinador, traductor IA | ⬜ | No existen |
+> | Mecanismos 5–6 — coordinador, traductor IA | ✅ | `aonix-coord` y `aonix-trans-ai` |
 > | Mecanismo 7 — tests de regla absoluta | ✅ | Fixtures `kind_xor`, `kind_nand`, `kind_nor`, `kind_xnor` y tests del optimizador |
 >
 > ✅ implementado · 🟡 parcial · ❌ el código lo incumple · ⬜ sin implementar · ⏸ en pausa · ⚠️ texto desactualizado

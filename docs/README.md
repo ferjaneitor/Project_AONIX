@@ -12,7 +12,7 @@ docs/
 ├── arquitectura/              capas, crates, dependencias, flujo de datos, aceptación y rechazo
 ├── formatos/
 │   ├── aoncir/                formato canónico del circuito (norma + implementación)
-│   └── aonclg/                formato de aprendizaje para IA (solo norma)
+│   └── aonclg/                formato de aprendizaje para IA
 ├── subsistemas/               una carpeta por capa: norma, estado y funcionamiento interno
 │   ├── modelo-circuito/       capa 1   · aonix-core
 │   ├── validador/             capa 4   · aonix-validate
@@ -21,12 +21,12 @@ docs/
 │   ├── evaluador/             capa 7   · aonix-eval
 │   ├── pruebas/               capa 8   · aonix-verify
 │   ├── memoria/               capa 9   · aonix-memory
-│   ├── curriculo/             capa 10  · (sin implementar)
-│   ├── traduccion-humana/     capa 11  · (sin implementar)
-│   ├── traduccion-ia/         capa 12  · (sin implementar)
-│   ├── visualizacion/         capa 13  · (sin implementar)
+│   ├── curriculo/             capa 10  · aonix-curriculum
+│   ├── traduccion-humana/     capa 11  · aonix-trans-human
+│   ├── traduccion-ia/         capa 12  · aonix-trans-ai
+│   ├── visualizacion/         capa 13  · aonix-vis, aonix-viewer
 │   ├── auditoria/             capa 14  · (sin implementar)
-│   ├── coordinador/           capa 15  · (sin implementar)
+│   ├── coordinador/           capa 15  · aonix-coord
 │   ├── optimizador/           fase 6   · aonix-opt
 │   └── cli/                   interfaz · aonix-cli
 ├── desarrollo/                compilar, probar, fixtures, convenciones de código

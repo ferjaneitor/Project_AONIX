@@ -8,7 +8,7 @@
 > | Sección o regla | Estado | Nota |
 > |-----------------|--------|------|
 > | Matriz de avance, niveles 0–5 | ✅ | Ver el interno del currículo |
-> | Explicación humana | ⬜ | Fase 8 |
+> | Explicación humana | ✅ | `aonix::explain` explica cualquier circuito |
 > | Estabilidad, diversidad, repaso de niveles | ⬜ | Criterios complementarios |
 > | Política de retroceso | 🟡 | Un nivel abierto no se cierra; no hay avisos |
 >

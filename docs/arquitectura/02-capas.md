@@ -7,11 +7,11 @@
 >
 > | Sección o regla | Estado | Nota |
 > |-----------------|--------|------|
-> | Capas 1, 2, 4–9 | 🟡 | Implementadas; detalle en el README de arquitectura |
-> | Capas 3, 10–15 | ⬜ | — |
+> | Capas 1–13 y 15 | ✅ | Implementadas; detalle en el README de arquitectura |
+> | Capa 14 (auditoría) | ⬜ | Sin herramientas; ver la norma 25 |
 > | Capa 5 — modos 1 y 2 (y tabla exhaustiva) | ✅ | Modos 3–6 sin implementar |
-> | Regla de dependencia 6 (solo el coordinador muta la memoria canónica, vía verificador) | 🟡 | `promote` exige `Verified`; no hay coordinador |
-> | "Implementación en Rust (mapeo previsto)" | ⚠️ | El workspace real tiene `aonix-opt` y la facade `aonix`, que no aparecen; `aonix-test` se fusionó en `aonix-verify`; y aún no tiene `aonix-curriculum`, `aonix-trans-*`, `aonix-vis`, `aonix-audit`, `aonix-coord` |
+> | Regla de dependencia 6 (solo el coordinador muta la memoria canónica, vía verificador) | 🟡 | El coordinador y la partida humana promocionan, ambos con `Verified` |
+> | "Implementación en Rust (mapeo previsto)" | ⚠️ | El workspace real tiene además `aonix-opt`, `aonix-viewer` y la facade `aonix`; no hay `aonix-test` ni `aonix-audit` |
 >
 > ✅ implementado · 🟡 parcial · ❌ el código lo incumple · ⬜ sin implementar · ⏸ en pausa · ⚠️ texto desactualizado
 >

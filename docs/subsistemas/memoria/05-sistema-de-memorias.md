@@ -8,7 +8,7 @@
 > | Sección o regla | Estado | Nota |
 > |-----------------|--------|------|
 > | 1 canónica, 2 histórica, 4 experimental | ✅ | `aonix-memory` |
-> | 3, 5–10 | ⬜ | — |
+> | 3, 5–10 | ⬜ | El progreso y el `.aonclg` cubren parte de la curricular y la de aprendizaje |
 > | Reglas inviolables | ✅ | Un oficial activo, sin borrado y con verificación previa |
 > | Almacenamiento físico: archivos planos, sin DB | ✅ | Texto corregido (D-11) |
 >

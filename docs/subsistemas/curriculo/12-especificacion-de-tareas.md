@@ -3,17 +3,17 @@
 <!-- estado:inicio -->
 > **Estado de implementación** — revisado el 2026-12-11.
 >
-> Parcial: `Task` existe para los niveles 0–5. De las cinco formas de `Specification`, el código tiene tres.
+> Parcial: `Task` existe para los niveles 0–13. De las cinco formas de `Specification`, el código tiene tres y las máquinas temporales.
 >
 > | Sección o regla | Estado | Nota |
 > |-----------------|--------|------|
 > | `TruthTable { rows, coverage }` | ✅ | — |
 > | `ReferenceFunction { impl: software_function_id }` | 🟡 | Implementada como puntero a función, no por id (H-09) |
 > | `ReferenceCircuit` | ✅ | Guarda el circuito, no su hash |
-> | `PropertyList`, `TemporalSpec` | ⬜ | Fases posteriores |
+> | `PropertyList`, `TemporalSpec` | ⬜ | Lo temporal son máquinas de referencia del currículo, no una forma de `Specification` |
 > | `Task` | 🟡 | Id, nombre, puertos, grupos, tabla y mínimo; sin etiquetas, límites ni hash |
 > | `SuccessCriteria`, `FailureCriteria` | 🟡 | Fijos por nivel, no por tarea |
-> | `AgentVisibilitySet` | ⬜ | Fase 9 |
+> | `AgentVisibilitySet` | 🟡 | Un conjunto fijo por defecto en `aonix-trans-ai` |
 > | Un campo desconocido invalida la tarea | ✅ | — |
 >
 > ✅ implementado · 🟡 parcial · ❌ el código lo incumple · ⬜ sin implementar · ⏸ en pausa · ⚠️ texto desactualizado
