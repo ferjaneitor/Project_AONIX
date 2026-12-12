@@ -69,6 +69,7 @@ decisiones de la revisión de 2026-12 (D-1 … D-9) están detalladas en
 | T-59 | 2026-12-12 | D-12 aplicada: un productor por señal, sin excepción de la regla 5, sin regla 8 | La norma dice lo que el código ya exige | docs/21 |
 | T-60 | 2026-12-12 | Vulkan con `wgpu` (solo ese backend) y `winit`, en un crate aparte (`aonix-viewer`) | Menos código `unsafe` que `ash`; nada más arrastra las dependencias. Decidido por el usuario | `aonix-viewer` |
 | T-61 | 2026-12-12 | Lo que se ve se decide en `aonix-vis`, sin GPU; el visor solo sube triángulos. Texto y PNG propios | Se prueba sin GPU y no añade más dependencias | `aonix-vis/src/scene.rs` |
+| T-62 | 2026-12-12 | El agente recibe las compuertas posibles como producto (`new_gate`: fuentes × señales libres) y las asignaciones como `open_outputs` × fuentes, no como lista | La lista crecía con el cuadrado (H-32); el producto dice exactamente lo mismo y crece con el circuito. Decidido por Claude con autorización general del usuario | `AgentState`, `BuildState::open_signals` |
 
 ### Registro de cambios a la norma (docs/25)
 
@@ -79,6 +80,7 @@ decisiones de la revisión de 2026-12 (D-1 … D-9) están detalladas en
 | 2026-12-11 | docs/20: el nivel 1 permite AND, OR y NOT; el nivel 2 se supera con 15 de 16 | S2 (sin historial afectado) | Claude (Fase 7) | Usuario (diseño aprobado) | git, commit `bcc2a3e` |
 | 2026-12-12 | docs/21: sección `[temporal]` con los cables de realimentación | S2 (aditivo: ningún archivo existente cambia) | Claude (Fase 13) | Usuario (avance autorizado) | git, commit `0dec223` |
 | 2026-12-12 | docs/21 §gates: un productor por señal; la salida de compuerta nunca es un puerto; sin regla sobre los ids; ciclos solo por `[temporal]` | S2 (el código ya lo exigía) | Claude (Fase 14) | Usuario (avance autorizado) | git, commit `fdff4b5` |
+| 2026-12-12 | docs/08: la lista de acciones legales puede entregarse descrita como producto, si dice exactamente las mismas | S2 (sin historial afectado: los `.aonclg` guardan acciones, no listas) | Claude (H-32) | Usuario (avance autorizado) | git, rama `h32-acciones-compactas` |
 
 ## Pendientes
 

@@ -24,6 +24,19 @@ todo lo que el validador aceptaría con esos nombres está listado (un test lo
 compara contra la fuerza bruta). Las consultas `test <bits>` y `why <bits>` no
 se enumeran: se ofrecen como órdenes con parámetro.
 
+Escrita entera, la lista crece con el cuadrado de las señales (H-32), así que
+el agente la recibe **descrita** (T-62):
+
+| Campo de `AgentState` | Acciones que determina |
+|-----------------------|------------------------|
+| `legal_actions` | Las que no combinan nada: `signal`, `del-gate`, `del-signal`, `stop` |
+| `new_gate.id`, `.sources`, `.outputs` | `not <id> <salida> <fuente>` y `and\|or <id> <salida> <fuente> <fuente>`, para cada salida de `outputs` y cada fuente que no esté en su lista |
+| `open_outputs` | `out <puerto> <fuente>`, con cualquier fuente |
+| `moves` | Estas tres plantillas, para que el estado se explique solo |
+
+`AgentEpisode::legal_actions` sigue dando la lista entera a quien la quiera, y
+un test comprueba en episodios aleatorios que ambas formas coinciden.
+
 ## Lo que ve el agente
 
 | Sí | No |

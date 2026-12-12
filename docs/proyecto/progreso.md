@@ -112,6 +112,13 @@ encadenada, con verificación exhaustiva y este historial por cada cambio**.
 
 ## Bitácora (entradas, más reciente arriba)
 
+### 2026-12-12 — H-32: el estado de la IA crece con el circuito
+La lista de acciones legales crecía con el cuadrado de las señales. Ahora
+`AgentState` las **describe**: `new_gate` (fuentes × señales libres) y
+`open_outputs` × fuentes (T-62). La lista completa sigue existiendo y un test
+compara ambas en episodios aleatorios. Con 200 compuertas el estado ocupa menos
+de 30 kB.
+
 ### 2026-12-12 — Todo en `master`, CI en verde
 - `master` avanzó hasta `29a1d9c` (etapas 0–7 y fases 7–14).
 - Primera ejecución del CI: formato, tests, clippy y doc pasan en Windows con

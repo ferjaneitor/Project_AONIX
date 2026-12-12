@@ -14,7 +14,7 @@
 > | `connect` | ⬜ | No hace falta con la representación actual |
 > | Acciones de control e introspección | 🟡 | `test`, `why`, `stop`; sin optimizar ni visualizar |
 > | Acciones prohibidas | ✅ | No se pueden expresar en `Action` |
-> | Lista explícita de acciones legales | ✅ | `BuildState::legal_actions` |
+> | Lista explícita de acciones legales | ✅ | `BuildState::legal_actions`; a la IA, descrita como producto (T-62) |
 > | Función de recompensa | ✅ | `aonix-trans-ai` |
 >
 > ✅ implementado · 🟡 parcial · ❌ el código lo incumple · ⬜ sin implementar · ⏸ en pausa · ⚠️ texto desactualizado
@@ -82,6 +82,11 @@ En cada estado del episodio, el coordinador (vía validador) calcula la **lista 
 - Excluye acciones imposibles en el estado actual (no se puede crear una compuerta sobre una señal inexistente).
 - Excluye acciones prohibidas por el nivel (en el nivel 0, ninguna acción de construcción está permitida; solo introspección).
 - Se entrega al traductor para IA como parte del estado.
+
+La lista puede entregarse **descrita** en vez de escrita acción por acción,
+siempre que determine exactamente las mismas: las compuertas como fuentes ×
+señales sin productor (con lo que cada señal no puede leer, para no cerrar un
+ciclo) y las asignaciones como salidas libres × fuentes.
 
 La IA elige una acción **de esa lista**. Si elige fuera, el validador rechaza y emite retroalimentación.
 

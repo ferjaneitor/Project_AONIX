@@ -2,7 +2,7 @@
 
 use std::collections::BTreeSet;
 
-use aonix::agent::{AgentEpisode, EpisodeTask, LearningLog, Verdict};
+use aonix::agent::{AgentEpisode, AgentState, EpisodeTask, LearningLog, Verdict};
 use aonix::circuit_model::{GateKind, Port, PortIdentifier, PortRole};
 use aonix::testing::SplitMix64;
 use aonix::validate::{Action, BuildState, ParsedAction, parse_action};
@@ -179,9 +179,11 @@ fn the_state_shows_the_goal_and_the_moves_but_no_answer() {
     let text = episode.state().to_toml();
     let parsed: toml::Table = text.parse().unwrap();
     assert!(
-        parsed["legal_actions"].as_array().unwrap().len() > 3,
+        !parsed["legal_actions"].as_array().unwrap().is_empty(),
         "{text}"
     );
+    let sources = parsed["new_gate"]["sources"].as_array().unwrap();
+    assert_eq!(sources.len(), 3, "{text}");
     for part in ["AND, OR, NOT", "truth_table", "s0"] {
         assert!(text.contains(part), "missing {part:?}: {text}");
     }
@@ -255,4 +257,64 @@ fn the_log_rebuilds_the_attempt_and_is_written_only_once() {
     altered.steps[3].action = "not g0 s0 s0".to_string();
     assert!(altered.replay(task(GateKind::Not)).is_err());
     let _ = std::fs::remove_file(&file);
+}
+
+/// What an outside agent does with the state: the listed actions plus the ones
+/// the compact fields describe. AND and OR come with their operands in order.
+fn every_move(state: &AgentState) -> BTreeSet<String> {
+    let mut all: BTreeSet<String> = state.legal_actions.iter().cloned().collect();
+    let new = &state.new_gate;
+    for (output, except) in &new.outputs {
+        let usable: Vec<&String> = new
+            .sources
+            .iter()
+            .filter(|source| !except.contains(source))
+            .collect();
+        for (at, first) in usable.iter().enumerate() {
+            all.insert(format!("not {} {output} {first}", new.id));
+            for second in &usable[at..] {
+                all.insert(format!("and {} {output} {first} {second}", new.id));
+                all.insert(format!("or {} {output} {first} {second}", new.id));
+            }
+        }
+    }
+    for port in &state.open_outputs {
+        for source in &new.sources {
+            all.insert(format!("out {port} {source}"));
+        }
+    }
+    all
+}
+
+#[test]
+fn the_state_describes_the_same_moves_as_the_full_list() {
+    let mut random = SplitMix64::new(3);
+    for _ in 0..40 {
+        let mut episode = AgentEpisode::new(task(GateKind::And), "walker");
+        for _ in 0..16 {
+            let full = episode.legal_actions();
+            let described = every_move(&episode.state());
+            assert_eq!(described, full.iter().cloned().collect());
+            // `stop` would close the attempt.
+            let open: Vec<&String> = full.iter().filter(|action| *action != "stop").collect();
+            let at = (random.next_u64() % open.len() as u64) as usize;
+            assert!(episode.act(open[at]).accepted, "{}", open[at]);
+        }
+    }
+}
+
+#[test]
+fn the_state_grows_with_the_circuit_and_not_with_its_square() {
+    let mut episode = AgentEpisode::new(task(GateKind::And), "builder");
+    let mut last = "a".to_string();
+    for n in 0..200 {
+        episode.act(&format!("signal t{n}"));
+        episode.act(&format!("and g{n} t{n} {last} b"));
+        last = format!("t{n}");
+    }
+    episode.act("signal free");
+    // 200 gates made some 40 000 lines; now there is one per name.
+    let text = episode.state().to_toml();
+    assert!(text.len() < 30_000, "{} bytes", text.len());
+    assert!(episode.legal_actions().len() > 40_000);
 }

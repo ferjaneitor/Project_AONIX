@@ -51,10 +51,9 @@ la interfaz. Los grupos vienen de la tarea, como los puertos:
 | `DeleteGate` | existe; su salida no la consume nadie | `UnknownGate`, `GateOutputStillConsumed` |
 | `StopConstruction` | siempre legal | — |
 
-Detección de ciclo (`would_create_cycle`): para cada entrada, recorre
-recursivamente hacia atrás por los productores buscando la salida de la nueva
-compuerta. Los productores se buscan con un recorrido lineal de todas las
-compuertas (`producer_of`), así que el coste crece de forma cuadrática.
+Detección de ciclo (`would_create_cycle`): si nadie lee aún la salida no puede
+haber ciclo; si no, se recorre hacia atrás por los productores, con una pila, en
+tiempo lineal.
 
 `CircuitBuilder::finish` impone la misma regla de un solo productor a cualquier
 circuito (`MultipleDrivers`).
@@ -76,7 +75,18 @@ Devuelve qué **tipos** de acción tienen al menos una instancia legal:
 | `DeleteSignal` | hay alguna señal sin productor ni consumidor |
 | `DeleteGate` | hay alguna compuerta cuya salida nadie consume |
 
-No enumera las acciones concretas (H-19).
+No enumera las acciones concretas.
+
+## 6. Acciones concretas
+
+| Función | Qué da |
+|---------|--------|
+| `legal_actions()` | Todas, una por elección de nombres equivalente (cuadrática) |
+| `single_actions()` | Solo las que no combinan una salida con fuentes |
+| `sources()` | Puertos de entrada y señales: lo que se puede leer |
+| `open_signals()` | Señales sin productor, cada una con lo que no puede leer |
+| `open_outputs()` | Puertos de salida sin asignar |
+| `fresh_id("g")` | El nombre que toma lo nuevo |
 
 ## 6. `finalize()`
 

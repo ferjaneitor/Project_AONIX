@@ -48,7 +48,7 @@ código).
 | H-29 | S4 | Comprobado | El código no está formateado con `rustfmt` | ✅ Fase 14; el CI lo exige |
 | H-30 | S4 | Leído | `docs/21 §gates` no coincide con el código | ✅ D-12 aplicada |
 | H-31 | S3 | Visto una vez | La partida completa falló una vez en los tests y no se ha podido repetir | Abierto |
-| H-32 | S3 | Medido | La lista explícita de acciones crece con el cuadrado de las señales | Abierto |
+| H-32 | S3 | Medido | La lista explícita de acciones crece con el cuadrado de las señales | ✅ T-62 |
 
 Total: 30 hallazgos — 4 críticos (S1), 9 altos (S2), 10 medios (S3), 7 bajos (S4).
 16 comprobados ejecutando.
@@ -479,6 +479,12 @@ libre son 25 millones de acciones (8 s en release). Enumerarlas es lo que pide
 [08](../../subsistemas/validador/08-acciones-y-recompensas.md); para circuitos
 de cientos de compuertas (~40 000 acciones con 200) una IA necesitará una forma
 compacta (fuentes × salidas libres). Cambiarlo es una decisión de interfaz.
+
+**Resuelto (T-62):** `AgentState` describe las compuertas posibles como
+`new_gate` (fuentes × señales libres, con lo que cada una no puede leer) y las
+asignaciones como `open_outputs` × fuentes. Con 200 compuertas el estado ocupa
+menos de 30 kB. `BuildState::legal_actions` sigue dando la lista completa, y un
+test comprueba que ambas dicen lo mismo.
 
 ---
 

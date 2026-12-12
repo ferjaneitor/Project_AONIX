@@ -327,28 +327,31 @@ impl BuildState {
         Ok(())
     }
 
-    /// Every construction action that is legal now, one per equivalent choice
-    /// of names: a new signal or gate takes the next free `s<n>` / `g<n>`, and
-    /// the operands of AND and OR come in name order.
-    ///
-    /// The list is built from what [`BuildState::validate`] requires instead of
-    /// asking it about every candidate: with hundreds of signals there are tens
-    /// of thousands. A test compares both.
-    pub fn legal_actions(&self) -> Vec<Action> {
-        let fresh = |prefix: &str| {
-            (0..)
-                .map(|number| format!("{prefix}{number}"))
-                .find(|id| !self.id_in_use(id))
-                .expect("there is always a free number")
-        };
-        let mut sources: Vec<&String> = self.input_names.iter().chain(&self.signal_names).collect();
-        sources.sort();
+    /// The identifier a new signal (`s`) or gate (`g`) takes: the first free one.
+    pub fn fresh_id(&self, prefix: &str) -> String {
+        (0..)
+            .map(|number| format!("{prefix}{number}"))
+            .find(|id| !self.id_in_use(id))
+            .expect("there is always a free number")
+    }
 
-        // Who drives each signal, who reads it.
-        let mut produced = BTreeSet::new();
+    /// What a gate or an output may read: input ports and signals, by name.
+    pub fn sources(&self) -> Vec<String> {
+        let mut sources: Vec<String> = self
+            .input_names
+            .iter()
+            .chain(&self.signal_names)
+            .cloned()
+            .collect();
+        sources.sort();
+        sources
+    }
+
+    /// The signals nothing drives yet, each with the sources a gate driving it
+    /// may not read, because they depend on it.
+    pub fn open_signals(&self) -> BTreeMap<String, Vec<String>> {
         let mut readers: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
         for gate in self.gates.values() {
-            produced.insert(gate.output.as_str());
             for input in &gate.inputs {
                 readers
                     .entry(input.as_str())
@@ -356,36 +359,78 @@ impl BuildState {
                     .push(gate.output.as_str());
             }
         }
-        let consumed: BTreeSet<&str> = readers
-            .keys()
-            .copied()
-            .chain(self.assignments.values().map(String::as_str))
-            .collect();
+        self.signal_names
+            .iter()
+            .filter(|output| !self.signal_is_produced(output))
+            .map(|output| {
+                let mut depends = BTreeSet::from([output.as_str()]);
+                let mut pending = vec![output.as_str()];
+                while let Some(signal) = pending.pop() {
+                    for &reader in readers.get(signal).into_iter().flatten() {
+                        if depends.insert(reader) {
+                            pending.push(reader);
+                        }
+                    }
+                }
+                let depends = depends.into_iter().map(String::from).collect();
+                (output.clone(), depends)
+            })
+            .collect()
+    }
 
+    /// The output ports not assigned yet, in declared order.
+    pub fn open_outputs(&self) -> Vec<String> {
+        self.output_ports
+            .iter()
+            .map(|port| port.identifier.as_str().to_string())
+            .filter(|name| !self.assignments.contains_key(name))
+            .collect()
+    }
+
+    /// The legal actions that do not combine an output with sources: declaring
+    /// a signal, deleting what nothing reads, and `stop`.
+    pub fn single_actions(&self) -> Vec<Action> {
+        let consumed: BTreeSet<&String> = self
+            .readers
+            .keys()
+            .chain(self.assignments.values())
+            .collect();
         let mut actions = vec![Action::DeclareSignal {
-            id: fresh("s"),
+            id: self.fresh_id("s"),
             semantic_tag: None,
             group: None,
         }];
-        let gate = fresh("g");
-        for output in &self.signal_names {
-            if produced.contains(output.as_str()) {
-                continue;
-            }
-            // What already depends on `output`: reading it would close a cycle.
-            let mut depends = BTreeSet::from([output.as_str()]);
-            let mut pending = vec![output.as_str()];
-            while let Some(signal) = pending.pop() {
-                for &reader in readers.get(signal).into_iter().flatten() {
-                    if depends.insert(reader) {
-                        pending.push(reader);
-                    }
-                }
-            }
+        let idle = self
+            .signal_names
+            .iter()
+            .filter(|id| !self.signal_is_produced(id) && !consumed.contains(id));
+        actions.extend(idle.map(|id| Action::DeleteSignal { id: id.clone() }));
+        let unread = self
+            .gates
+            .iter()
+            .filter(|(_, gate)| !consumed.contains(&gate.output));
+        actions.extend(unread.map(|(id, _)| Action::DeleteGate { id: id.clone() }));
+        actions.push(Action::StopConstruction);
+        actions
+    }
+
+    /// Every construction action that is legal now, one per equivalent choice
+    /// of names: a new signal or gate takes the next free `s<n>` / `g<n>`, and
+    /// the operands of AND and OR come in name order.
+    ///
+    /// The list is built from what [`BuildState::validate`] requires instead of
+    /// asking it about every candidate. It grows with the square of the
+    /// signals: whoever needs it small combines [`BuildState::sources`] with
+    /// [`BuildState::open_signals`] and [`BuildState::open_outputs`].
+    pub fn legal_actions(&self) -> Vec<Action> {
+        let mut actions = self.single_actions();
+        let rest = actions.split_off(1);
+        let sources = self.sources();
+        let gate = self.fresh_id("g");
+        for (output, depends) in self.open_signals() {
             let usable: Vec<&String> = sources
                 .iter()
-                .copied()
-                .filter(|source| !depends.contains(source.as_str()))
+                .filter(|source| depends.binary_search(source).is_err())
                 .collect();
             let create = |kind, inputs: &[&String]| Action::CreateGate {
                 id: gate.clone(),
@@ -401,27 +446,13 @@ impl BuildState {
                 }
             }
         }
-        for port in &self.output_ports {
-            let name = port.identifier.as_str();
-            if self.assignments.contains_key(name) {
-                continue;
-            }
+        for port in self.open_outputs() {
             actions.extend(sources.iter().map(|source| Action::AssignOutput {
-                port: name.to_string(),
-                source: source.to_string(),
+                port: port.clone(),
+                source: source.clone(),
             }));
         }
-        let idle = self
-            .signal_names
-            .iter()
-            .filter(|id| !produced.contains(id.as_str()) && !consumed.contains(id.as_str()));
-        actions.extend(idle.map(|id| Action::DeleteSignal { id: id.clone() }));
-        let unread = self
-            .gates
-            .iter()
-            .filter(|(_, gate)| !consumed.contains(gate.output.as_str()));
-        actions.extend(unread.map(|(id, _)| Action::DeleteGate { id: id.clone() }));
-        actions.push(Action::StopConstruction);
+        actions.extend(rest);
         actions
     }
 

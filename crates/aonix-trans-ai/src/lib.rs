@@ -5,5 +5,5 @@
 mod episode;
 mod log;
 
-pub use episode::{AgentEpisode, AgentState, Closed, EpisodeTask, Step, TABLE_INPUTS};
+pub use episode::{AgentEpisode, AgentState, Closed, EpisodeTask, NewGate, Step, TABLE_INPUTS};
 pub use log::{Aftermath, LearningLog, LogError, LogStep, Verdict};

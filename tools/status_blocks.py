@@ -157,7 +157,7 @@ BLOCKS = {
      ("`connect`", "⬜", "No hace falta con la representación actual"),
      ("Acciones de control e introspección", "🟡", "`test`, `why`, `stop`; sin optimizar ni visualizar"),
      ("Acciones prohibidas", "✅", "No se pueden expresar en `Action`"),
-     ("Lista explícita de acciones legales", "✅", "`BuildState::legal_actions`"),
+     ("Lista explícita de acciones legales", "✅", "`BuildState::legal_actions`; a la IA, descrita como producto (T-62)"),
      ("Función de recompensa", "✅", "`aonix-trans-ai`")],
     [("Validador — interno", "docs/subsistemas/validador/interno.md")]),
 "docs/subsistemas/verificador/07-pruebas-y-verificacion.md": (
