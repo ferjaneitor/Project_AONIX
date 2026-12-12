@@ -7,7 +7,7 @@ use aonix_eval::evaluate;
 use aonix_sim::simulation::simulate;
 use aonix_trans_human::why;
 use aonix_validate::{Action, BuildState, ParsedAction, parse_action};
-use aonix_verify::{Specification, verify};
+use aonix_verify::{Guarantee, Specification, check};
 use serde::Serialize;
 
 use crate::log::{LearningLog, LogStep, Verdict};
@@ -272,8 +272,8 @@ impl AgentEpisode {
             Ok(circuit) => circuit,
             Err(error) => return (false, format!("not finished: {error}"), INVALID_STEP),
         };
-        let report = match verify(&circuit, &self.task.specification) {
-            Ok(report) => report,
+        let (report, guarantee) = match check(&circuit, &self.task.specification) {
+            Ok(checked) => checked,
             Err(error) => return (false, error.to_string(), INVALID_STEP),
         };
         if !report.passed() {
@@ -296,11 +296,11 @@ impl AgentEpisode {
         let elegance = ELEGANCE * metrics.shared_signal_count as f64 / gates.max(1) as f64;
         let closing = CORRECT + optimization + elegance - DEAD_SIGNAL * metrics.dead_signals as f64;
         let total = (self.total + closing).max(LEAST_WHEN_CORRECT);
-        (
-            true,
-            format!("solved with {gates} gate(s)"),
-            total - self.total,
-        )
+        let mut feedback = format!("solved with {gates} gate(s)");
+        if let Guarantee::Sampled { vectors } = guarantee {
+            feedback.push_str(&format!(", checked on {vectors} sampled inputs"));
+        }
+        (true, feedback, total - self.total)
     }
 
     /// Ends the attempt, whatever its state.

@@ -8,8 +8,10 @@ use aonix_core::circuit_model::{
     SemanticGroupIdentifier, SemanticGroupKind, SemanticGroupMember, SemanticTag, SignalIdentifier,
 };
 use aonix_core::format::aoncir;
-use aonix_verify::TruthTable;
+use aonix_verify::{ReferenceFunction, Specification, TruthTable};
 use serde::Deserialize;
+
+use crate::reference;
 
 /// A catalog file that cannot be used. Loading is all or nothing.
 #[derive(Debug, thiserror::Error)]
@@ -50,8 +52,42 @@ pub struct BuildTask {
     pub inputs: Vec<Port>,
     pub outputs: Vec<Port>,
     pub groups: Vec<SemanticGroup>,
-    pub table: TruthTable,
+    pub spec: TaskSpec,
+    /// The definition in words, for tasks too wide to show as a table.
+    pub goal: Option<String>,
     pub best_gates: usize,
+}
+
+pub enum TaskSpec {
+    Table(TruthTable),
+    Reference(fn(&[bool]) -> Vec<bool>),
+}
+
+impl BuildTask {
+    /// What the outputs must be for `input`.
+    ///
+    /// # Panics
+    ///
+    /// If `input` does not hold one value per input port.
+    pub fn expected(&self, input: &[bool]) -> Vec<bool> {
+        match &self.spec {
+            TaskSpec::Table(table) => table
+                .expected(input)
+                .cloned()
+                .expect("a catalog table is complete"),
+            TaskSpec::Reference(function) => function(input),
+        }
+    }
+
+    /// The same, for the verifier.
+    pub fn specification(&self) -> Specification {
+        match &self.spec {
+            TaskSpec::Table(table) => Specification::TruthTable(table.clone()),
+            TaskSpec::Reference(function) => Specification::ReferenceFunction(
+                ReferenceFunction::new(self.inputs.len(), self.outputs.len(), *function),
+            ),
+        }
+    }
 }
 
 /// A level-0 task. Each circuit comes with the `.aoncir` text the player reads.
@@ -62,13 +98,18 @@ pub enum QuizKind {
     SignalTypes(Vec<(String, Circuit)>),
 }
 
-const LEVELS: [&str; 6] = [
+const LEVELS: [&str; 11] = [
     include_str!("../catalog/level-0.toml"),
     include_str!("../catalog/level-1.toml"),
     include_str!("../catalog/level-2.toml"),
     include_str!("../catalog/level-3.toml"),
     include_str!("../catalog/level-4.toml"),
     include_str!("../catalog/level-5.toml"),
+    include_str!("../catalog/level-6.toml"),
+    include_str!("../catalog/level-7.toml"),
+    include_str!("../catalog/level-8.toml"),
+    include_str!("../catalog/level-9.toml"),
+    include_str!("../catalog/level-10.toml"),
 ];
 
 const DIDACTIC: [(&str, &str); 6] = [
@@ -165,6 +206,9 @@ struct TaskFile {
     #[serde(default)]
     groups: Vec<GroupFile>,
     truth: Option<BTreeMap<String, String>>,
+    reference: Option<String>,
+    width: Option<usize>,
+    goal: Option<String>,
     best_gates: Option<usize>,
 }
 
@@ -219,7 +263,11 @@ fn parse_task(file: TaskFile) -> Result<Task, CatalogError> {
     SignalIdentifier::new(file.id.clone()).map_err(|_| fail("the id is not snake_case"))?;
     let kind = match &file.quiz {
         Some(quiz) => {
-            if !file.inputs.is_empty() || !file.outputs.is_empty() || file.truth.is_some() {
+            if !file.inputs.is_empty()
+                || !file.outputs.is_empty()
+                || file.truth.is_some()
+                || file.reference.is_some()
+            {
                 return Err(fail("a quiz has no interface or table"));
             }
             TaskKind::Quiz(parse_quiz(quiz, &file.circuits).map_err(|error| fail(&error.0))?)
@@ -292,14 +340,50 @@ fn parse_build(file: &TaskFile) -> Result<BuildTask, CatalogError> {
         ));
     }
 
-    // Far above any task of levels 1-5; keeps 2^inputs from overflowing.
-    if inputs.is_empty() || inputs.len() > 16 || outputs.is_empty() {
-        return Err(wrong("needs 1 to 16 inputs and at least one output"));
+    if inputs.is_empty() || outputs.is_empty() {
+        return Err(wrong("needs inputs and outputs"));
     }
-    let truth = file.truth.as_ref().ok_or_else(|| wrong("missing truth"))?;
-    let rows = 1usize << inputs.len();
+    let spec = match (&file.truth, &file.reference) {
+        (Some(truth), None) => TaskSpec::Table(parse_table(truth, &file.outputs, inputs.len())?),
+        (None, Some(name)) => {
+            let found = file
+                .width
+                .and_then(|width| reference::lookup(name, width))
+                .ok_or_else(|| wrong("unknown reference function or width"))?;
+            if (found.inputs, found.outputs) != (inputs.len(), outputs.len()) {
+                return Err(wrong("the reference function has other ports"));
+            }
+            if file.goal.is_none() {
+                return Err(wrong("a reference needs a goal in words"));
+            }
+            TaskSpec::Reference(found.function)
+        }
+        _ => return Err(wrong("needs a truth table or a reference, one of the two")),
+    };
+
+    Ok(BuildTask {
+        inputs,
+        outputs,
+        groups,
+        spec,
+        goal: file.goal.clone(),
+        best_gates: file.best_gates.ok_or_else(|| wrong("missing best_gates"))?,
+    })
+}
+
+fn parse_table(
+    truth: &BTreeMap<String, String>,
+    outputs: &[PortFile],
+    inputs: usize,
+) -> Result<TruthTable, CatalogError> {
+    let wrong = |detail: &str| CatalogError(detail.to_string());
+    // Keeps 2^inputs from overflowing; wider tasks name a reference.
+    if inputs > 16 {
+        return Err(wrong("a table holds at most 16 inputs"));
+    }
+    let rows = 1usize << inputs;
     let mut columns = Vec::with_capacity(outputs.len());
-    for output in &file.outputs {
+    for output in outputs {
         let column = truth
             .get(&output.name)
             .ok_or_else(|| wrong("an output has no truth table"))?;
@@ -312,27 +396,16 @@ fn parse_build(file: &TaskFile) -> Result<BuildTask, CatalogError> {
         return Err(wrong("a truth table belongs to no output"));
     }
     // Row order: the first input is the most significant bit.
-    let table = TruthTable::from_rows(
-        inputs.len(),
+    TruthTable::from_rows(
+        inputs,
         outputs.len(),
         (0..rows).map(|row| {
-            let input = (0..inputs.len())
-                .rev()
-                .map(|bit| (row >> bit) & 1 == 1)
-                .collect();
+            let input = (0..inputs).rev().map(|bit| (row >> bit) & 1 == 1).collect();
             let output = columns.iter().map(|column| column[row] == b'1').collect();
             (input, output)
         }),
     )
-    .map_err(|error| CatalogError(error.to_string()))?;
-
-    Ok(BuildTask {
-        inputs,
-        outputs,
-        groups,
-        table,
-        best_gates: file.best_gates.ok_or_else(|| wrong("missing best_gates"))?,
-    })
+    .map_err(|error| CatalogError(error.to_string()))
 }
 
 fn parse_quiz(kind: &str, circuits: &[String]) -> Result<QuizKind, CatalogError> {

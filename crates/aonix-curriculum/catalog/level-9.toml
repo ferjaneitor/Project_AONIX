@@ -1,0 +1,82 @@
+[level]
+id = 9
+name = "Flags"
+version = "1.0.0"
+required = 3
+max_invalid_percent = 10
+
+[[task]]
+id = "zero_flag_4bit"
+name = "Flag de cero"
+inputs = [
+  { name = "x0", tag = "data_bit", group = "x", bit = 0 },
+  { name = "x1", tag = "data_bit", group = "x", bit = 1 },
+  { name = "x2", tag = "data_bit", group = "x", bit = 2 },
+  { name = "x3", tag = "data_bit", group = "x", bit = 3 },
+]
+outputs = [
+  { name = "zero_flag", tag = "zero_flag", group = "flags" },
+]
+groups = [{ id = "x", kind = "data_bus" }, { id = "flags", kind = "flags" }]
+reference = "zero"
+width = 4
+goal = "zero_flag is 1 when x is 0"
+best_gates = 4
+
+[[task]]
+id = "adder_flags_4bit"
+name = "Flags de la suma"
+inputs = [
+  { name = "a0", tag = "operand_bit", group = "a", bit = 0 },
+  { name = "a1", tag = "operand_bit", group = "a", bit = 1 },
+  { name = "a2", tag = "operand_bit", group = "a", bit = 2 },
+  { name = "a3", tag = "operand_bit", group = "a", bit = 3 },
+  { name = "b0", tag = "operand_bit", group = "b", bit = 0 },
+  { name = "b1", tag = "operand_bit", group = "b", bit = 1 },
+  { name = "b2", tag = "operand_bit", group = "b", bit = 2 },
+  { name = "b3", tag = "operand_bit", group = "b", bit = 3 },
+]
+outputs = [
+  { name = "r0", tag = "data_bit", group = "r", bit = 0 },
+  { name = "r1", tag = "data_bit", group = "r", bit = 1 },
+  { name = "r2", tag = "data_bit", group = "r", bit = 2 },
+  { name = "r3", tag = "data_bit", group = "r", bit = 3 },
+  { name = "carry_flag", tag = "carry_flag", group = "flags" },
+  { name = "zero_flag", tag = "zero_flag", group = "flags" },
+  { name = "overflow_flag", tag = "overflow_flag", group = "flags" },
+  { name = "negative_flag", tag = "negative_flag", group = "flags" },
+]
+groups = [{ id = "a", kind = "operand" }, { id = "b", kind = "operand" }, { id = "r", kind = "data_bus" }, { id = "flags", kind = "flags" }]
+reference = "add_flags"
+width = 4
+goal = "r = a + b; carry_flag is the carry; overflow_flag is the signed overflow, negative_flag the top bit"
+best_gates = 49
+
+[[task]]
+id = "subtractor_flags_4bit"
+name = "Flags de la resta"
+inputs = [
+  { name = "a0", tag = "operand_bit", group = "a", bit = 0 },
+  { name = "a1", tag = "operand_bit", group = "a", bit = 1 },
+  { name = "a2", tag = "operand_bit", group = "a", bit = 2 },
+  { name = "a3", tag = "operand_bit", group = "a", bit = 3 },
+  { name = "b0", tag = "operand_bit", group = "b", bit = 0 },
+  { name = "b1", tag = "operand_bit", group = "b", bit = 1 },
+  { name = "b2", tag = "operand_bit", group = "b", bit = 2 },
+  { name = "b3", tag = "operand_bit", group = "b", bit = 3 },
+]
+outputs = [
+  { name = "r0", tag = "data_bit", group = "r", bit = 0 },
+  { name = "r1", tag = "data_bit", group = "r", bit = 1 },
+  { name = "r2", tag = "data_bit", group = "r", bit = 2 },
+  { name = "r3", tag = "data_bit", group = "r", bit = 3 },
+  { name = "carry_flag", tag = "carry_flag", group = "flags" },
+  { name = "zero_flag", tag = "zero_flag", group = "flags" },
+  { name = "overflow_flag", tag = "overflow_flag", group = "flags" },
+  { name = "negative_flag", tag = "negative_flag", group = "flags" },
+]
+groups = [{ id = "a", kind = "operand" }, { id = "b", kind = "operand" }, { id = "r", kind = "data_bus" }, { id = "flags", kind = "flags" }]
+reference = "sub_flags"
+width = 4
+goal = "r = a - b; carry_flag is the borrow; overflow_flag is the signed overflow, negative_flag the top bit"
+best_gates = 56

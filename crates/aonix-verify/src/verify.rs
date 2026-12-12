@@ -228,6 +228,34 @@ fn finish(
 /// reproducible.
 const SAMPLE_SEED: u64 = 0x1234_5678_9ABC_DEF0;
 
+/// Verifies as thoroughly as the circuit allows: every input up to the
+/// exhaustive limit, else the edge cases and a fixed random sample. Says which.
+///
+/// # Errors
+///
+/// Those of [`verify`] and [`verify_inputs`].
+pub fn check(
+    circuit: &Circuit,
+    spec: &Specification,
+) -> Result<(VerificationReport, Guarantee), VerifyError> {
+    let inputs = circuit.input_count();
+    if inputs <= MAX_EXHAUSTIVE_INPUT_BITS {
+        return Ok((verify(circuit, spec)?, Guarantee::Exhaustive));
+    }
+    // Minimum random vectors by width (docs/07 §Umbrales).
+    let sample = match inputs {
+        ..=24 => 10_000,
+        25..=32 => 20_000,
+        _ => 50_000,
+    };
+    let mut vectors = edge_cases(inputs);
+    vectors.extend(random(inputs, sample, SAMPLE_SEED));
+    let guarantee = Guarantee::Sampled {
+        vectors: vectors.len(),
+    };
+    Ok((verify_inputs(circuit, spec, &vectors)?, guarantee))
+}
+
 /// Whether `candidate` behaves like `reference`, which must have the same
 /// number of ports: every combination is tried up to
 /// [`MAX_EXHAUSTIVE_INPUT_BITS`] inputs; beyond it, the edge cases and the
@@ -239,23 +267,7 @@ pub fn compare_behaviour(
     candidate: &Circuit,
 ) -> Result<(Guarantee, Option<Vec<bool>>), VerifyError> {
     let specification = Specification::ReferenceCircuit(Box::new(reference.clone()));
-    let inputs = reference.input_count();
-    let (guarantee, report) = if inputs <= MAX_EXHAUSTIVE_INPUT_BITS {
-        (Guarantee::Exhaustive, verify(candidate, &specification)?)
-    } else {
-        // Minimum random vectors by width (docs/07 §Umbrales).
-        let sample = match inputs {
-            ..=24 => 10_000,
-            25..=32 => 20_000,
-            _ => 50_000,
-        };
-        let mut vectors = edge_cases(inputs);
-        vectors.extend(random(inputs, sample, SAMPLE_SEED));
-        let guarantee = Guarantee::Sampled {
-            vectors: vectors.len(),
-        };
-        (guarantee, verify_inputs(candidate, &specification, &vectors)?)
-    };
+    let (report, guarantee) = check(candidate, &specification)?;
     let counterexample = report.failing_cases.into_iter().next().map(|case| case.input);
     Ok((guarantee, counterexample))
 }

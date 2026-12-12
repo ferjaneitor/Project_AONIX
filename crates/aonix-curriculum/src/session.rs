@@ -9,10 +9,10 @@ use aonix_core::format::aoncir::CircuitDocument;
 use aonix_eval::evaluate;
 use aonix_memory::{CircuitKey, MemoryStore, PromotionOutcome};
 use aonix_trans_human::{explain_failure, explain_replacement};
-use aonix_verify::{Specification, VerificationReport, certify, verify};
+use aonix_verify::{Guarantee, Specification, VerificationReport, certify, check};
 
 use crate::catalog::{BuildTask, Catalog, CatalogError, Level, Task, TaskKind};
-use crate::episode::{Episode, shares_a_signal};
+use crate::episode::{Episode, parse_bits, shares_a_signal};
 use crate::progress::{Progress, ProgressError, gate_limit};
 use crate::quiz::{Answer, Quiz};
 
@@ -142,6 +142,7 @@ impl Session {
         }
         let (level, task) = (current.level, current.task);
         let (mut text, over) = match &mut current.activity {
+            Activity::Build(_) if verb == "spec" => (self.expected(level, task, arguments), false),
             Activity::Build(episode) if verb == "stop" => {
                 let circuit = episode.state.finalize().map_err(|error| error.to_string());
                 self.judge(level, task, circuit)
@@ -203,9 +204,9 @@ impl Session {
             Ok(circuit) => circuit,
             Err(error) => return (format!("not finished: {error}"), false),
         };
-        let specification = Specification::TruthTable(build.table.clone());
-        let report = match verify(&circuit, &specification) {
-            Ok(report) => report,
+        let specification = build.specification();
+        let (report, guarantee) = match check(&circuit, &specification) {
+            Ok(checked) => checked,
             Err(error) => return (error.to_string(), false),
         };
         if !report.passed() {
@@ -233,7 +234,12 @@ impl Session {
                 let _ = write!(text, " To master it use at most {limit}: limit {limit}.");
             }
         }
-        if level.id >= 2 {
+        if let Guarantee::Sampled { vectors } = guarantee {
+            let _ = write!(
+                text,
+                " (checked on {vectors} sampled inputs, not on every one)\nmemory: not offered, it only takes what was checked in full"
+            );
+        } else if level.id >= 2 {
             match offer(&self.memory, task, &circuit, &specification) {
                 Ok(outcome) => {
                     let _ = write!(text, "\nmemory: {outcome}");
@@ -249,6 +255,28 @@ impl Session {
         record.best_gates = Some(record.best_gates.map_or(gates, |best| best.min(gates)));
         record.shares_signal |= shares;
         (text, true)
+    }
+
+    /// `spec <bits>`: the outputs the task asks for on one input.
+    fn expected(&self, level: usize, task: usize, arguments: &[&str]) -> String {
+        let TaskKind::Build(build) = &self.catalog.levels[level].tasks[task].kind else {
+            unreachable!("only a build task has an episode");
+        };
+        let count = build.inputs.len();
+        let input = match arguments {
+            [bits] => parse_bits(bits).filter(|input| input.len() == count),
+            _ => None,
+        };
+        let Some(input) = input else {
+            return format!("usage: spec <bits>, with {count} bit(s)");
+        };
+        build
+            .outputs
+            .iter()
+            .zip(build.expected(&input))
+            .map(|(port, bit)| format!("{}={}", port.identifier.as_str(), u8::from(bit)))
+            .collect::<Vec<_>>()
+            .join(" ")
     }
 
     fn start(&mut self, id: &str) -> String {
@@ -347,7 +375,11 @@ impl Session {
     }
 }
 
-/// The truth table the player has to reach.
+/// Above this many inputs the table is not printed.
+const SHOWN_INPUTS: usize = 6;
+
+/// What the player has to reach: the truth table or, for a wide task, its
+/// definition.
 fn goal(build: &BuildTask) -> String {
     let names = |ports: &[aonix_core::circuit_model::Port]| {
         ports
@@ -356,12 +388,19 @@ fn goal(build: &BuildTask) -> String {
             .collect::<Vec<_>>()
             .join(" ")
     };
-    let mut text = format!("{} | {}\n", names(&build.inputs), names(&build.outputs));
     let inputs = build.inputs.len();
+    if inputs > SHOWN_INPUTS {
+        let definition = build.goal.as_deref().unwrap_or("see spec");
+        return format!(
+            "inputs: {}\noutputs: {}\n{definition}\nAsk any row with spec <bits>. Build it, then type stop (help lists the commands).",
+            names(&build.inputs),
+            names(&build.outputs)
+        );
+    }
+    let mut text = format!("{} | {}\n", names(&build.inputs), names(&build.outputs));
     for row in 0..1usize << inputs {
         let input: Vec<bool> = (0..inputs).rev().map(|bit| (row >> bit) & 1 == 1).collect();
-        let output = build.table.expected(&input).expect("the table is complete");
-        let _ = writeln!(text, "{} | {}", bits(&input), bits(output));
+        let _ = writeln!(text, "{} | {}", bits(&input), bits(&build.expected(&input)));
     }
     text.push_str("Build it, then type stop (help lists the commands).");
     text

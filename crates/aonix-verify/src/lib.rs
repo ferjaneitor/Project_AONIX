@@ -30,4 +30,4 @@ pub use generators::{edge_cases, exhaustive, random, EXHAUSTIVE_LIMIT};
 pub use suite::{
     run_recorded_suite, run_suite, RegressionSuite, SuiteConfig, SuiteError, SuiteReport,
 };
-pub use verify::{certify, compare_behaviour, verify, verify_inputs, Verified};
+pub use verify::{certify, check, compare_behaviour, verify, verify_inputs, Verified};

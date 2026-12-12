@@ -1,10 +1,11 @@
 //! Phase 10: whole episodes, from a task to the closed record.
 
+use std::collections::VecDeque;
 use std::path::PathBuf;
 
-use aonix::agent::{EpisodeTask, LearningLog, Verdict};
+use aonix::agent::{AgentEpisode, EpisodeTask, LearningLog, Verdict};
 use aonix::circuit_model::{Port, PortIdentifier, PortRole};
-use aonix::coord::{Coordinator, SearchAgent, StreamAgent, catalog_task};
+use aonix::coord::{Agent, Coordinator, SearchAgent, StreamAgent, catalog_task};
 use aonix::curriculum::{Catalog, Session};
 use aonix::memory::{CircuitKey, MemoryStore, PromotionOutcome};
 use aonix::verify::{ReferenceFunction, Specification};
@@ -46,6 +47,19 @@ fn four_bit_full_adder() -> EpisodeTask {
         groups: Vec::new(),
         specification: Specification::ReferenceFunction(ReferenceFunction::new(9, 5, add)),
         best_gates: None,
+    }
+}
+
+/// An agent with its moves written down, which never looks at the state.
+struct Typed(VecDeque<String>);
+
+impl Agent for Typed {
+    fn name(&self) -> &str {
+        "typed"
+    }
+
+    fn next(&mut self, _episode: &AgentEpisode) -> Option<String> {
+        self.0.pop_front()
     }
 }
 
@@ -167,4 +181,18 @@ fn an_agent_name_cannot_leave_the_data_folder() {
             .run(inverter(), &mut agent)
             .is_err()
     );
+}
+
+#[test]
+fn a_task_too_wide_to_check_in_full_is_solved_on_samples_and_not_promoted() {
+    let lines = include_str!("data/solutions_6_10.txt")
+        .lines()
+        .find_map(|line| line.strip_prefix("sixteen_bit_full_adder|"))
+        .unwrap();
+    let mut agent = Typed(lines.split(';').chain(["stop"]).map(String::from).collect());
+    let data = folder("wide");
+    let task = catalog_task(&Catalog::builtin().unwrap(), "sixteen_bit_full_adder").unwrap();
+    let result = Coordinator::new(&data).run(task, &mut agent).unwrap();
+    assert_eq!(result.verdict, Verdict::Solved);
+    assert!(result.promotion.is_none() && result.offered_gates.is_none());
 }

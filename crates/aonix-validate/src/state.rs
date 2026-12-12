@@ -308,6 +308,10 @@ impl BuildState {
     /// Every construction action that is legal now, one per equivalent choice
     /// of names: a new signal or gate takes the next free `s<n>` / `g<n>`, and
     /// the operands of AND and OR come in name order.
+    ///
+    /// The list is built from what [`BuildState::validate`] requires instead of
+    /// asking it about every candidate: with hundreds of signals there are tens
+    /// of thousands. A test compares both.
     pub fn legal_actions(&self) -> Vec<Action> {
         let fresh = |prefix: &str| {
             (0..)
@@ -317,6 +321,25 @@ impl BuildState {
         };
         let mut sources: Vec<&String> = self.input_names.iter().chain(&self.signal_names).collect();
         sources.sort();
+
+        // Who drives each signal, who reads it.
+        let mut produced = BTreeSet::new();
+        let mut readers: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
+        for gate in self.gates.values() {
+            produced.insert(gate.output.as_str());
+            for input in &gate.inputs {
+                readers
+                    .entry(input.as_str())
+                    .or_default()
+                    .push(gate.output.as_str());
+            }
+        }
+        let consumed: BTreeSet<&str> = readers
+            .keys()
+            .copied()
+            .chain(self.assignments.values().map(String::as_str))
+            .collect();
+
         let mut actions = vec![Action::DeclareSignal {
             id: fresh("s"),
             semantic_tag: None,
@@ -324,36 +347,59 @@ impl BuildState {
         }];
         let gate = fresh("g");
         for output in &self.signal_names {
-            if self.signal_is_produced(output) {
+            if produced.contains(output.as_str()) {
                 continue;
             }
+            // What already depends on `output`: reading it would close a cycle.
+            let mut depends = BTreeSet::from([output.as_str()]);
+            let mut pending = vec![output.as_str()];
+            while let Some(signal) = pending.pop() {
+                for &reader in readers.get(signal).into_iter().flatten() {
+                    if depends.insert(reader) {
+                        pending.push(reader);
+                    }
+                }
+            }
+            let usable: Vec<&String> = sources
+                .iter()
+                .copied()
+                .filter(|source| !depends.contains(source.as_str()))
+                .collect();
             let create = |kind, inputs: &[&String]| Action::CreateGate {
                 id: gate.clone(),
                 kind,
                 inputs: inputs.iter().map(|name| name.to_string()).collect(),
                 output: output.clone(),
             };
-            for (at, first) in sources.iter().enumerate() {
+            for (at, first) in usable.iter().enumerate() {
                 actions.push(create(GateKind::Not, &[first]));
-                for second in &sources[at..] {
+                for second in &usable[at..] {
                     actions.push(create(GateKind::And, &[first, second]));
                     actions.push(create(GateKind::Or, &[first, second]));
                 }
             }
         }
         for port in &self.output_ports {
-            for source in &sources {
-                actions.push(Action::AssignOutput {
-                    port: port.identifier.as_str().to_string(),
-                    source: source.to_string(),
-                });
+            let name = port.identifier.as_str();
+            if self.assignments.contains_key(name) {
+                continue;
             }
+            actions.extend(sources.iter().map(|source| Action::AssignOutput {
+                port: name.to_string(),
+                source: source.to_string(),
+            }));
         }
-        actions.extend(self.signal_names.iter().map(|id| Action::DeleteSignal { id: id.clone() }));
-        actions.extend(self.gates.keys().map(|id| Action::DeleteGate { id: id.clone() }));
+        let idle = self
+            .signal_names
+            .iter()
+            .filter(|id| !produced.contains(id.as_str()) && !consumed.contains(id.as_str()));
+        actions.extend(idle.map(|id| Action::DeleteSignal { id: id.clone() }));
+        let unread = self
+            .gates
+            .iter()
+            .filter(|(_, gate)| !consumed.contains(gate.output.as_str()));
+        actions.extend(unread.map(|(id, _)| Action::DeleteGate { id: id.clone() }));
         actions.push(Action::StopConstruction);
-        // The validator has the last word: cycles, self loops, taken outputs.
-        actions.retain(|action| self.validate(action).is_ok());
         actions
     }
 

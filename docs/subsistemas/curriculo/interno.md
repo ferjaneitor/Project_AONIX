@@ -6,7 +6,7 @@ fija cómo se implementa la Fase 7.
 
 ## Para qué
 
-Que una persona recorra los niveles 0–5 (41 tareas) por la CLI: propone
+Que una persona recorra los niveles (0–10, 61 tareas; 0–5 desde la Fase 7) por la CLI: propone
 acciones, recibe respuesta, y su progreso queda guardado. Es el criterio de
 aceptación de la Fase 7 y la base del coordinador (Fase 9).
 
@@ -101,6 +101,7 @@ not <compuerta> <salida> <entrada>
 out <puerto> <fuente>
 del-gate <compuerta>
 del-signal <señal>
+spec <bits>      la salida que pide la tarea para una entrada
 show             el circuito parcial
 test <bits>      simula; exige todas las salidas conectadas
 why <bits>       por qué cada salida vale eso (capa 11)
@@ -193,3 +194,34 @@ no usa factor.
 que teclea una persona, con `best_gates` compuertas cada una, y supera los seis
 niveles: si una tabla del catálogo está mal o una tarea no es resoluble, falla.
 `crates/aonix-cli/tests/play.rs` juega por `stdin`.
+
+## Niveles 6–10 (Fase 12)
+
+| Nivel | Tareas | Para superarlo | Inválidas |
+|-------|--------|----------------|-----------|
+| 6 Buses | multiplexor, selector y demultiplexor de buses de 4 bits | 3 de 3 | ≤ 12 % |
+| 7 Aritmética pequeña | sumador completo, sumador, restador y comparador de 2 bits | 4 de 4 | ≤ 12 % |
+| 8 Aritmética ampliada | sumadores de 4, 8, 16 y 32 bits; restadores y comparadores de 4 y 8 | 8 de 8 | ≤ 12 % |
+| 9 Flags | cero; flags de suma y de resta de 4 bits | 3 de 3 | ≤ 10 % |
+| 10 ALU mínima | decodificador de operación y ALU de 4 bits | 2 de 2 y una señal compartida | ≤ 10 % |
+
+**Referencias por nombre.** Una tabla de 33 o 65 entradas no se puede escribir.
+Esas tareas declaran `reference = "add"`, `width = 16`: una función de Rust de
+un conjunto cerrado (`reference.rs`). Puertos de un bus: `a0`, `a1`…, el 0 es el
+bit menos significativo.
+
+**Cómo se comprueban.** Hasta 20 entradas, todas (como siempre). Por encima,
+casos límite y 20 000 vectores con semilla fija: la partida lo dice
+(«checked on sampled inputs») y la solución **no entra en la memoria canónica**,
+que exige haber comprobado todo.
+
+**Qué ve el jugador.** Con más de 6 entradas no se imprime la tabla: se da la
+definición en texto y `spec <bits>` responde la salida esperada.
+
+**ALU.** `op` (3 bits): 0 AND, 1 OR, 2 NOT a, 3 suma, 4 resta; 5–7 dan cero.
+`carry_flag` es el acarreo de la suma o el préstamo de la resta; los flags de
+acarreo y desbordamiento valen 0 en las operaciones lógicas.
+
+Los niveles 7 en adelante piden explicación del circuito: el traductor humano
+la genera para cualquier circuito, así que se cumple siempre.
+

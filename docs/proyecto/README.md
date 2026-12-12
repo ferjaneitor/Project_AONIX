@@ -22,5 +22,5 @@ Qué es AONIX, sus reglas inviolables, su vocabulario, su plan y su estado.
   coordinador).
 - **Stack:** Rust 2024, workspace de 14 crates, formatos propios `.aoncir`
   (implementado) y `.aonclg` (implementado), visor HTML (Vulkan pendiente).
-- **Estado (2026-12-11):** fases 1–10 implementadas y la 11 en parte, tras la
-  [revisión estructural](../revision/2026-12/00-README.md); sigue la Fase 12.
+- **Estado (2026-12-11):** fases 1–10 implementadas y la 12; la 11 en parte, tras la
+  [revisión estructural](../revision/2026-12/00-README.md); sigue la Fase 13.

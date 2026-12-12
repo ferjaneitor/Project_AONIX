@@ -58,6 +58,9 @@ decisiones de la revisión de 2026-12 (D-1 … D-9) están detalladas en
 | T-48 | 2026-12-12 | La especificación es consultable como caja negra (`spec <bits>`) | docs/16 §3 lo permite; un agente externo lo necesita con más de 6 entradas | `aonix-trans-ai` |
 | T-49 | 2026-12-12 | El coordinador no impone niveles cerrados; solo apunta intentos | Un nivel solo se abre cumpliendo sus condiciones | `coordinator.rs` |
 | T-50 | 2026-12-12 | El primer visor es HTML/SVG sobre el modelo visual; Vulkan queda pendiente | Elegir backend (P-01) y traer sus dependencias es decisión del usuario; el modelo es independiente del backend | `aonix-vis` |
+| T-51 | 2026-12-12 | Las tareas anchas nombran una función de un conjunto cerrado en Rust | Una tabla de 33 o 65 entradas no se puede escribir | `aonix-curriculum/src/reference.rs` |
+| T-52 | 2026-12-12 | Por encima de 20 entradas: casos límite y aleatorios con semilla, declarados; no entra en memoria canónica | La memoria exige haberlo comprobado todo | `aonix-verify::check` |
+| T-53 | 2026-12-12 | Niveles 6–10 sin factor de compuertas; se supera con todas sus tareas y el 10 pide una señal compartida | docs/06 no fija umbrales numéricos ahí; 88 % de 8 son las 8 | catálogo |
 
 ### Registro de cambios a la norma (docs/25)
 

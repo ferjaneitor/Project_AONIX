@@ -10,7 +10,7 @@ use aonix_eval::evaluate;
 use aonix_memory::{CircuitKey, MemoryStore, PromotionOutcome};
 use aonix_opt::optimize;
 use aonix_trans_ai::{Aftermath, AgentEpisode, Closed, EpisodeTask, LearningLog, Verdict};
-use aonix_verify::{Specification, Verified, certify};
+use aonix_verify::{EXHAUSTIVE_LIMIT, Verified, certify};
 
 use crate::agent::Agent;
 
@@ -110,7 +110,10 @@ impl Coordinator {
         } = episode.finish();
         let gates = circuit.as_ref().map_or(0, Circuit::gate_count);
         let solved = circuit.as_ref().filter(|_| log.verdict == Verdict::Solved);
-        let offer = solved.map(|circuit| self.offer(&task, circuit));
+        // Memory takes only what can be checked on every input.
+        let offer = solved
+            .filter(|circuit| circuit.input_count() <= EXHAUSTIVE_LIMIT)
+            .map(|circuit| self.offer(&task, circuit));
         let mut offered_gates = None;
         let mut promotion = None;
         let mut failure = None;
@@ -253,7 +256,7 @@ pub fn catalog_task(catalog: &Catalog, id: &str) -> Option<EpisodeTask> {
         inputs: build.inputs.clone(),
         outputs: build.outputs.clone(),
         groups: build.groups.clone(),
-        specification: Specification::TruthTable(build.table.clone()),
+        specification: build.specification(),
         best_gates: Some(build.best_gates),
     })
 }

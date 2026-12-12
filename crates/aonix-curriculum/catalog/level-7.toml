@@ -1,0 +1,85 @@
+[level]
+id = 7
+name = "Aritmética pequeña"
+version = "1.0.0"
+required = 4
+max_invalid_percent = 12
+
+[[task]]
+id = "full_adder_strict"
+name = "Sumador completo de 1 bit"
+inputs = [
+  { name = "a0", tag = "operand_bit", group = "a", bit = 0 },
+  { name = "b0", tag = "operand_bit", group = "b", bit = 0 },
+  { name = "carry_in", tag = "carry" },
+]
+outputs = [
+  { name = "sum0", tag = "sum_bit", group = "sum", bit = 0 },
+  { name = "carry_out", tag = "carry" },
+]
+groups = [{ id = "a", kind = "operand" }, { id = "b", kind = "operand" }, { id = "sum", kind = "bus" }]
+reference = "add"
+width = 1
+goal = "carry_out sum = a + b + carry_in (bit 0 is the least significant)"
+best_gates = 9
+
+[[task]]
+id = "two_bit_adder"
+name = "Sumador de 2 bits"
+inputs = [
+  { name = "a0", tag = "operand_bit", group = "a", bit = 0 },
+  { name = "a1", tag = "operand_bit", group = "a", bit = 1 },
+  { name = "b0", tag = "operand_bit", group = "b", bit = 0 },
+  { name = "b1", tag = "operand_bit", group = "b", bit = 1 },
+  { name = "carry_in", tag = "carry" },
+]
+outputs = [
+  { name = "sum0", tag = "sum_bit", group = "sum", bit = 0 },
+  { name = "sum1", tag = "sum_bit", group = "sum", bit = 1 },
+  { name = "carry_out", tag = "carry" },
+]
+groups = [{ id = "a", kind = "operand" }, { id = "b", kind = "operand" }, { id = "sum", kind = "bus" }]
+reference = "add"
+width = 2
+goal = "carry_out sum = a + b + carry_in (bit 0 is the least significant)"
+best_gates = 18
+
+[[task]]
+id = "two_bit_subtractor"
+name = "Restador de 2 bits"
+inputs = [
+  { name = "a0", tag = "operand_bit", group = "a", bit = 0 },
+  { name = "a1", tag = "operand_bit", group = "a", bit = 1 },
+  { name = "b0", tag = "operand_bit", group = "b", bit = 0 },
+  { name = "b1", tag = "operand_bit", group = "b", bit = 1 },
+]
+outputs = [
+  { name = "diff0", tag = "difference_bit", group = "diff", bit = 0 },
+  { name = "diff1", tag = "difference_bit", group = "diff", bit = 1 },
+  { name = "borrow", tag = "borrow" },
+]
+groups = [{ id = "a", kind = "operand" }, { id = "b", kind = "operand" }, { id = "diff", kind = "bus" }]
+reference = "sub"
+width = 2
+goal = "diff = a - b modulo 2^width; borrow is 1 when a < b"
+best_gates = 23
+
+[[task]]
+id = "two_bit_comparator"
+name = "Comparador de 2 bits"
+inputs = [
+  { name = "a0", tag = "operand_bit", group = "a", bit = 0 },
+  { name = "a1", tag = "operand_bit", group = "a", bit = 1 },
+  { name = "b0", tag = "operand_bit", group = "b", bit = 0 },
+  { name = "b1", tag = "operand_bit", group = "b", bit = 1 },
+]
+outputs = [
+  { name = "eq", tag = "comparison" },
+  { name = "gt", tag = "comparison" },
+  { name = "lt", tag = "comparison" },
+]
+groups = [{ id = "a", kind = "operand" }, { id = "b", kind = "operand" }]
+reference = "compare"
+width = 2
+goal = "eq, gt, lt: whether a = b, a > b or a < b as unsigned numbers"
+best_gates = 21

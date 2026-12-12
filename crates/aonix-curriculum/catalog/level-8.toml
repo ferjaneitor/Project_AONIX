@@ -1,0 +1,366 @@
+[level]
+id = 8
+name = "Aritmética ampliada"
+version = "1.0.0"
+required = 8
+max_invalid_percent = 12
+
+[[task]]
+id = "four_bit_full_adder"
+name = "Sumador de 4 bits"
+inputs = [
+  { name = "a0", tag = "operand_bit", group = "a", bit = 0 },
+  { name = "a1", tag = "operand_bit", group = "a", bit = 1 },
+  { name = "a2", tag = "operand_bit", group = "a", bit = 2 },
+  { name = "a3", tag = "operand_bit", group = "a", bit = 3 },
+  { name = "b0", tag = "operand_bit", group = "b", bit = 0 },
+  { name = "b1", tag = "operand_bit", group = "b", bit = 1 },
+  { name = "b2", tag = "operand_bit", group = "b", bit = 2 },
+  { name = "b3", tag = "operand_bit", group = "b", bit = 3 },
+  { name = "carry_in", tag = "carry" },
+]
+outputs = [
+  { name = "sum0", tag = "sum_bit", group = "sum", bit = 0 },
+  { name = "sum1", tag = "sum_bit", group = "sum", bit = 1 },
+  { name = "sum2", tag = "sum_bit", group = "sum", bit = 2 },
+  { name = "sum3", tag = "sum_bit", group = "sum", bit = 3 },
+  { name = "carry_out", tag = "carry" },
+]
+groups = [{ id = "a", kind = "operand" }, { id = "b", kind = "operand" }, { id = "sum", kind = "bus" }]
+reference = "add"
+width = 4
+goal = "carry_out sum = a + b + carry_in (bit 0 is the least significant)"
+best_gates = 36
+
+[[task]]
+id = "eight_bit_full_adder"
+name = "Sumador de 8 bits"
+inputs = [
+  { name = "a0", tag = "operand_bit", group = "a", bit = 0 },
+  { name = "a1", tag = "operand_bit", group = "a", bit = 1 },
+  { name = "a2", tag = "operand_bit", group = "a", bit = 2 },
+  { name = "a3", tag = "operand_bit", group = "a", bit = 3 },
+  { name = "a4", tag = "operand_bit", group = "a", bit = 4 },
+  { name = "a5", tag = "operand_bit", group = "a", bit = 5 },
+  { name = "a6", tag = "operand_bit", group = "a", bit = 6 },
+  { name = "a7", tag = "operand_bit", group = "a", bit = 7 },
+  { name = "b0", tag = "operand_bit", group = "b", bit = 0 },
+  { name = "b1", tag = "operand_bit", group = "b", bit = 1 },
+  { name = "b2", tag = "operand_bit", group = "b", bit = 2 },
+  { name = "b3", tag = "operand_bit", group = "b", bit = 3 },
+  { name = "b4", tag = "operand_bit", group = "b", bit = 4 },
+  { name = "b5", tag = "operand_bit", group = "b", bit = 5 },
+  { name = "b6", tag = "operand_bit", group = "b", bit = 6 },
+  { name = "b7", tag = "operand_bit", group = "b", bit = 7 },
+  { name = "carry_in", tag = "carry" },
+]
+outputs = [
+  { name = "sum0", tag = "sum_bit", group = "sum", bit = 0 },
+  { name = "sum1", tag = "sum_bit", group = "sum", bit = 1 },
+  { name = "sum2", tag = "sum_bit", group = "sum", bit = 2 },
+  { name = "sum3", tag = "sum_bit", group = "sum", bit = 3 },
+  { name = "sum4", tag = "sum_bit", group = "sum", bit = 4 },
+  { name = "sum5", tag = "sum_bit", group = "sum", bit = 5 },
+  { name = "sum6", tag = "sum_bit", group = "sum", bit = 6 },
+  { name = "sum7", tag = "sum_bit", group = "sum", bit = 7 },
+  { name = "carry_out", tag = "carry" },
+]
+groups = [{ id = "a", kind = "operand" }, { id = "b", kind = "operand" }, { id = "sum", kind = "bus" }]
+reference = "add"
+width = 8
+goal = "carry_out sum = a + b + carry_in (bit 0 is the least significant)"
+best_gates = 72
+
+[[task]]
+id = "sixteen_bit_full_adder"
+name = "Sumador de 16 bits"
+inputs = [
+  { name = "a0", tag = "operand_bit", group = "a", bit = 0 },
+  { name = "a1", tag = "operand_bit", group = "a", bit = 1 },
+  { name = "a2", tag = "operand_bit", group = "a", bit = 2 },
+  { name = "a3", tag = "operand_bit", group = "a", bit = 3 },
+  { name = "a4", tag = "operand_bit", group = "a", bit = 4 },
+  { name = "a5", tag = "operand_bit", group = "a", bit = 5 },
+  { name = "a6", tag = "operand_bit", group = "a", bit = 6 },
+  { name = "a7", tag = "operand_bit", group = "a", bit = 7 },
+  { name = "a8", tag = "operand_bit", group = "a", bit = 8 },
+  { name = "a9", tag = "operand_bit", group = "a", bit = 9 },
+  { name = "a10", tag = "operand_bit", group = "a", bit = 10 },
+  { name = "a11", tag = "operand_bit", group = "a", bit = 11 },
+  { name = "a12", tag = "operand_bit", group = "a", bit = 12 },
+  { name = "a13", tag = "operand_bit", group = "a", bit = 13 },
+  { name = "a14", tag = "operand_bit", group = "a", bit = 14 },
+  { name = "a15", tag = "operand_bit", group = "a", bit = 15 },
+  { name = "b0", tag = "operand_bit", group = "b", bit = 0 },
+  { name = "b1", tag = "operand_bit", group = "b", bit = 1 },
+  { name = "b2", tag = "operand_bit", group = "b", bit = 2 },
+  { name = "b3", tag = "operand_bit", group = "b", bit = 3 },
+  { name = "b4", tag = "operand_bit", group = "b", bit = 4 },
+  { name = "b5", tag = "operand_bit", group = "b", bit = 5 },
+  { name = "b6", tag = "operand_bit", group = "b", bit = 6 },
+  { name = "b7", tag = "operand_bit", group = "b", bit = 7 },
+  { name = "b8", tag = "operand_bit", group = "b", bit = 8 },
+  { name = "b9", tag = "operand_bit", group = "b", bit = 9 },
+  { name = "b10", tag = "operand_bit", group = "b", bit = 10 },
+  { name = "b11", tag = "operand_bit", group = "b", bit = 11 },
+  { name = "b12", tag = "operand_bit", group = "b", bit = 12 },
+  { name = "b13", tag = "operand_bit", group = "b", bit = 13 },
+  { name = "b14", tag = "operand_bit", group = "b", bit = 14 },
+  { name = "b15", tag = "operand_bit", group = "b", bit = 15 },
+  { name = "carry_in", tag = "carry" },
+]
+outputs = [
+  { name = "sum0", tag = "sum_bit", group = "sum", bit = 0 },
+  { name = "sum1", tag = "sum_bit", group = "sum", bit = 1 },
+  { name = "sum2", tag = "sum_bit", group = "sum", bit = 2 },
+  { name = "sum3", tag = "sum_bit", group = "sum", bit = 3 },
+  { name = "sum4", tag = "sum_bit", group = "sum", bit = 4 },
+  { name = "sum5", tag = "sum_bit", group = "sum", bit = 5 },
+  { name = "sum6", tag = "sum_bit", group = "sum", bit = 6 },
+  { name = "sum7", tag = "sum_bit", group = "sum", bit = 7 },
+  { name = "sum8", tag = "sum_bit", group = "sum", bit = 8 },
+  { name = "sum9", tag = "sum_bit", group = "sum", bit = 9 },
+  { name = "sum10", tag = "sum_bit", group = "sum", bit = 10 },
+  { name = "sum11", tag = "sum_bit", group = "sum", bit = 11 },
+  { name = "sum12", tag = "sum_bit", group = "sum", bit = 12 },
+  { name = "sum13", tag = "sum_bit", group = "sum", bit = 13 },
+  { name = "sum14", tag = "sum_bit", group = "sum", bit = 14 },
+  { name = "sum15", tag = "sum_bit", group = "sum", bit = 15 },
+  { name = "carry_out", tag = "carry" },
+]
+groups = [{ id = "a", kind = "operand" }, { id = "b", kind = "operand" }, { id = "sum", kind = "bus" }]
+reference = "add"
+width = 16
+goal = "carry_out sum = a + b + carry_in (bit 0 is the least significant)"
+best_gates = 144
+
+[[task]]
+id = "thirty_two_bit_full_adder"
+name = "Sumador de 32 bits"
+inputs = [
+  { name = "a0", tag = "operand_bit", group = "a", bit = 0 },
+  { name = "a1", tag = "operand_bit", group = "a", bit = 1 },
+  { name = "a2", tag = "operand_bit", group = "a", bit = 2 },
+  { name = "a3", tag = "operand_bit", group = "a", bit = 3 },
+  { name = "a4", tag = "operand_bit", group = "a", bit = 4 },
+  { name = "a5", tag = "operand_bit", group = "a", bit = 5 },
+  { name = "a6", tag = "operand_bit", group = "a", bit = 6 },
+  { name = "a7", tag = "operand_bit", group = "a", bit = 7 },
+  { name = "a8", tag = "operand_bit", group = "a", bit = 8 },
+  { name = "a9", tag = "operand_bit", group = "a", bit = 9 },
+  { name = "a10", tag = "operand_bit", group = "a", bit = 10 },
+  { name = "a11", tag = "operand_bit", group = "a", bit = 11 },
+  { name = "a12", tag = "operand_bit", group = "a", bit = 12 },
+  { name = "a13", tag = "operand_bit", group = "a", bit = 13 },
+  { name = "a14", tag = "operand_bit", group = "a", bit = 14 },
+  { name = "a15", tag = "operand_bit", group = "a", bit = 15 },
+  { name = "a16", tag = "operand_bit", group = "a", bit = 16 },
+  { name = "a17", tag = "operand_bit", group = "a", bit = 17 },
+  { name = "a18", tag = "operand_bit", group = "a", bit = 18 },
+  { name = "a19", tag = "operand_bit", group = "a", bit = 19 },
+  { name = "a20", tag = "operand_bit", group = "a", bit = 20 },
+  { name = "a21", tag = "operand_bit", group = "a", bit = 21 },
+  { name = "a22", tag = "operand_bit", group = "a", bit = 22 },
+  { name = "a23", tag = "operand_bit", group = "a", bit = 23 },
+  { name = "a24", tag = "operand_bit", group = "a", bit = 24 },
+  { name = "a25", tag = "operand_bit", group = "a", bit = 25 },
+  { name = "a26", tag = "operand_bit", group = "a", bit = 26 },
+  { name = "a27", tag = "operand_bit", group = "a", bit = 27 },
+  { name = "a28", tag = "operand_bit", group = "a", bit = 28 },
+  { name = "a29", tag = "operand_bit", group = "a", bit = 29 },
+  { name = "a30", tag = "operand_bit", group = "a", bit = 30 },
+  { name = "a31", tag = "operand_bit", group = "a", bit = 31 },
+  { name = "b0", tag = "operand_bit", group = "b", bit = 0 },
+  { name = "b1", tag = "operand_bit", group = "b", bit = 1 },
+  { name = "b2", tag = "operand_bit", group = "b", bit = 2 },
+  { name = "b3", tag = "operand_bit", group = "b", bit = 3 },
+  { name = "b4", tag = "operand_bit", group = "b", bit = 4 },
+  { name = "b5", tag = "operand_bit", group = "b", bit = 5 },
+  { name = "b6", tag = "operand_bit", group = "b", bit = 6 },
+  { name = "b7", tag = "operand_bit", group = "b", bit = 7 },
+  { name = "b8", tag = "operand_bit", group = "b", bit = 8 },
+  { name = "b9", tag = "operand_bit", group = "b", bit = 9 },
+  { name = "b10", tag = "operand_bit", group = "b", bit = 10 },
+  { name = "b11", tag = "operand_bit", group = "b", bit = 11 },
+  { name = "b12", tag = "operand_bit", group = "b", bit = 12 },
+  { name = "b13", tag = "operand_bit", group = "b", bit = 13 },
+  { name = "b14", tag = "operand_bit", group = "b", bit = 14 },
+  { name = "b15", tag = "operand_bit", group = "b", bit = 15 },
+  { name = "b16", tag = "operand_bit", group = "b", bit = 16 },
+  { name = "b17", tag = "operand_bit", group = "b", bit = 17 },
+  { name = "b18", tag = "operand_bit", group = "b", bit = 18 },
+  { name = "b19", tag = "operand_bit", group = "b", bit = 19 },
+  { name = "b20", tag = "operand_bit", group = "b", bit = 20 },
+  { name = "b21", tag = "operand_bit", group = "b", bit = 21 },
+  { name = "b22", tag = "operand_bit", group = "b", bit = 22 },
+  { name = "b23", tag = "operand_bit", group = "b", bit = 23 },
+  { name = "b24", tag = "operand_bit", group = "b", bit = 24 },
+  { name = "b25", tag = "operand_bit", group = "b", bit = 25 },
+  { name = "b26", tag = "operand_bit", group = "b", bit = 26 },
+  { name = "b27", tag = "operand_bit", group = "b", bit = 27 },
+  { name = "b28", tag = "operand_bit", group = "b", bit = 28 },
+  { name = "b29", tag = "operand_bit", group = "b", bit = 29 },
+  { name = "b30", tag = "operand_bit", group = "b", bit = 30 },
+  { name = "b31", tag = "operand_bit", group = "b", bit = 31 },
+  { name = "carry_in", tag = "carry" },
+]
+outputs = [
+  { name = "sum0", tag = "sum_bit", group = "sum", bit = 0 },
+  { name = "sum1", tag = "sum_bit", group = "sum", bit = 1 },
+  { name = "sum2", tag = "sum_bit", group = "sum", bit = 2 },
+  { name = "sum3", tag = "sum_bit", group = "sum", bit = 3 },
+  { name = "sum4", tag = "sum_bit", group = "sum", bit = 4 },
+  { name = "sum5", tag = "sum_bit", group = "sum", bit = 5 },
+  { name = "sum6", tag = "sum_bit", group = "sum", bit = 6 },
+  { name = "sum7", tag = "sum_bit", group = "sum", bit = 7 },
+  { name = "sum8", tag = "sum_bit", group = "sum", bit = 8 },
+  { name = "sum9", tag = "sum_bit", group = "sum", bit = 9 },
+  { name = "sum10", tag = "sum_bit", group = "sum", bit = 10 },
+  { name = "sum11", tag = "sum_bit", group = "sum", bit = 11 },
+  { name = "sum12", tag = "sum_bit", group = "sum", bit = 12 },
+  { name = "sum13", tag = "sum_bit", group = "sum", bit = 13 },
+  { name = "sum14", tag = "sum_bit", group = "sum", bit = 14 },
+  { name = "sum15", tag = "sum_bit", group = "sum", bit = 15 },
+  { name = "sum16", tag = "sum_bit", group = "sum", bit = 16 },
+  { name = "sum17", tag = "sum_bit", group = "sum", bit = 17 },
+  { name = "sum18", tag = "sum_bit", group = "sum", bit = 18 },
+  { name = "sum19", tag = "sum_bit", group = "sum", bit = 19 },
+  { name = "sum20", tag = "sum_bit", group = "sum", bit = 20 },
+  { name = "sum21", tag = "sum_bit", group = "sum", bit = 21 },
+  { name = "sum22", tag = "sum_bit", group = "sum", bit = 22 },
+  { name = "sum23", tag = "sum_bit", group = "sum", bit = 23 },
+  { name = "sum24", tag = "sum_bit", group = "sum", bit = 24 },
+  { name = "sum25", tag = "sum_bit", group = "sum", bit = 25 },
+  { name = "sum26", tag = "sum_bit", group = "sum", bit = 26 },
+  { name = "sum27", tag = "sum_bit", group = "sum", bit = 27 },
+  { name = "sum28", tag = "sum_bit", group = "sum", bit = 28 },
+  { name = "sum29", tag = "sum_bit", group = "sum", bit = 29 },
+  { name = "sum30", tag = "sum_bit", group = "sum", bit = 30 },
+  { name = "sum31", tag = "sum_bit", group = "sum", bit = 31 },
+  { name = "carry_out", tag = "carry" },
+]
+groups = [{ id = "a", kind = "operand" }, { id = "b", kind = "operand" }, { id = "sum", kind = "bus" }]
+reference = "add"
+width = 32
+goal = "carry_out sum = a + b + carry_in (bit 0 is the least significant)"
+best_gates = 288
+
+[[task]]
+id = "four_bit_subtractor"
+name = "Restador de 4 bits"
+inputs = [
+  { name = "a0", tag = "operand_bit", group = "a", bit = 0 },
+  { name = "a1", tag = "operand_bit", group = "a", bit = 1 },
+  { name = "a2", tag = "operand_bit", group = "a", bit = 2 },
+  { name = "a3", tag = "operand_bit", group = "a", bit = 3 },
+  { name = "b0", tag = "operand_bit", group = "b", bit = 0 },
+  { name = "b1", tag = "operand_bit", group = "b", bit = 1 },
+  { name = "b2", tag = "operand_bit", group = "b", bit = 2 },
+  { name = "b3", tag = "operand_bit", group = "b", bit = 3 },
+]
+outputs = [
+  { name = "diff0", tag = "difference_bit", group = "diff", bit = 0 },
+  { name = "diff1", tag = "difference_bit", group = "diff", bit = 1 },
+  { name = "diff2", tag = "difference_bit", group = "diff", bit = 2 },
+  { name = "diff3", tag = "difference_bit", group = "diff", bit = 3 },
+  { name = "borrow", tag = "borrow" },
+]
+groups = [{ id = "a", kind = "operand" }, { id = "b", kind = "operand" }, { id = "diff", kind = "bus" }]
+reference = "sub"
+width = 4
+goal = "diff = a - b modulo 2^width; borrow is 1 when a < b"
+best_gates = 43
+
+[[task]]
+id = "eight_bit_subtractor"
+name = "Restador de 8 bits"
+inputs = [
+  { name = "a0", tag = "operand_bit", group = "a", bit = 0 },
+  { name = "a1", tag = "operand_bit", group = "a", bit = 1 },
+  { name = "a2", tag = "operand_bit", group = "a", bit = 2 },
+  { name = "a3", tag = "operand_bit", group = "a", bit = 3 },
+  { name = "a4", tag = "operand_bit", group = "a", bit = 4 },
+  { name = "a5", tag = "operand_bit", group = "a", bit = 5 },
+  { name = "a6", tag = "operand_bit", group = "a", bit = 6 },
+  { name = "a7", tag = "operand_bit", group = "a", bit = 7 },
+  { name = "b0", tag = "operand_bit", group = "b", bit = 0 },
+  { name = "b1", tag = "operand_bit", group = "b", bit = 1 },
+  { name = "b2", tag = "operand_bit", group = "b", bit = 2 },
+  { name = "b3", tag = "operand_bit", group = "b", bit = 3 },
+  { name = "b4", tag = "operand_bit", group = "b", bit = 4 },
+  { name = "b5", tag = "operand_bit", group = "b", bit = 5 },
+  { name = "b6", tag = "operand_bit", group = "b", bit = 6 },
+  { name = "b7", tag = "operand_bit", group = "b", bit = 7 },
+]
+outputs = [
+  { name = "diff0", tag = "difference_bit", group = "diff", bit = 0 },
+  { name = "diff1", tag = "difference_bit", group = "diff", bit = 1 },
+  { name = "diff2", tag = "difference_bit", group = "diff", bit = 2 },
+  { name = "diff3", tag = "difference_bit", group = "diff", bit = 3 },
+  { name = "diff4", tag = "difference_bit", group = "diff", bit = 4 },
+  { name = "diff5", tag = "difference_bit", group = "diff", bit = 5 },
+  { name = "diff6", tag = "difference_bit", group = "diff", bit = 6 },
+  { name = "diff7", tag = "difference_bit", group = "diff", bit = 7 },
+  { name = "borrow", tag = "borrow" },
+]
+groups = [{ id = "a", kind = "operand" }, { id = "b", kind = "operand" }, { id = "diff", kind = "bus" }]
+reference = "sub"
+width = 8
+goal = "diff = a - b modulo 2^width; borrow is 1 when a < b"
+best_gates = 83
+
+[[task]]
+id = "four_bit_comparator"
+name = "Comparador de 4 bits"
+inputs = [
+  { name = "a0", tag = "operand_bit", group = "a", bit = 0 },
+  { name = "a1", tag = "operand_bit", group = "a", bit = 1 },
+  { name = "a2", tag = "operand_bit", group = "a", bit = 2 },
+  { name = "a3", tag = "operand_bit", group = "a", bit = 3 },
+  { name = "b0", tag = "operand_bit", group = "b", bit = 0 },
+  { name = "b1", tag = "operand_bit", group = "b", bit = 1 },
+  { name = "b2", tag = "operand_bit", group = "b", bit = 2 },
+  { name = "b3", tag = "operand_bit", group = "b", bit = 3 },
+]
+outputs = [
+  { name = "eq", tag = "comparison" },
+  { name = "gt", tag = "comparison" },
+  { name = "lt", tag = "comparison" },
+]
+groups = [{ id = "a", kind = "operand" }, { id = "b", kind = "operand" }]
+reference = "compare"
+width = 4
+goal = "eq, gt, lt: whether a = b, a > b or a < b as unsigned numbers"
+best_gates = 47
+
+[[task]]
+id = "eight_bit_comparator"
+name = "Comparador de 8 bits"
+inputs = [
+  { name = "a0", tag = "operand_bit", group = "a", bit = 0 },
+  { name = "a1", tag = "operand_bit", group = "a", bit = 1 },
+  { name = "a2", tag = "operand_bit", group = "a", bit = 2 },
+  { name = "a3", tag = "operand_bit", group = "a", bit = 3 },
+  { name = "a4", tag = "operand_bit", group = "a", bit = 4 },
+  { name = "a5", tag = "operand_bit", group = "a", bit = 5 },
+  { name = "a6", tag = "operand_bit", group = "a", bit = 6 },
+  { name = "a7", tag = "operand_bit", group = "a", bit = 7 },
+  { name = "b0", tag = "operand_bit", group = "b", bit = 0 },
+  { name = "b1", tag = "operand_bit", group = "b", bit = 1 },
+  { name = "b2", tag = "operand_bit", group = "b", bit = 2 },
+  { name = "b3", tag = "operand_bit", group = "b", bit = 3 },
+  { name = "b4", tag = "operand_bit", group = "b", bit = 4 },
+  { name = "b5", tag = "operand_bit", group = "b", bit = 5 },
+  { name = "b6", tag = "operand_bit", group = "b", bit = 6 },
+  { name = "b7", tag = "operand_bit", group = "b", bit = 7 },
+]
+outputs = [
+  { name = "eq", tag = "comparison" },
+  { name = "gt", tag = "comparison" },
+  { name = "lt", tag = "comparison" },
+]
+groups = [{ id = "a", kind = "operand" }, { id = "b", kind = "operand" }]
+reference = "compare"
+width = 8
+goal = "eq, gt, lt: whether a = b, a > b or a < b as unsigned numbers"
+best_gates = 99

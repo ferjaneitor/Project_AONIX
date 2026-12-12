@@ -1,0 +1,93 @@
+[level]
+id = 6
+name = "Buses"
+version = "1.0.0"
+required = 3
+max_invalid_percent = 12
+
+[[task]]
+id = "bus_multiplexer_4bit"
+name = "Multiplexor de buses de 4 bits"
+inputs = [
+  { name = "a0", tag = "data_bit", group = "a", bit = 0 },
+  { name = "a1", tag = "data_bit", group = "a", bit = 1 },
+  { name = "a2", tag = "data_bit", group = "a", bit = 2 },
+  { name = "a3", tag = "data_bit", group = "a", bit = 3 },
+  { name = "b0", tag = "data_bit", group = "b", bit = 0 },
+  { name = "b1", tag = "data_bit", group = "b", bit = 1 },
+  { name = "b2", tag = "data_bit", group = "b", bit = 2 },
+  { name = "b3", tag = "data_bit", group = "b", bit = 3 },
+  { name = "s", tag = "select" },
+]
+outputs = [
+  { name = "y0", tag = "data_bit", group = "y", bit = 0 },
+  { name = "y1", tag = "data_bit", group = "y", bit = 1 },
+  { name = "y2", tag = "data_bit", group = "y", bit = 2 },
+  { name = "y3", tag = "data_bit", group = "y", bit = 3 },
+]
+groups = [{ id = "a", kind = "data_bus" }, { id = "b", kind = "data_bus" }, { id = "y", kind = "data_bus" }]
+reference = "bus_mux"
+width = 4
+goal = "y = a when s is 0, else b"
+best_gates = 13
+
+[[task]]
+id = "bus_selector_4bit"
+name = "Selector de bus de 4 bits"
+inputs = [
+  { name = "a0", tag = "data_bit", group = "a", bit = 0 },
+  { name = "a1", tag = "data_bit", group = "a", bit = 1 },
+  { name = "a2", tag = "data_bit", group = "a", bit = 2 },
+  { name = "a3", tag = "data_bit", group = "a", bit = 3 },
+  { name = "b0", tag = "data_bit", group = "b", bit = 0 },
+  { name = "b1", tag = "data_bit", group = "b", bit = 1 },
+  { name = "b2", tag = "data_bit", group = "b", bit = 2 },
+  { name = "b3", tag = "data_bit", group = "b", bit = 3 },
+  { name = "c0", tag = "data_bit", group = "c", bit = 0 },
+  { name = "c1", tag = "data_bit", group = "c", bit = 1 },
+  { name = "c2", tag = "data_bit", group = "c", bit = 2 },
+  { name = "c3", tag = "data_bit", group = "c", bit = 3 },
+  { name = "d0", tag = "data_bit", group = "d", bit = 0 },
+  { name = "d1", tag = "data_bit", group = "d", bit = 1 },
+  { name = "d2", tag = "data_bit", group = "d", bit = 2 },
+  { name = "d3", tag = "data_bit", group = "d", bit = 3 },
+  { name = "s0", tag = "select", group = "s", bit = 0 },
+  { name = "s1", tag = "select", group = "s", bit = 1 },
+]
+outputs = [
+  { name = "y0", tag = "data_bit", group = "y", bit = 0 },
+  { name = "y1", tag = "data_bit", group = "y", bit = 1 },
+  { name = "y2", tag = "data_bit", group = "y", bit = 2 },
+  { name = "y3", tag = "data_bit", group = "y", bit = 3 },
+]
+groups = [{ id = "a", kind = "data_bus" }, { id = "b", kind = "data_bus" }, { id = "c", kind = "data_bus" }, { id = "d", kind = "data_bus" }, { id = "s", kind = "select_bus" }, { id = "y", kind = "data_bus" }]
+reference = "bus_select"
+width = 4
+goal = "y is a, b, c or d as the number s1 s0 is 0, 1, 2 or 3"
+best_gates = 34
+
+[[task]]
+id = "bus_demultiplexer_4bit"
+name = "Demultiplexor de buses de 4 bits"
+inputs = [
+  { name = "d0", tag = "data_bit", group = "d", bit = 0 },
+  { name = "d1", tag = "data_bit", group = "d", bit = 1 },
+  { name = "d2", tag = "data_bit", group = "d", bit = 2 },
+  { name = "d3", tag = "data_bit", group = "d", bit = 3 },
+  { name = "s", tag = "select" },
+]
+outputs = [
+  { name = "low0", tag = "data_bit", group = "low", bit = 0 },
+  { name = "low1", tag = "data_bit", group = "low", bit = 1 },
+  { name = "low2", tag = "data_bit", group = "low", bit = 2 },
+  { name = "low3", tag = "data_bit", group = "low", bit = 3 },
+  { name = "high0", tag = "data_bit", group = "high", bit = 0 },
+  { name = "high1", tag = "data_bit", group = "high", bit = 1 },
+  { name = "high2", tag = "data_bit", group = "high", bit = 2 },
+  { name = "high3", tag = "data_bit", group = "high", bit = 3 },
+]
+groups = [{ id = "d", kind = "data_bus" }, { id = "low", kind = "data_bus" }, { id = "high", kind = "data_bus" }]
+reference = "bus_demux"
+width = 4
+goal = "s is 0: low = d and high = 0; s is 1: high = d and low = 0"
+best_gates = 9

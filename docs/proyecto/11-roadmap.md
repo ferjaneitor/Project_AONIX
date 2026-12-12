@@ -13,7 +13,8 @@
 > | Fase 9 | ✅ | `aonix-trans-ai` |
 > | Fase 10 | ✅ | `aonix-coord` |
 > | Fase 11 | 🟡 | Modelo visual y visor HTML; sin Vulkan |
-> | Fases 12–14 | ⬜ | La 12 es la siguiente |
+> | Fase 12 | ✅ | Niveles 6–10 |
+> | Fases 13–14 | ⬜ | La 13 es la siguiente |
 >
 > ✅ implementado · 🟡 parcial · ❌ el código lo incumple · ⬜ sin implementar · ⏸ en pausa · ⚠️ texto desactualizado
 >

@@ -13,7 +13,7 @@ fn catalog_has_the_tasks_of_the_norm() {
         .iter()
         .map(|level| level.tasks.len())
         .collect();
-    assert_eq!(counts, [4, 4, 16, 6, 5, 6]);
+    assert_eq!(counts, [4, 4, 16, 6, 5, 6, 3, 4, 8, 3, 2]);
     assert!(
         catalog
             .levels
@@ -38,13 +38,7 @@ fn level_two_tables_spell_the_function_number() {
         // Rows 00, 01, 10, 11: the first input is the most significant bit.
         let spelled: String = [[false, false], [false, true], [true, false], [true, true]]
             .iter()
-            .map(|row| {
-                if build.table.expected(row).unwrap()[0] {
-                    '1'
-                } else {
-                    '0'
-                }
-            })
+            .map(|row| if build.expected(row)[0] { '1' } else { '0' })
             .collect();
         assert_eq!(spelled, format!("{number:04b}"), "func2_{number}");
     }
@@ -256,6 +250,16 @@ fn every_task_can_be_solved_at_its_best_known_size_and_all_levels_pass() {
         let reply = solve(&mut session, task, solution);
         assert!(reply.contains("Solved"), "{task}: {reply}");
     }
+    for (task, lines) in advanced_solutions() {
+        let reply = solve_lines(&mut session, &task, &lines);
+        assert!(reply.contains("Solved"), "{task}: {reply}");
+        // Wider than 20 inputs: sampled, and so kept out of the official memory.
+        let wide = task.starts_with("sixteen") || task.starts_with("thirty_two");
+        assert_eq!(reply.contains("sampled"), wide, "{task}: {reply}");
+        let key = CircuitKey::simple(task.as_str()).unwrap();
+        let store = MemoryStore::open(data.join("memory"));
+        assert_eq!(store.active(&key).unwrap().is_none(), wide, "{task}");
+    }
     for level in &Catalog::builtin().unwrap().levels {
         let report = session.progress().report(level);
         assert!(report.passed(), "level {}", level.id);
@@ -268,7 +272,7 @@ fn every_task_can_be_solved_at_its_best_known_size_and_all_levels_pass() {
         }
     }
     // The record is on disk, not only in the session.
-    assert_eq!(open(&data).progress().tasks.len(), 41);
+    assert_eq!(open(&data).progress().tasks.len(), 61);
 }
 
 #[test]
@@ -496,5 +500,59 @@ fn the_game_explains_why_and_what_replaced_what() {
     assert!(
         reply.contains("replaces the official version") && reply.contains("wins on gate count"),
         "{reply}"
+    );
+}
+
+/// `task|line;line;…` for levels 6 to 10, in level order.
+fn advanced_solutions() -> Vec<(String, Vec<String>)> {
+    include_str!("data/solutions_6_10.txt")
+        .lines()
+        .map(|line| {
+            let (task, lines) = line.split_once('|').unwrap();
+            (
+                task.to_string(),
+                lines.split(';').map(String::from).collect(),
+            )
+        })
+        .collect()
+}
+
+fn solve_lines(session: &mut Session, task: &str, lines: &[String]) -> String {
+    say(session, &format!("play {task}"));
+    for line in lines {
+        assert_eq!(say(session, line), "ok", "{task}: {line}");
+    }
+    say(session, "stop")
+}
+
+#[test]
+fn a_wide_task_is_described_and_answers_instead_of_printing_its_table() {
+    let mut session = open(&folder("wide"));
+    pass_up_to(&mut session, 5);
+    let catalog = Catalog::builtin().unwrap();
+    for (task, lines) in advanced_solutions() {
+        if catalog.find(&task).unwrap().0.id < 8 {
+            solve_lines(&mut session, &task, &lines);
+        }
+    }
+    let shown = say(&mut session, "play four_bit_full_adder");
+    assert!(
+        shown.contains("carry_out sum = a + b + carry_in"),
+        "{shown}"
+    );
+    assert!(!shown.contains(" | "), "{shown}");
+    // a = 3, b = 1, no carry: the sum is 4, bit 0 first.
+    assert_eq!(
+        say(&mut session, "spec 110010000"),
+        "sum0=0 sum1=0 sum2=1 sum3=0 carry_out=0"
+    );
+
+    for port in ["sum0", "sum1", "sum2", "sum3", "carry_out"] {
+        say(&mut session, &format!("out {port} a0"));
+    }
+    let failed = say(&mut session, "stop");
+    assert!(
+        failed.contains("Failed") && failed.contains("expected"),
+        "{failed}"
     );
 }

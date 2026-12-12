@@ -1,0 +1,60 @@
+[level]
+id = 10
+name = "ALU mínima"
+version = "1.0.0"
+required = 2
+max_invalid_percent = 10
+sharing_required = 1
+
+[[task]]
+id = "alu_opcode_decoder"
+name = "Decodificador de operación"
+inputs = [
+  { name = "op0", tag = "select", group = "op", bit = 0 },
+  { name = "op1", tag = "select", group = "op", bit = 1 },
+  { name = "op2", tag = "select", group = "op", bit = 2 },
+]
+outputs = [
+  { name = "is_and", tag = "select_output" },
+  { name = "is_or", tag = "select_output" },
+  { name = "is_not", tag = "select_output" },
+  { name = "is_add", tag = "select_output" },
+  { name = "is_sub", tag = "select_output" },
+]
+groups = [{ id = "op", kind = "select_bus" }]
+reference = "opcodes"
+width = 1
+goal = "one output per op: 0 and, 1 or, 2 not, 3 add, 4 sub; 5-7 none"
+best_gates = 12
+
+[[task]]
+id = "alu_4bit"
+name = "ALU de 4 bits"
+inputs = [
+  { name = "a0", tag = "operand_bit", group = "a", bit = 0 },
+  { name = "a1", tag = "operand_bit", group = "a", bit = 1 },
+  { name = "a2", tag = "operand_bit", group = "a", bit = 2 },
+  { name = "a3", tag = "operand_bit", group = "a", bit = 3 },
+  { name = "b0", tag = "operand_bit", group = "b", bit = 0 },
+  { name = "b1", tag = "operand_bit", group = "b", bit = 1 },
+  { name = "b2", tag = "operand_bit", group = "b", bit = 2 },
+  { name = "b3", tag = "operand_bit", group = "b", bit = 3 },
+  { name = "op0", tag = "select", group = "op", bit = 0 },
+  { name = "op1", tag = "select", group = "op", bit = 1 },
+  { name = "op2", tag = "select", group = "op", bit = 2 },
+]
+outputs = [
+  { name = "r0", tag = "data_bit", group = "r", bit = 0 },
+  { name = "r1", tag = "data_bit", group = "r", bit = 1 },
+  { name = "r2", tag = "data_bit", group = "r", bit = 2 },
+  { name = "r3", tag = "data_bit", group = "r", bit = 3 },
+  { name = "carry_flag", tag = "carry_flag", group = "flags" },
+  { name = "zero_flag", tag = "zero_flag", group = "flags" },
+  { name = "overflow_flag", tag = "overflow_flag", group = "flags" },
+  { name = "negative_flag", tag = "negative_flag", group = "flags" },
+]
+groups = [{ id = "a", kind = "operand" }, { id = "b", kind = "operand" }, { id = "op", kind = "select_bus" }, { id = "r", kind = "data_bus" }, { id = "flags", kind = "flags" }]
+reference = "alu"
+width = 4
+goal = "op: 0 a AND b, 1 a OR b, 2 NOT a, 3 a + b, 4 a - b, 5-7 zero; flags as in level 9"
+best_gates = 121

@@ -5,9 +5,12 @@ pub mod catalog;
 mod episode;
 pub mod progress;
 mod quiz;
+mod reference;
 pub mod session;
 
-pub use catalog::{BuildTask, Catalog, CatalogError, Level, QuizKind, Task, TaskKind, parse_level};
+pub use catalog::{
+    BuildTask, Catalog, CatalogError, Level, QuizKind, Task, TaskKind, TaskSpec, parse_level,
+};
 pub use episode::shares_a_signal;
 pub use progress::{LevelReport, LevelStats, Progress, ProgressError, TaskRecord};
 pub use session::{Reply, Session, SessionError};
