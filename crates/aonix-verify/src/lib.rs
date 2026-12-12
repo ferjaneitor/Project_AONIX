@@ -6,20 +6,26 @@
 //! correctness; the simulator computes and the evaluator measures, but
 //! neither decides.
 //!
-//! Phase 2 delivers **exhaustive** verification: for a circuit with `n`
-//! input ports (n ≤ [`aonix_sim::simulation::MAX_EXHAUSTIVE_INPUT_BITS`]),
-//! every one of the 2ⁿ input combinations is simulated and compared against
-//! the specification. Random sampling, property checks and reference-circuit
-//! comparison are later phases.
+//! Verification is **exhaustive**: for a circuit with `n` input ports
+//! (n ≤ [`aonix_sim::simulation::MAX_EXHAUSTIVE_INPUT_BITS`]), every one of the
+//! 2ⁿ input combinations is compared against the specification.
 //!
-//! A specification ([`Specification`]) is either an explicit [`TruthTable`]
-//! or a pure Rust [`ReferenceFunction`]. The result is a structured
-//! [`VerificationReport`] listing every failing case.
+//! A specification ([`Specification`]) is a [`TruthTable`], a reference circuit
+//! or a pure Rust [`ReferenceFunction`]. The result is a
+//! [`VerificationReport`] listing every failing case; [`certify`] turns a full
+//! pass into [`Verified`], the proof the memory asks for.
+//!
+//! The [`suite`] module (layer 8) chooses inputs by level and feeds them to
+//! [`verify_inputs`].
 
+pub mod generators;
 pub mod spec;
+pub mod suite;
 pub mod report;
 pub mod verify;
 
 pub use report::{Decision, FailingCase, VerificationReport, VerifyError};
-pub use spec::{ReferenceFunction, Specification, SpecError, TruthTable};
-pub use verify::{verify, verify_inputs};
+pub use spec::{Coverage, ReferenceFunction, Specification, SpecError, TruthTable};
+pub use generators::{edge_cases, exhaustive, random, EXHAUSTIVE_LIMIT};
+pub use suite::{run_suite, RegressionSuite, SuiteConfig, SuiteReport};
+pub use verify::{certify, verify, verify_inputs, Verified};

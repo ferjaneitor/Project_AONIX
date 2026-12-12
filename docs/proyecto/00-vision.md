@@ -8,7 +8,7 @@
 > | Sección o regla | Estado | Nota |
 > |-----------------|--------|------|
 > | Módulos deterministas (validador, simulador, verificador, evaluador, pruebas, memoria) | 🟡 | Existen; el coordinador no |
-> | "Si pasa, gana. Si no pasa, no entra" | ❌ | La memoria promueve sin verificar (H-01) |
+> | "Si pasa, gana. Si no pasa, no entra" | ✅ | La memoria solo acepta `Verified` |
 > | AONIX funciona sin IA | ✅ | Todo es determinista; no hay ninguna dependencia de IA |
 > | Visualización, traducciones, currículo | ⬜ | Fases 7–11 |
 >

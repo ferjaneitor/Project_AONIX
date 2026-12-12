@@ -17,17 +17,17 @@ código).
 
 | Id | Sev. | Estado | Título | Se resuelve en |
 |----|------|--------|--------|----------------|
-| H-01 | S1 | Comprobado | La memoria promueve circuitos sin verificar | Etapa 4 |
+| H-01 | S1 | Comprobado | La memoria promueve circuitos sin verificar | ✅ Etapa 4 |
 | H-02 | S1 | Comprobado | Varias compuertas pueden producir la misma señal | ✅ Etapa 1 |
 | H-03 | S1 | Comprobado | Señal declarada sin productor se acepta y luego falla | ✅ Etapa 1 |
 | H-04 | S1 | Comprobado | Campos `pub` de `Gate` permiten saltarse la aridad | ✅ Etapa 1 |
 | H-05 | S2 | Comprobado | El optimizador borra los grupos semánticos | ✅ Etapa 1 |
-| H-06 | S2 | Comprobado | `[meta]` se pierde en todo el pipeline | ✅ Etapa 3 en formato y CLI; la memoria en la Etapa 4 |
+| H-06 | S2 | Comprobado | `[meta]` se pierde en todo el pipeline | ✅ Etapas 3 y 4 |
 | H-07 | S2 | Leído | Grupos semánticos validados solo desde TOML | ✅ Etapa 1 |
-| H-08 | S2 | Comprobado | Una tabla de verdad parcial da PASA | Etapa 4 |
-| H-09 | S2 | Leído | La especificación no es serializable | Etapa 4 |
+| H-08 | S2 | Comprobado | Una tabla de verdad parcial da PASA | ✅ Etapa 4 |
+| H-09 | S2 | Leído | La especificación no es serializable | 🟡 Etapa 4: circuito de referencia; resto en la Fase 7 |
 | H-10 | S2 | Leído | Equivalencia del optimizador muestreada sobre 16 entradas, por debajo de docs/07 | Etapa 5 (límite 20 desde la Etapa 2) |
-| H-11 | S2 | Leído | Ranking por defecto distinto de la norma | Etapa 4 (D-5) |
+| H-11 | S2 | Leído | Ranking por defecto distinto de la norma | ✅ Etapa 4 |
 | H-12 | S3 | Leído | Lógica de grafo implementada cinco veces | ✅ Etapa 2 en simulador y evaluador; quedan optimizador (Etapa 5) y validador |
 | H-13 | S3 | Comprobado | Rendimiento: 11,8 s para 20 entradas | ✅ Etapa 2 |
 | H-14 | S3 | Comprobado | Recursión sin límite | Validador (builder ✅ Etapa 1, evaluador ✅ Etapa 2) |
@@ -41,7 +41,7 @@ código).
 | H-22 | S4 | Leído | Todos los tests de integración en la facade | D-6 |
 | H-23 | S2 | Comprobado | `[meta]` no se valida | ✅ Etapa 3 |
 | H-24 | S3 | Comprobado | Hash sin `predecessor`, contra docs/21 | ✅ Etapa 0 (D-10) |
-| H-25 | S2 | Comprobado | El oficial activo puede tener señales muertas | Etapa 4 |
+| H-25 | S2 | Comprobado | El oficial activo puede tener señales muertas | ✅ Etapa 4 |
 | H-26 | S3 | Leído | Reglas de etiquetas de docs/24 sin aplicar | Fases 12–13 (fuera del plan) |
 | H-27 | S4 | Comprobado / leído | Contradicciones dentro de la norma | ✅ Etapa 0 (ranking: D-5) |
 | H-28 | S4 | Comprobado | Clippy no está limpio (15 avisos) y el toolchain no está fijado | ✅ Etapa 0 |
@@ -68,6 +68,10 @@ devuelve `Replaced`; el activo pasa a tener 2 entradas y 1 compuerta, y el full
 adder queda archivado. Viola el principio rector ("si no pasa, no entra"), la
 regla 6 de dependencias de `docs/02`, las puertas 1–2 de `docs/13` y V.3/V.4 de
 `docs/19`.
+
+**Resuelto (Etapa 4):** `promote` exige un `Verified`, que solo crea
+`certify` con todas las entradas probadas; la memoria rechaza además puertos o
+función distintos de los de la versión oficial.
 
 ### H-02. Varias compuertas pueden producir la misma señal
 `CircuitBuilder::finish` (`circuit.rs`) no comprueba productor único. El mapa
@@ -140,6 +144,8 @@ guarda con `write()`, **todo `active.aoncir` pierde nombre, versión, nivel,
 `[meta]` y `[layout]`, y `aonix-cli canon` los usa. La memoria sigue escribiendo
 con `write` (meta genérico) hasta que reciba el documento verificado (Etapa 4).
 
+La memoria escribe el meta real desde la Etapa 4.
+
 ### H-07. Los grupos semánticos solo se validan desde TOML
 Las reglas A1–A7, B1–B2 (`format/aoncir/validate.rs`) operan sobre
 `AoncirDocument` (cadenas), no sobre el modelo. Un circuito construido con
@@ -165,6 +171,9 @@ por error.
 **Comprobado:** full adder contra una tabla con 1 fila → `decision = Pass`,
 `cases_evaluated = 1`.
 
+**Resuelto (Etapa 4):** `TruthTable` declara su `coverage`; una tabla
+incompleta que no se declara parcial es `IncompleteTruthTable`.
+
 ### H-09. La especificación no es serializable
 `ReferenceFunction` envuelve un `fn(&[bool]) -> Vec<bool>`. Las tareas de la
 Fase 7 (`docs/12`, `docs/20`) necesitan specs que se puedan guardar, cargar y
@@ -175,6 +184,10 @@ auditar. Bloquea la Fase 7. **Leído.**
 función **identificada en un catálogo**, no un puntero), `ReferenceCircuit
 { circuit_hash }` y `TemporalSpec`. El código implementa 2 de 5, y
 `ReferenceFunction` como puntero a función.
+
+**Resuelto en parte (Etapa 4):** `ReferenceCircuit` es un `.aoncir`, así
+que la especificación se puede guardar. Faltan un formato de archivo para las
+tablas y las funciones por id de catálogo (Fase 7).
 
 ### H-10. Equivalencia del optimizador: solo muestreo sobre 16 entradas
 `equivalence.rs:14,16` — exhaustiva hasta 16 entradas, después 4 096 vectores
@@ -193,6 +206,8 @@ encima sigue muestreando 4 096 vectores sin declararlo.
 `docs/13` §28 y `docs/19`: `gate_count, depth, dead_signals, fan_out_max, …`.
 PROGRESS afirma "alineado con docs/19". Además la memoria siempre usa el
 ranking por defecto, no el `ranking_order` de la tarea. **Leído.**
+
+**Resuelto (Etapa 4):** el ranking por defecto es el de la norma.
 
 ---
 
@@ -357,6 +372,9 @@ muertas. La memoria no lo comprueba.
 **Comprobado:** el propio test `phase4_memory.rs` instala como **primer oficial
 activo** `one_bit_full_adder_redundant` (1 señal muerta) y la promoción lo
 acepta (`InstalledFirst`). **Severidad S2.**
+
+**Resuelto (Etapa 4):** la memoria nunca instala como oficial un circuito
+con señales muertas.
 
 ### H-26. Reglas de etiquetas semánticas sin aplicar
 De `docs/24`:

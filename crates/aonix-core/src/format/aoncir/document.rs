@@ -19,6 +19,17 @@ pub struct CircuitDocument {
     pub circuit: Circuit,
 }
 
+impl From<Circuit> for CircuitDocument {
+    /// A circuit that was never in a file: neutral meta and no layout.
+    fn from(circuit: Circuit) -> Self {
+        Self {
+            meta: MetaSection::unnamed(),
+            layout: None,
+            circuit,
+        }
+    }
+}
+
 /// Values `[meta].status` may take (`docs/21` §meta).
 const STATUSES: [&str; 6] = [
     "official_active",

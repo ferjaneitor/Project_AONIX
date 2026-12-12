@@ -7,7 +7,7 @@
 >
 > | Sección o regla | Estado | Nota |
 > |-----------------|--------|------|
-> | "Único que muta la memoria canónica" | ❌ | Cualquier código puede llamar a `MemoryStore::promote` (H-01) |
+> | "Único que muta la memoria canónica" | 🟡 | `promote` exige `Verified`; el coordinador no existe |
 >
 > ✅ implementado · 🟡 parcial · ❌ el código lo incumple · ⬜ sin implementar · ⏸ en pausa · ⚠️ texto desactualizado
 >

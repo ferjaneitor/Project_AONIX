@@ -34,6 +34,6 @@ las reglas absolutas.
 | Las anteriores no se borran | ✅ |
 | Reemplazo solo por mejora estricta; empate gana el titular | ✅ |
 | Promoción atómica | 🟡 el reemplazo del archivo sí; el conjunto leer-comparar-escribir no — H-18 |
-| Solo se promueve lo verificado, con la misma interfaz | ❌ H-01 |
-| Se conservan los metadatos (`predecessor`, `status`…) | ❌ H-06 |
-| El oficial activo no tiene señales muertas | ❌ H-25 |
+| Solo se promueve lo verificado, con la misma interfaz y función | ✅ |
+| Se conservan los metadatos (`predecessor`, `status`…) | ✅ |
+| El oficial activo no tiene señales muertas | ✅ |

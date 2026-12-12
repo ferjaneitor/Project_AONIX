@@ -27,13 +27,13 @@ pub enum Criterion {
     AggregateCost,
 }
 
-/// The default lexicographic ranking of `docs/13` §28: gate count, then
-/// depth, then dead signals, then reuse.
+/// The default lexicographic ranking of `docs/13` §28 and `docs/19`: gate
+/// count, then depth, then dead signals, then maximum fan-out.
 pub const DEFAULT_RANKING: &[Criterion] = &[
     Criterion::GateCount,
     Criterion::Depth,
     Criterion::DeadSignals,
-    Criterion::Reuse,
+    Criterion::FanOutMax,
 ];
 
 /// Lexicographically compares `a` and `b` along `order`. Returns
@@ -89,6 +89,16 @@ mod tests {
         }
     }
 
+    /// docs/13 §28 and docs/19: gate_count, depth, dead_signals, fan_out_max.
+    #[test]
+    fn by_default_a_smaller_fan_out_breaks_ties() {
+        let mut narrow = metrics(5, 3, 0, 0);
+        narrow.max_fan_out = 2;
+        let mut wide = metrics(5, 3, 0, 1);
+        wide.max_fan_out = 3;
+        assert!(is_strictly_better(&narrow, &wide, DEFAULT_RANKING));
+    }
+
     #[test]
     fn fewer_gates_ranks_first() {
         let lean = metrics(5, 3, 0, 2);
@@ -106,10 +116,11 @@ mod tests {
     }
 
     #[test]
-    fn more_reuse_wins_when_else_equal() {
+    fn more_reuse_wins_when_a_ranking_asks_for_it() {
         let more_reuse = metrics(5, 3, 0, 4);
         let less_reuse = metrics(5, 3, 0, 1);
-        assert_eq!(default_compare(&more_reuse, &less_reuse), Ordering::Less);
+        let order = [Criterion::GateCount, Criterion::Reuse];
+        assert_eq!(compare(&more_reuse, &less_reuse, &order), Ordering::Less);
     }
 
     #[test]

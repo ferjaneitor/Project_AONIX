@@ -3,6 +3,8 @@
 
 use thiserror::Error;
 
+use crate::spec::Coverage;
+
 /// Binary verification decision. There are no shades: a circuit passes or it
 /// does not.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -33,6 +35,8 @@ pub struct VerificationReport {
     pub cases_evaluated: usize,
     /// Every case that failed (empty iff `decision == Pass`).
     pub failing_cases: Vec<FailingCase>,
+    /// Whether every input combination was evaluated.
+    pub coverage: Coverage,
 }
 
 impl VerificationReport {
@@ -59,6 +63,15 @@ pub enum VerifyError {
     NotExhaustivelyVerifiable { inputs: usize, max: usize },
     /// The simulator returned an error while evaluating a case (defensive —
     /// a well-built circuit never triggers this).
+    #[error("truth table declares complete coverage but has {rows} of the rows for {inputs} inputs")]
+    IncompleteTruthTable { rows: usize, inputs: usize },
+
+    #[error("a specification that covers only some inputs cannot certify a circuit")]
+    PartialCoverage,
+
+    #[error("the circuit fails {} of {} cases", .0.failing_cases.len(), .0.cases_evaluated)]
+    Failed(VerificationReport),
+
     #[error("simulation error during verification: {0}")]
     Simulation(aonix_core::circuit_model::AonixError),
 }

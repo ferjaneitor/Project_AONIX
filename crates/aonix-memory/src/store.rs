@@ -5,8 +5,11 @@ use std::io;
 use std::path::{Path, PathBuf};
 
 use aonix_core::circuit_model::{AonixError, Circuit};
-use aonix_core::format::aoncir::{hash_canonical, parse, write};
+use aonix_core::format::aoncir::{
+    hash_canonical, parse, parse_document, write_document, CircuitDocument,
+};
 use aonix_eval::{evaluate, is_strictly_better, Criterion, DEFAULT_RANKING};
+use aonix_verify::{verify, Specification, Verified, VerifyError};
 use thiserror::Error;
 
 /// Identity of a circuit family member: a canonical `name` plus a
@@ -57,6 +60,16 @@ pub enum PromotionOutcome {
     /// The candidate did not strictly improve on the active version; it was
     /// recorded in experimental memory and the active version kept.
     RejectedNotBetter { candidate_hash: String, active_hash: String },
+    /// The official version has no dead signals (`docs/13` rule 26).
+    RejectedDeadSignals { candidate_hash: String, dead_signals: usize },
+    /// The ports differ from the official version's.
+    RejectedInterfaceMismatch { candidate_hash: String, active_hash: String },
+    /// The candidate computes something else than the official version.
+    RejectedRegression {
+        candidate_hash: String,
+        active_hash: String,
+        failing_input: Vec<bool>,
+    },
 }
 
 /// Why a memory operation failed.
@@ -71,6 +84,8 @@ pub enum MemoryError {
     /// A key token was empty or contained unsafe characters.
     #[error("invalid memory key: {detail}")]
     InvalidKey { detail: String },
+    #[error("comparing with the official version: {0}")]
+    Verification(#[from] VerifyError),
 }
 
 /// A flat-file memory store rooted at a directory.
@@ -93,66 +108,119 @@ impl MemoryStore {
         Self { root: root.into() }
     }
 
-    /// Promotes `circuit` for `key` using the [`DEFAULT_RANKING`].
-    pub fn promote(&self, key: &CircuitKey, circuit: &Circuit) -> Result<PromotionOutcome, MemoryError> {
-        self.promote_with_ranking(key, circuit, DEFAULT_RANKING)
+    /// Offers a verified circuit as the official version of `key`, ranking it
+    /// with [`DEFAULT_RANKING`]. See [`MemoryStore::promote_with_ranking`].
+    pub fn promote(
+        &self,
+        key: &CircuitKey,
+        verified: &Verified,
+    ) -> Result<PromotionOutcome, MemoryError> {
+        self.promote_with_ranking(key, verified, DEFAULT_RANKING)
     }
 
-    /// Promotes `circuit` for `key`, comparing against the incumbent under
-    /// `ranking`. The official-active version only changes on a **strict**
-    /// improvement; the whole operation is atomic (the incumbent is archived
-    /// before the active file is replaced, and the active file is swapped in
-    /// by an atomic rename).
+    /// Offers a verified circuit as the official version of `key`.
+    ///
+    /// It replaces the incumbent only if it has no dead signals, has the same
+    /// ports, computes the same function and is strictly better under
+    /// `ranking` (ties favour the incumbent, `docs/19` V.4). The first circuit
+    /// installed under a key defines its interface and function. The stored
+    /// files keep the candidate's meta; memory sets `status` and `predecessor`.
     pub fn promote_with_ranking(
         &self,
         key: &CircuitKey,
-        circuit: &Circuit,
+        verified: &Verified,
         ranking: &[Criterion],
     ) -> Result<PromotionOutcome, MemoryError> {
-        let candidate_text = write(circuit);
+        let circuit = verified.circuit();
         let candidate_hash = hash_canonical(circuit);
-        let candidate_hex = hex_part(&candidate_hash).to_string();
+        let candidate_metrics = evaluate(circuit);
 
-        match self.read_optional(&self.active_path(key))? {
-            None => {
-                write_atomic(&self.active_path(key), &candidate_text)?;
-                Ok(PromotionOutcome::InstalledFirst {
-                    hash: candidate_hash,
-                })
-            }
-            Some(active_text) => {
-                let active_circuit = parse(&active_text)?;
-                let active_hash = hash_canonical(&active_circuit);
-                if active_hash == candidate_hash {
-                    return Ok(PromotionOutcome::AlreadyActive {
-                        hash: candidate_hash,
-                    });
-                }
-
-                let candidate_metrics = evaluate(circuit);
-                let active_metrics = evaluate(&active_circuit);
-                if is_strictly_better(&candidate_metrics, &active_metrics, ranking) {
-                    // Archive the incumbent first (append-only); only then
-                    // swap the active file in atomically.
-                    let active_hex = hex_part(&active_hash).to_string();
-                    write_if_absent(&self.history_dir(key).join(format!("{active_hex}.aoncir")), &active_text)?;
-                    write_atomic(&self.active_path(key), &candidate_text)?;
-                    Ok(PromotionOutcome::Replaced {
-                        new_hash: candidate_hash,
-                        archived_hash: active_hash,
-                    })
-                } else {
-                    write_if_absent(
-                        &self.experimental_dir(key).join(format!("{candidate_hex}.aoncir")),
-                        &candidate_text,
-                    )?;
-                    Ok(PromotionOutcome::RejectedNotBetter {
-                        candidate_hash,
-                        active_hash,
-                    })
-                }
-            }
+        // The official version has no dead signals (docs/13 rule 26).
+        if candidate_metrics.dead_signals > 0 {
+            self.keep_experimental(key, verified.document(), &candidate_hash)?;
+            return Ok(PromotionOutcome::RejectedDeadSignals {
+                candidate_hash,
+                dead_signals: candidate_metrics.dead_signals,
+            });
         }
+
+        let Some(active_text) = self.read_optional(&self.active_path(key))? else {
+            self.install(key, verified.document(), None)?;
+            return Ok(PromotionOutcome::InstalledFirst {
+                hash: candidate_hash,
+            });
+        };
+        let mut active = parse_document(&active_text)?;
+        let active_hash = hash_canonical(&active.circuit);
+        if active_hash == candidate_hash {
+            return Ok(PromotionOutcome::AlreadyActive {
+                hash: candidate_hash,
+            });
+        }
+        if circuit.inputs_in_order() != active.circuit.inputs_in_order()
+            || circuit.outputs_in_order() != active.circuit.outputs_in_order()
+        {
+            return Ok(PromotionOutcome::RejectedInterfaceMismatch {
+                candidate_hash,
+                active_hash,
+            });
+        }
+        // Whatever it was verified against, it must compute what the official
+        // version computes (docs/13 rule 27).
+        let official = Specification::ReferenceCircuit(Box::new(active.circuit.clone()));
+        if let Some(case) = verify(circuit, &official)?.failing_cases.into_iter().next() {
+            return Ok(PromotionOutcome::RejectedRegression {
+                candidate_hash,
+                active_hash,
+                failing_input: case.input,
+            });
+        }
+        if !is_strictly_better(&candidate_metrics, &evaluate(&active.circuit), ranking) {
+            self.keep_experimental(key, verified.document(), &candidate_hash)?;
+            return Ok(PromotionOutcome::RejectedNotBetter {
+                candidate_hash,
+                active_hash,
+            });
+        }
+
+        // Archive the incumbent first (append-only); only then swap the active
+        // file in atomically.
+        active.meta.status = Some("historical".to_string());
+        write_if_absent(
+            &self.history_dir(key).join(format!("{}.aoncir", hex_part(&active_hash))),
+            &write_document(&active),
+        )?;
+        self.install(key, verified.document(), Some(active_hash.clone()))?;
+        Ok(PromotionOutcome::Replaced {
+            new_hash: candidate_hash,
+            archived_hash: active_hash,
+        })
+    }
+
+    fn install(
+        &self,
+        key: &CircuitKey,
+        document: &CircuitDocument,
+        predecessor: Option<String>,
+    ) -> Result<(), MemoryError> {
+        let mut document = document.clone();
+        document.meta.status = Some("official_active".to_string());
+        document.meta.predecessor = predecessor;
+        write_atomic(&self.active_path(key), &write_document(&document))?;
+        Ok(())
+    }
+
+    fn keep_experimental(
+        &self,
+        key: &CircuitKey,
+        document: &CircuitDocument,
+        hash: &str,
+    ) -> Result<(), MemoryError> {
+        let mut document = document.clone();
+        document.meta.status = Some("experimental".to_string());
+        let path = self.experimental_dir(key).join(format!("{}.aoncir", hex_part(hash)));
+        write_if_absent(&path, &write_document(&document))?;
+        Ok(())
     }
 
     /// The official-active circuit for `key`, if any.
@@ -293,6 +361,7 @@ mod tests {
         CircuitBuilder, Gate, GateIdentifier, GateKind, Port, PortIdentifier, PortRole, Signal,
         SignalIdentifier, SignalReference,
     };
+    use aonix_verify::certify;
 
     fn temp_root(label: &str) -> PathBuf {
         let root = std::env::temp_dir().join(format!("aonix_memory_test_{label}"));
@@ -300,82 +369,46 @@ mod tests {
         root
     }
 
-    fn input_port(name: &str) -> Port {
-        Port::new(PortIdentifier::new(name).unwrap(), PortRole::Input, None, None, None)
-    }
-    fn output_port(name: &str) -> Port {
-        Port::new(PortIdentifier::new(name).unwrap(), PortRole::Output, None, None, None)
-    }
-
-    /// Lean circuit: out = NOT a (1 gate).
-    fn inverter() -> Circuit {
+    /// `result = NOT a` as a chain of `nots` inverters: one is lean, three
+    /// behave the same with more gates.
+    fn inverter(nots: usize) -> Circuit {
+        let port = |name: &str, role| {
+            Port::new(PortIdentifier::new(name).unwrap(), role, None, None, None)
+        };
         let mut builder = CircuitBuilder::new();
-        builder.add_input_port(input_port("operand_a")).unwrap();
-        builder.add_output_port(output_port("result")).unwrap();
-        builder.add_signal(Signal::new(SignalIdentifier::new("inner").unwrap(), None, None)).unwrap();
         builder
-            .add_gate(
-                Gate::new(
-                    GateIdentifier::new("g_not").unwrap(),
-                    GateKind::Not,
-                    vec![SignalReference::Port(PortIdentifier::new("operand_a").unwrap())],
-                    SignalIdentifier::new("inner").unwrap(),
-                )
-                .unwrap(),
-            )
+            .add_input_port(port("operand_a", PortRole::Input))
             .unwrap();
         builder
-            .assign_output(
-                PortIdentifier::new("result").unwrap(),
-                SignalReference::InternalSignal(SignalIdentifier::new("inner").unwrap()),
-            )
+            .add_output_port(port("result", PortRole::Output))
+            .unwrap();
+        let mut last = SignalReference::Port(PortIdentifier::new("operand_a").unwrap());
+        for index in 0..nots {
+            let signal = SignalIdentifier::new(format!("inner_{index}")).unwrap();
+            builder
+                .add_signal(Signal::new(signal.clone(), None, None))
+                .unwrap();
+            let id = GateIdentifier::new(format!("g_not_{index}")).unwrap();
+            let gate = Gate::new(id, GateKind::Not, vec![last], signal.clone()).unwrap();
+            builder.add_gate(gate).unwrap();
+            last = SignalReference::InternalSignal(signal);
+        }
+        builder
+            .assign_output(PortIdentifier::new("result").unwrap(), last)
             .unwrap();
         builder.finish().unwrap()
     }
 
-    /// Same interface, worse structure: out = NOT a, plus a dead extra NOT.
-    fn inverter_with_dead_gate() -> Circuit {
-        let mut builder = CircuitBuilder::new();
-        builder.add_input_port(input_port("operand_a")).unwrap();
-        builder.add_output_port(output_port("result")).unwrap();
-        builder.add_signal(Signal::new(SignalIdentifier::new("inner").unwrap(), None, None)).unwrap();
-        builder.add_signal(Signal::new(SignalIdentifier::new("dead").unwrap(), None, None)).unwrap();
-        builder
-            .add_gate(
-                Gate::new(
-                    GateIdentifier::new("g_not").unwrap(),
-                    GateKind::Not,
-                    vec![SignalReference::Port(PortIdentifier::new("operand_a").unwrap())],
-                    SignalIdentifier::new("inner").unwrap(),
-                )
-                .unwrap(),
-            )
-            .unwrap();
-        builder
-            .add_gate(
-                Gate::new(
-                    GateIdentifier::new("g_dead").unwrap(),
-                    GateKind::Not,
-                    vec![SignalReference::Port(PortIdentifier::new("operand_a").unwrap())],
-                    SignalIdentifier::new("dead").unwrap(),
-                )
-                .unwrap(),
-            )
-            .unwrap();
-        builder
-            .assign_output(
-                PortIdentifier::new("result").unwrap(),
-                SignalReference::InternalSignal(SignalIdentifier::new("inner").unwrap()),
-            )
-            .unwrap();
-        builder.finish().unwrap()
+    fn proof(circuit: Circuit) -> Verified {
+        let specification = Specification::ReferenceCircuit(Box::new(circuit.clone()));
+        certify(circuit.into(), &specification).unwrap()
     }
 
     #[test]
     fn first_promotion_installs_active() {
         let store = MemoryStore::open(temp_root("first_install"));
         let key = CircuitKey::simple("inverter").unwrap();
-        let outcome = store.promote(&key, &inverter()).unwrap();
+        let outcome = store.promote(&key, &proof(inverter(1))).unwrap();
         assert!(matches!(outcome, PromotionOutcome::InstalledFirst { .. }));
         assert!(store.active(&key).unwrap().is_some());
     }
@@ -384,8 +417,8 @@ mod tests {
     fn identical_circuit_is_deduplicated() {
         let store = MemoryStore::open(temp_root("dedup"));
         let key = CircuitKey::simple("inverter").unwrap();
-        store.promote(&key, &inverter()).unwrap();
-        let outcome = store.promote(&key, &inverter()).unwrap();
+        store.promote(&key, &proof(inverter(1))).unwrap();
+        let outcome = store.promote(&key, &proof(inverter(1))).unwrap();
         assert!(matches!(outcome, PromotionOutcome::AlreadyActive { .. }));
         assert!(store.history_hexes(&key).unwrap().is_empty());
     }
@@ -394,12 +427,12 @@ mod tests {
     fn worse_candidate_is_rejected_to_experimental() {
         let store = MemoryStore::open(temp_root("reject"));
         let key = CircuitKey::simple("inverter").unwrap();
-        store.promote(&key, &inverter()).unwrap();
-        let outcome = store.promote(&key, &inverter_with_dead_gate()).unwrap();
+        store.promote(&key, &proof(inverter(1))).unwrap();
+        let outcome = store.promote(&key, &proof(inverter(3))).unwrap();
         assert!(matches!(outcome, PromotionOutcome::RejectedNotBetter { .. }));
         // Active is unchanged (still the lean inverter).
         let active_hash = store.active_hash(&key).unwrap().unwrap();
-        assert_eq!(active_hash, hash_canonical(&inverter()));
+        assert_eq!(active_hash, hash_canonical(&inverter(1)));
         assert_eq!(store.experimental_hexes(&key).unwrap().len(), 1);
         assert!(store.history_hexes(&key).unwrap().is_empty());
     }
@@ -409,32 +442,50 @@ mod tests {
         let store = MemoryStore::open(temp_root("replace"));
         let key = CircuitKey::simple("inverter").unwrap();
         // Start with the worse version as active.
-        store.promote(&key, &inverter_with_dead_gate()).unwrap();
-        let outcome = store.promote(&key, &inverter()).unwrap();
+        store.promote(&key, &proof(inverter(3))).unwrap();
+        let outcome = store.promote(&key, &proof(inverter(1))).unwrap();
         assert!(matches!(outcome, PromotionOutcome::Replaced { .. }));
         // Active is now the lean inverter; the worse one is in history.
-        assert_eq!(store.active_hash(&key).unwrap().unwrap(), hash_canonical(&inverter()));
-        let archived_hex = hex_part(&hash_canonical(&inverter_with_dead_gate())).to_string();
-        assert_eq!(store.history_hexes(&key).unwrap(), vec![archived_hex.clone()]);
+        assert_eq!(
+            store.active_hash(&key).unwrap().unwrap(),
+            hash_canonical(&inverter(1))
+        );
+        let archived_hex = hex_part(&hash_canonical(&inverter(3))).to_string();
+        assert_eq!(
+            store.history_hexes(&key).unwrap(),
+            vec![archived_hex.clone()]
+        );
         // Historical recovery without loss.
         let recovered = store.historical(&key, &archived_hex).unwrap().unwrap();
-        assert_eq!(hash_canonical(&recovered), hash_canonical(&inverter_with_dead_gate()));
+        assert_eq!(hash_canonical(&recovered), hash_canonical(&inverter(3)));
     }
 
     #[test]
     fn list_reports_keys() {
-        let root = temp_root("list");
-        let store = MemoryStore::open(&root);
-        store.promote(&CircuitKey::new("inverter", "base").unwrap(), &inverter()).unwrap();
-        store.promote(&CircuitKey::new("adder", "w1").unwrap(), &inverter()).unwrap();
+        let store = MemoryStore::open(temp_root("list"));
+        let inverted = proof(inverter(1));
+        store
+            .promote(&CircuitKey::new("inverter", "base").unwrap(), &inverted)
+            .unwrap();
+        store
+            .promote(&CircuitKey::new("adder", "w1").unwrap(), &inverted)
+            .unwrap();
         let keys = store.list().unwrap();
         assert_eq!(keys.len(), 2);
-        assert!(keys.iter().any(|k| k.name() == "adder" && k.parameters() == "w1"));
+        assert!(keys
+            .iter()
+            .any(|k| k.name() == "adder" && k.parameters() == "w1"));
     }
 
     #[test]
     fn invalid_key_is_rejected() {
-        assert!(matches!(CircuitKey::new("Bad Name", "base"), Err(MemoryError::InvalidKey { .. })));
-        assert!(matches!(CircuitKey::new("ok", "../escape"), Err(MemoryError::InvalidKey { .. })));
+        assert!(matches!(
+            CircuitKey::new("Bad Name", "base"),
+            Err(MemoryError::InvalidKey { .. })
+        ));
+        assert!(matches!(
+            CircuitKey::new("ok", "../escape"),
+            Err(MemoryError::InvalidKey { .. })
+        ));
     }
 }

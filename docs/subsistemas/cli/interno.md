@@ -24,7 +24,7 @@ parseo de argumentos).
 | `cmd_simulate` | `parse_bits` (`'0'`/`'1'`, cualquier otro carácter es error) + `simulate` |
 | `cmd_truth_table` | `simulate_exhaustive` |
 | `mem_list` / `mem_show` / `mem_history` | `MemoryStore::open(root)` + lectura; `params` por defecto `"base"` |
-| `mem_promote` | `load` + `MemoryStore::promote` (sin verificación) |
+| `mem_promote` | `parse_document` + `certify` (spec = circuito de referencia) + `MemoryStore::promote` |
 
 ## Tests
 

@@ -15,6 +15,20 @@
 //! Phase 4 uses an auditable flat-file layout (the `.aoncir` is canonical
 //! text); a database backend remains an open decision in `docs/11`.
 
+//!
+//! # Only verified circuits
+//!
+//! A circuit that did not pass `aonix_verify::certify` cannot even be offered:
+//!
+//! ```compile_fail
+//! use aonix_core::circuit_model::Circuit;
+//! use aonix_memory::{CircuitKey, MemoryStore};
+//!
+//! fn skip_verification(store: &MemoryStore, key: &CircuitKey, circuit: &Circuit) {
+//!     let _ = store.promote(key, circuit);
+//! }
+//! ```
+
 pub mod store;
 
 pub use store::{CircuitKey, MemoryError, MemoryStore, PromotionOutcome};

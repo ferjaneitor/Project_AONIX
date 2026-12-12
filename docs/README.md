@@ -19,7 +19,7 @@ docs/
 │   ├── simulador/             capa 5   · aonix-sim
 │   ├── verificador/           capa 6   · aonix-verify
 │   ├── evaluador/             capa 7   · aonix-eval
-│   ├── pruebas/               capa 8   · aonix-test
+│   ├── pruebas/               capa 8   · aonix-verify
 │   ├── memoria/               capa 9   · aonix-memory
 │   ├── curriculo/             capa 10  · (sin implementar)
 │   ├── traduccion-humana/     capa 11  · (sin implementar)

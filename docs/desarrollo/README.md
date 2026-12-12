@@ -23,7 +23,7 @@ Compilar todo:
 cargo build --workspace
 ```
 
-Ejecutar los tests (267):
+Ejecutar los tests (281):
 
 ```powershell
 cargo test --workspace
@@ -74,10 +74,9 @@ crates/
 ├── aonix-core/            modelo + formato .aoncir
 ├── aonix-sim/             simulador
 ├── aonix-validate/        validador de acciones
-├── aonix-verify/          verificador
+├── aonix-verify/          verificador y suites de prueba
 ├── aonix-eval/            evaluador
 ├── aonix-memory/          memoria
-├── aonix-test/            suites de prueba
 ├── aonix-opt/             optimizador
 ├── aonix/                 facade + tests/ de integración + tests/data/ (fixtures)
 └── aonix-cli/             binario aonix-cli

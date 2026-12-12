@@ -4,68 +4,80 @@ Código: `crates/aonix-verify/src/`
 
 | Archivo | Contenido |
 |---------|-----------|
-| `spec.rs` | `Specification`, `TruthTable`, `ReferenceFunction`, `SpecError` |
-| `verify.rs` | `verify`, `verify_inputs` y funciones auxiliares |
+| `spec.rs` | `Specification`, `TruthTable`, `ReferenceFunction`, `Coverage`, `SpecError` |
+| `verify.rs` | `verify`, `verify_inputs`, `certify`, `Verified` |
 | `report.rs` | `Decision`, `FailingCase`, `VerificationReport`, `VerifyError` |
+| `generators.rs`, `suite.rs` | Suites de prueba (capa 8): ver [pruebas](../pruebas/interno.md) |
 
-Los vectores se manejan como `Vec<bool>` (no `Bit`), en orden de puertos
-declarado.
+Los vectores se manejan como `Vec<bool>`, en orden de puertos declarado.
 
-## 1. Especificaciones
+## 1. Especificaciones (modelo de docs/12)
 
-### `TruthTable`
-- `input_arity`, `output_arity` y `rows: BTreeMap<Vec<bool>, Vec<bool>>`.
-- Construcción: `new(in, out)` + `with_row(input, output)`, o
-  `from_rows(in, out, iter)`.
-- Al insertar una fila: anchura de entrada → `RowInputArity`; de salida →
-  `RowOutputArity`; entrada repetida → `DuplicateRow`.
-- `is_complete()` (¿hay `2^n` filas?) existe pero **nadie lo usa**.
+| Forma | Contenido | Estado |
+|-------|-----------|--------|
+| `TruthTable` | Filas y `coverage: Complete \| Partial` | ✅ |
+| `ReferenceCircuit(Box<Circuit>)` | El circuito debe comportarse igual que este | ✅ |
+| `ReferenceFunction` | Puntero `fn(&[bool]) -> Vec<bool>`; docs/12 pide un id de catálogo | 🟡 |
+| `PropertyList`, `TemporalSpec` | — | ⬜ |
 
-### `ReferenceFunction`
-- `input_arity`, `output_arity` y un puntero `fn(&[bool]) -> Vec<bool>`.
-- No es serializable ni comparable; sirve para tests y para el código Rust.
-
-### Accesores comunes de `Specification`
-`input_arity()`, `output_arity()`, `expected_output(input) -> Option<Vec<bool>>`
-(`None` si la tabla no tiene esa fila).
+`TruthTable::new` / `from_rows` crean una tabla que se declara **completa**;
+`.partial()` declara que las filas que faltan son deliberadas. Errores al
+insertar: `RowInputArity`, `RowOutputArity`, `DuplicateRow`.
 
 ## 2. `verify(circuit, spec)`
 
-1. Comprueba aridad del circuito contra la spec → `InputArityMismatch` /
+1. Aridad del circuito contra la spec → `InputArityMismatch` /
    `OutputArityMismatch`.
 2. Según la spec:
-   - **Tabla:** simula **solo las filas presentes**. Una tabla con 1 fila de 8
-     posibles se verifica con 1 caso (H-08).
-   - **Función:** si hay más de 20 entradas → `NotExhaustivelyVerifiable`;
-     si no, recorre las `2^n` combinaciones (LSB-first) y compara con la
-     función.
-3. Las tablas (y `verify_inputs`) pasan todos sus casos a `simulate_batch` de
-   una vez; la función de referencia compila una `Netlist` y recorre
-   `exhaustive_blocks` sin guardar la tabla completa. Un error de simulación →
-   `VerifyError::Simulation`.
+   - **Tabla:** si se declara completa y le faltan filas →
+     `IncompleteTruthTable`. Simula todas sus filas en un lote.
+   - **Función o circuito de referencia:** más de 20 entradas →
+     `NotExhaustivelyVerifiable`. Recorre `exhaustive_blocks` y compara bloque a
+     bloque sin guardar la tabla.
 
 ## 3. `verify_inputs(circuit, spec, inputs)`
 
-Igual, pero solo sobre los vectores dados. Si la spec no tiene valor esperado
-para un vector, ese vector **se salta en silencio** y no cuenta.
+Solo sobre los vectores dados (la usan las suites). Una tabla incompleta que se
+declara completa es el mismo error. En una tabla parcial, las entradas sin fila
+no se cuentan. El circuito de referencia se simula en un solo lote.
 
 ## 4. Informe
 
 ```rust
-pub enum Decision { Pass, Fail }
-pub struct FailingCase { input: Vec<bool>, expected: Vec<bool>, produced: Vec<bool> }
-pub struct VerificationReport { decision, cases_evaluated: usize, failing_cases: Vec<FailingCase> }
+pub struct VerificationReport {
+    decision: Decision,            // Pass si no hay casos fallidos
+    cases_evaluated: usize,
+    failing_cases: Vec<FailingCase>,  // todos, no solo el primero
+    coverage: Coverage,            // Complete solo si se evaluaron las 2^n entradas
+}
 ```
 
-`decision = Pass` si y solo si no hay casos fallidos. Se recogen **todos** los
-casos fallidos, no solo el primero. `passed()` es un atajo.
-
 `VerifyError`: `InputArityMismatch`, `OutputArityMismatch`,
-`NotExhaustivelyVerifiable`, `Simulation(AonixError)`.
+`NotExhaustivelyVerifiable`, `IncompleteTruthTable`, `PartialCoverage`,
+`Failed(VerificationReport)`, `Simulation(AonixError)`.
 
-## 5. Tests
+## 5. `certify` y `Verified`
 
-- Unitarios: 5.
-- Integración: `phase2_pipeline.rs` (half adder construido y verificado; full
-  adder contra función de referencia; circuito incorrecto da FALLA con caso
-  concreto) y `phase5_testing.rs`.
+`certify(documento, spec) -> Result<Verified, VerifyError>`:
+
+1. `verify` del circuito del documento.
+2. Algún caso falla → `Failed(informe)`.
+3. Cobertura parcial → `PartialCoverage`.
+4. Si no, `Verified { documento, informe }`.
+
+Los campos de `Verified` son **privados** (un doctest `compile_fail` lo
+garantiza): `certify` es la única forma de obtenerlo, y la memoria solo acepta
+`Verified`.
+
+Qué **no** prueba un `Verified`: que la especificación sea la correcta para una
+clave de memoria. Por eso la memoria compara además con la versión oficial.
+
+Nada con más de 20 entradas puede certificarse hoy (el muestreo de docs/07 no
+cuenta como cobertura completa).
+
+## 6. Tests
+
+- Unitarios: 8 (`spec.rs` 5, `generators.rs` 3).
+- Doctest: `Verified` no se puede fabricar.
+- Integración: `certification.rs` (7), `phase2_pipeline.rs`, `phase5_testing.rs`,
+  `adders.rs`, `differential.rs` (orden de los casos fallidos).

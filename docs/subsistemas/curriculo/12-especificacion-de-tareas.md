@@ -7,9 +7,10 @@
 >
 > | Sección o regla | Estado | Nota |
 > |-----------------|--------|------|
-> | `TruthTable { rows, coverage }` | 🟡 | Sin `coverage`: una tabla parcial da PASA (H-08) |
+> | `TruthTable { rows, coverage }` | ✅ | — |
 > | `ReferenceFunction { impl: software_function_id }` | 🟡 | Implementada como puntero a función, no por id (H-09) |
-> | `PropertyList`, `ReferenceCircuit`, `TemporalSpec` | ⬜ | D-3 |
+> | `ReferenceCircuit` | ✅ | Guarda el circuito, no su hash |
+> | `PropertyList`, `TemporalSpec` | ⬜ | Fases posteriores |
 > | `Task`, `SuccessCriteria`, `FailureCriteria`, `AgentVisibilitySet` | ⬜ | Fase 7 |
 >
 > ✅ implementado · 🟡 parcial · ❌ el código lo incumple · ⬜ sin implementar · ⏸ en pausa · ⚠️ texto desactualizado

@@ -13,10 +13,10 @@
 - **Fase del roadmap:** Fases 1–6 **implementadas**; los criterios de aceptación de
   las Fases 2, 5 y 6 se validaron con circuitos de 1 bit y quedan por re-certificar.
   **Fase 7 en pausa** por la [revisión estructural](../revision/2026-12/00-README.md)
-  (30 hallazgos; 3 de los 4 críticos resueltos en la Etapa 1).
-- **Estructura:** **workspace Cargo multi-crate** (10 crates).
+  (30 hallazgos; los 4 críticos resueltos en las Etapas 1 y 4).
+- **Estructura:** **workspace Cargo multi-crate** (9 crates).
 - **Salud (2026-12-11, `rustc 1.89`):** `cargo build`, `cargo test --workspace`
-  (**267 tests** en verde, 3 ignorados), `cargo clippy -D warnings` y
+  (**281 tests** en verde, 3 ignorados), `cargo clippy -D warnings` y
   `cargo doc -D warnings` limpios.
 - **Reglas absolutas:** R2 (solo AND/OR/NOT) blindada por tipos, en el tipo de
   compuerta y en su aridad. R1 (2D) aún no tiene representación geométrica que
@@ -26,7 +26,7 @@
 
 ```bash
 cargo build --workspace
-cargo test  --workspace            # 267 tests, 0 fallos
+cargo test  --workspace            # 281 tests, 0 fallos
 cargo clippy --workspace --all-targets -- -D warnings   # 0 warnings
 RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps   # 0 warnings
 # CLI:
@@ -42,14 +42,13 @@ cargo run -q -p aonix-cli -- truth-table crates/aonix/tests/data/one_bit_full_ad
 Cargo.toml                      # workspace virtual (resolver 3, edición 2024)
 crates/
 ├── aonix-core/                 # Capas 1–3: circuit_model + format/aoncir (lib aonix_core)
-│   └── src/circuit_model, src/format/aoncir (parse, validate, write, hash, schema)
+│   └── src/circuit_model, src/netlist, src/format/aoncir (parse, validate, write, hash, schema, document)
 ├── aonix-sim/                  # Capa 5: simulación (lib aonix_sim) → depende de aonix-core
-│   └── src/simulation (evaluation, topological_order)
+│   └── src/simulation (evaluation), src/prng
 ├── aonix-validate/             # Capa 4: validador de acciones (action, state, validate)
-├── aonix-verify/               # Capa 6: verificador exhaustivo (spec, report, verify)
+├── aonix-verify/               # Capas 6 y 8: verificador y suites (spec, report, verify, generators, suite)
 ├── aonix-eval/                 # Capa 7: evaluador estructural (metrics, compare)
 ├── aonix-memory/               # Capa 9: memoria canónica/histórica flat-file (store)
-├── aonix-test/                 # Capa 8: pruebas escalables (prng, generators, suite)
 ├── aonix-opt/                  # Fase 6: optimizador estructural (transform, optimize, equivalence)
 ├── aonix/                      # Crate paraguas (facade): re-exporta circuit_model/format/simulation/validate/verify/eval/memory/testing/opt
 │   └── tests/ + tests/data/    # tests de integración + fixtures .aoncir
@@ -112,6 +111,19 @@ encadenada, con verificación exhaustiva y este historial por cada cambio**.
 ---
 
 ## Bitácora (entradas, más reciente arriba)
+
+### 2026-12-11 — Etapa 4: solo lo verificado llega a memoria
+- `certify` devuelve `Verified` (campos privados) solo si pasan **todas** las
+  entradas; `MemoryStore::promote` solo acepta eso.
+- La memoria rechaza además: señales muertas, puertos distintos o una función
+  distinta de la oficial. Guarda el meta real con `status` y `predecessor`.
+- Especificaciones: `TruthTable` con `coverage` (una tabla incompleta sin
+  declararlo es error) y `ReferenceCircuit`.
+- `aonix-test` fusionado en `aonix-verify` (D-4); ranking por defecto según
+  la norma (D-5); `aonix-cli mem promote … --spec <referencia>`.
+- Antes del arreglo, los tests reprodujeron H-01: un circuito impostor con
+  los mismos puertos reemplazaba al full adder oficial.
+- 281 tests en verde.
 
 ### 2026-12-11 — Etapa 3: documento con meta
 - `parse_document` / `write_document` con `CircuitDocument`: `[meta]` y

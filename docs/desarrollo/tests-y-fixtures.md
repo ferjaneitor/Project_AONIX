@@ -1,7 +1,7 @@
 # Tests y fixtures
 
-Total: **267 tests** = 131 unitarios (dentro de cada crate) + 135 de
-integración (en `crates/aonix/tests/`) + 1 doctest, más 3 marcados `#[ignore]`
+Total: **281 tests** = 132 unitarios (dentro de cada crate) + 146 de
+integración (en `crates/aonix/tests/`) + 3 doctests, más 3 marcados `#[ignore]`
 (2 mediciones de rendimiento y la regeneración de la referencia).
 
 ## Tests unitarios por crate
@@ -10,11 +10,10 @@ integración (en `crates/aonix/tests/`) + 1 doctest, más 3 marcados `#[ignore]`
 |-------|-------|-----------|
 | `aonix-core` | 87 (+1 doctest) | `#[cfg(test)] mod tests` en cada archivo de `circuit_model/` y `format/aoncir/` |
 | `aonix-validate` | 12 | `action.rs`, `state.rs` |
-| `aonix-eval` | 8 | `metrics.rs`, `compare.rs` |
+| `aonix-eval` | 9 | `metrics.rs`, `compare.rs` |
 | `aonix-sim` | 4 | `evaluation.rs`, `prng.rs` |
-| `aonix-memory` | 6 | `store.rs` (directorios temporales) |
-| `aonix-verify` | 5 | `spec.rs` (`verify.rs` se prueba en integración) |
-| `aonix-test` | 3 | `generators.rs` (`suite.rs` se prueba en integración) |
+| `aonix-memory` | 6 (+1 doctest) | `store.rs` (directorios temporales) |
+| `aonix-verify` | 8 (+1 doctest) | `spec.rs`, `generators.rs` (`verify.rs` y `suite.rs` se prueban en integración) |
 | `aonix-opt` | 6 | `optimize.rs`, `equivalence.rs` |
 | `aonix`, `aonix-cli` | 0 | — |
 
@@ -26,6 +25,7 @@ integración (en `crates/aonix/tests/`) + 1 doctest, más 3 marcados `#[ignore]`
 | `document.rs` | 8 | Meta y layout sobreviven a reescribir; hash real; reglas de `[meta]`; los ejemplos de docs/21 cargan |
 | `differential.rs` | 4 | 300 circuitos aleatorios contra un evaluador ingenuo; el verificador informa los fallos en orden |
 | `golden.rs` | 1 (+1 ignorado) | Tabla de verdad y métricas de cada fixture, iguales a las grabadas en `data/golden.txt` |
+| `certification.rs` | 7 | Tablas completas y parciales, circuito de referencia, `Verified`, límite exhaustivo |
 | `adders.rs` | 3 | Sumadores generados de 1, 4 y 8 bits: ida y vuelta por texto y aritmética correcta |
 | `performance_baseline.rs` | 2 (ignorados) | Tiempos de la tabla exhaustiva y del optimizador (H-13) |
 | `parse_valid.rs` | 13 | Cada fixture válido se carga con la estructura esperada |
@@ -38,7 +38,7 @@ integración (en `crates/aonix/tests/`) + 1 doctest, más 3 marcados `#[ignore]`
 | `simulate_batch.rs` | 5 | Lotes y tabla de verdad exhaustiva |
 | `phase2_pipeline.rs` | 6 | Acciones → `finalize` → verificación; rechazo de XOR |
 | `phase3_evaluator.rs` | 4 | Métricas del full adder; orden canónico < redundante |
-| `phase4_memory.rs` | 2 | Ciclo completo de promoción, reemplazo, dedupe, rechazo e histórico |
+| `phase4_memory.rs` | 6 | Ciclo completo; puertos o función distintos; señales muertas; meta y linaje; archivo alterado |
 | `phase5_testing.rs` | 5 | Suites combinadas, regresión, reproducibilidad |
 | `phase6_optimizer.rs` | 3 | Redundante → canónico; CSE; solo AND/OR/NOT |
 

@@ -1,20 +1,23 @@
 //! Exhaustive verification of a [`Circuit`] against a [`Specification`].
 
+use std::collections::BTreeSet;
+
 use aonix_core::circuit_model::{Bit, Circuit, InputVector};
+use aonix_core::format::aoncir::CircuitDocument;
 use aonix_core::netlist::Netlist;
 use aonix_sim::simulation::{
     eval_block, exhaustive_blocks, lane_bits, simulate_batch, MAX_EXHAUSTIVE_INPUT_BITS,
 };
 
 use crate::report::{Decision, FailingCase, VerificationReport, VerifyError};
-use crate::spec::{ReferenceFunction, Specification, TruthTable};
+use crate::spec::{Coverage, Specification, TruthTable};
 
 /// Verifies `circuit` against `spec`, returning a binary [`VerificationReport`].
 ///
-/// - Against a [`TruthTable`], every declared row is checked (so a partial
-///   table verifies exactly the cases it lists).
-/// - Against a [`ReferenceFunction`], every one of the 2ⁿ inputs is
-///   enumerated and compared.
+/// - Against a [`TruthTable`], every row is checked. A table with rows missing
+///   must declare itself partial, and the report says so.
+/// - Against a [`crate::ReferenceFunction`] or a reference circuit, every one
+///   of the 2ⁿ inputs is enumerated and compared.
 ///
 /// # Errors
 ///
@@ -27,13 +30,31 @@ pub fn verify(
 ) -> Result<VerificationReport, VerifyError> {
     match spec {
         Specification::TruthTable(table) => verify_truth_table(circuit, table),
-        Specification::ReferenceFunction(function) => verify_reference_function(circuit, function),
+        Specification::ReferenceFunction(function) => {
+            check_arity(circuit, function.input_arity(), function.output_arity())?;
+            verify_exhaustively(circuit, |words, lanes| {
+                (0..lanes)
+                    .map(|lane| function.evaluate(&lane_bits(words, lane).collect::<Vec<_>>()))
+                    .collect()
+            })
+        }
+        Specification::ReferenceCircuit(reference) => {
+            check_arity(circuit, reference.input_count(), reference.output_count())?;
+            let reference = Netlist::new(reference);
+            verify_exhaustively(circuit, |words, lanes| {
+                let outputs = eval_block(&reference, words);
+                (0..lanes)
+                    .map(|lane| lane_bits(&outputs, lane).collect())
+                    .collect()
+            })
+        }
     }
 }
 
 /// Verifies `circuit` against `spec` on an **explicit set of inputs** (used
-/// by the scalable test suites of `aonix-test`: edge cases, random samples,
-/// regression). Inputs the spec does not cover are skipped (not counted).
+/// by the scalable test suites of [`crate::suite`]: edge cases, random samples,
+/// regression). Inputs a partial table does not cover are not counted, and the
+/// report's coverage is complete only if every input was evaluated.
 ///
 /// # Errors
 ///
@@ -45,9 +66,25 @@ pub fn verify_inputs(
     inputs: &[Vec<bool>],
 ) -> Result<VerificationReport, VerifyError> {
     check_arity(circuit, spec.input_arity(), spec.output_arity())?;
+    let expected: Vec<Option<Vec<bool>>> = match spec {
+        // One batch: simulating the reference vector by vector would recompile it.
+        Specification::ReferenceCircuit(reference) => simulate_batch(reference, &vectors(inputs))
+            .map_err(VerifyError::Simulation)?
+            .iter()
+            .map(|output| Some(output.as_slice().iter().map(|bit| bit.is_one()).collect()))
+            .collect(),
+        Specification::TruthTable(table) => {
+            require_declared_rows(table)?;
+            inputs.iter().map(|input| spec.expected_output(input)).collect()
+        }
+        Specification::ReferenceFunction(_) => {
+            inputs.iter().map(|input| spec.expected_output(input)).collect()
+        }
+    };
     let cases = inputs
         .iter()
-        .filter_map(|input| Some((input.clone(), spec.expected_output(input)?)))
+        .zip(expected)
+        .filter_map(|(input, expected)| Some((input.clone(), expected?)))
         .collect();
     run_cases(circuit, cases)
 }
@@ -57,6 +94,7 @@ fn verify_truth_table(
     table: &TruthTable,
 ) -> Result<VerificationReport, VerifyError> {
     check_arity(circuit, table.input_arity(), table.output_arity())?;
+    require_declared_rows(table)?;
     let cases = table
         .rows()
         .map(|(input, expected)| (input.clone(), expected.clone()))
@@ -64,16 +102,37 @@ fn verify_truth_table(
     run_cases(circuit, cases)
 }
 
+/// A table that does not declare itself partial must have every row.
+fn require_declared_rows(table: &TruthTable) -> Result<(), VerifyError> {
+    if table.coverage() == Coverage::Complete && !table.is_complete() {
+        return Err(VerifyError::IncompleteTruthTable {
+            rows: table.len(),
+            inputs: table.input_arity(),
+        });
+    }
+    Ok(())
+}
+
+fn vectors(inputs: &[Vec<bool>]) -> Vec<InputVector> {
+    inputs
+        .iter()
+        .map(|input| InputVector::new(input.iter().map(|&bit| Bit(bit)).collect()))
+        .collect()
+}
+
 /// Simulates every `(input, expected output)` pair and reports the mismatches.
 fn run_cases(
     circuit: &Circuit,
     cases: Vec<(Vec<bool>, Vec<bool>)>,
 ) -> Result<VerificationReport, VerifyError> {
-    let vectors: Vec<InputVector> = cases
-        .iter()
-        .map(|(input, _)| InputVector::new(input.iter().map(|&bit| Bit(bit)).collect()))
-        .collect();
-    let outputs = simulate_batch(circuit, &vectors).map_err(VerifyError::Simulation)?;
+    let inputs: Vec<Vec<bool>> = cases.iter().map(|(input, _)| input.clone()).collect();
+    let outputs = simulate_batch(circuit, &vectors(&inputs)).map_err(VerifyError::Simulation)?;
+    let distinct = inputs.iter().collect::<BTreeSet<_>>().len() as u128;
+    let coverage = if Some(distinct) == 1u128.checked_shl(circuit.input_count() as u32) {
+        Coverage::Complete
+    } else {
+        Coverage::Partial
+    };
     let cases_evaluated = cases.len();
     let failing_cases = cases
         .into_iter()
@@ -87,14 +146,15 @@ fn run_cases(
             })
         })
         .collect();
-    Ok(finish(cases_evaluated, failing_cases))
+    Ok(finish(cases_evaluated, failing_cases, coverage))
 }
 
-fn verify_reference_function(
+/// Walks every input combination. `expected_lanes` gives the wanted output of
+/// each meaningful lane of a block.
+fn verify_exhaustively(
     circuit: &Circuit,
-    function: &ReferenceFunction,
+    expected_lanes: impl Fn(&[u64], usize) -> Vec<Vec<bool>>,
 ) -> Result<VerificationReport, VerifyError> {
-    check_arity(circuit, function.input_arity(), function.output_arity())?;
     let input_count = circuit.input_count();
     if input_count > MAX_EXHAUSTIVE_INPUT_BITS {
         return Err(VerifyError::NotExhaustivelyVerifiable {
@@ -107,20 +167,18 @@ fn verify_reference_function(
     let mut failing_cases = Vec::new();
     for (words, lanes) in exhaustive_blocks(input_count) {
         let outputs = eval_block(&netlist, &words);
-        for lane in 0..lanes {
-            let input: Vec<bool> = lane_bits(&words, lane).collect();
-            let expected = function.evaluate(&input);
+        for (lane, expected) in expected_lanes(&words, lanes).into_iter().enumerate() {
             let produced: Vec<bool> = lane_bits(&outputs, lane).collect();
             if produced != expected {
                 failing_cases.push(FailingCase {
-                    input,
+                    input: lane_bits(&words, lane).collect(),
                     expected,
                     produced,
                 });
             }
         }
     }
-    Ok(finish(1 << input_count, failing_cases))
+    Ok(finish(1 << input_count, failing_cases, Coverage::Complete))
 }
 
 fn check_arity(circuit: &Circuit, input_arity: usize, output_arity: usize) -> Result<(), VerifyError> {
@@ -139,15 +197,70 @@ fn check_arity(circuit: &Circuit, input_arity: usize, output_arity: usize) -> Re
     Ok(())
 }
 
-fn finish(cases_evaluated: usize, failing_cases: Vec<FailingCase>) -> VerificationReport {
+fn finish(
+    cases_evaluated: usize,
+    failing_cases: Vec<FailingCase>,
+    coverage: Coverage,
+) -> VerificationReport {
     let decision = if failing_cases.is_empty() {
         Decision::Pass
     } else {
         Decision::Fail
     };
     VerificationReport {
+        coverage,
         decision,
         cases_evaluated,
         failing_cases,
     }
+}
+
+/// Proof that a circuit passed a full verification. [`certify`] is the only way
+/// to obtain one, so whatever asks for a `Verified` cannot be handed a circuit
+/// nobody checked.
+///
+/// ```compile_fail
+/// use aonix_core::format::aoncir::CircuitDocument;
+/// use aonix_verify::{VerificationReport, Verified};
+///
+/// fn forge(document: CircuitDocument, report: VerificationReport) -> Verified {
+///     Verified { document, report }
+/// }
+/// ```
+#[derive(Debug, Clone)]
+pub struct Verified {
+    document: CircuitDocument,
+    report: VerificationReport,
+}
+
+impl Verified {
+    pub fn document(&self) -> &CircuitDocument {
+        &self.document
+    }
+
+    pub fn circuit(&self) -> &Circuit {
+        &self.document.circuit
+    }
+
+    pub fn report(&self) -> &VerificationReport {
+        &self.report
+    }
+}
+
+/// Verifies `document`'s circuit against `spec` and, only if every input was
+/// checked and passed, returns the proof.
+///
+/// # Errors
+///
+/// [`VerifyError::Failed`] if a case fails, [`VerifyError::PartialCoverage`] if
+/// the specification leaves inputs unchecked, and whatever [`verify`] returns.
+pub fn certify(document: CircuitDocument, spec: &Specification) -> Result<Verified, VerifyError> {
+    let report = verify(&document.circuit, spec)?;
+    if !report.passed() {
+        return Err(VerifyError::Failed(report));
+    }
+    if report.coverage != Coverage::Complete {
+        return Err(VerifyError::PartialCoverage);
+    }
+    Ok(Verified { document, report })
 }

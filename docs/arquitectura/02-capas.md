@@ -10,8 +10,8 @@
 > | Capas 1, 2, 4–9 | 🟡 | Implementadas; detalle en el README de arquitectura |
 > | Capas 3, 10–15 | ⬜ | — |
 > | Capa 5 — modos 1 y 2 (y tabla exhaustiva) | ✅ | Modos 3–6 sin implementar |
-> | Regla de dependencia 6 (solo el coordinador muta la memoria canónica, vía verificador) | ❌ | `MemoryStore::promote` es público y no verifica (H-01) |
-> | "Implementación en Rust (mapeo previsto)" | ⚠️ | El workspace real tiene `aonix-test`, `aonix-opt` y la facade `aonix`, que no aparecen; y aún no tiene `aonix-curriculum`, `aonix-trans-*`, `aonix-vis`, `aonix-audit`, `aonix-coord` |
+> | Regla de dependencia 6 (solo el coordinador muta la memoria canónica, vía verificador) | 🟡 | `promote` exige `Verified`; no hay coordinador |
+> | "Implementación en Rust (mapeo previsto)" | ⚠️ | El workspace real tiene `aonix-opt` y la facade `aonix`, que no aparecen; `aonix-test` se fusionó en `aonix-verify`; y aún no tiene `aonix-curriculum`, `aonix-trans-*`, `aonix-vis`, `aonix-audit`, `aonix-coord` |
 >
 > ✅ implementado · 🟡 parcial · ❌ el código lo incumple · ⬜ sin implementar · ⏸ en pausa · ⚠️ texto desactualizado
 >

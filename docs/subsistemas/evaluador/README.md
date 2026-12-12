@@ -29,7 +29,7 @@ decide**: no sabe si el circuito es correcto.
 | Reutilización / compartición | ✅ (señales con fan-out ≥ 2) |
 | Costo agregado ponderable | ✅ |
 | Rutas críticas (lista), mejora contra histórico, estabilidad, complejidad visual, costo de simulación/validación | ⬜ |
-| Ranking por defecto de la norma (`gate_count, depth, dead_signals, fan_out_max`) | ❌ el código usa `reuse` en lugar de `fan_out_max` — H-11 |
+| Ranking por defecto de la norma (`gate_count, depth, dead_signals, fan_out_max`) | ✅ (`complexity_visual` de docs/19 no existe aún) |
 
 ## API pública
 

@@ -12,6 +12,9 @@
 
 use std::collections::BTreeMap;
 
+use aonix_core::circuit_model::{Bit, Circuit, InputVector};
+use aonix_sim::simulation::simulate;
+
 use thiserror::Error;
 
 /// Error building a [`TruthTable`] (inconsistent arity).
@@ -35,6 +38,16 @@ pub enum Specification {
     TruthTable(TruthTable),
     /// A pure reference function evaluated exhaustively.
     ReferenceFunction(ReferenceFunction),
+    /// A reference circuit: the subject must behave exactly like it.
+    ReferenceCircuit(Box<Circuit>),
+}
+
+/// Whether every input was covered, either as declared by a table or as
+/// achieved by a verification run.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Coverage {
+    Complete,
+    Partial,
 }
 
 impl Specification {
@@ -43,6 +56,7 @@ impl Specification {
         match self {
             Specification::TruthTable(table) => table.input_arity(),
             Specification::ReferenceFunction(function) => function.input_arity(),
+            Specification::ReferenceCircuit(circuit) => circuit.input_count(),
         }
     }
 
@@ -51,6 +65,7 @@ impl Specification {
         match self {
             Specification::TruthTable(table) => table.output_arity(),
             Specification::ReferenceFunction(function) => function.output_arity(),
+            Specification::ReferenceCircuit(circuit) => circuit.output_count(),
         }
     }
 
@@ -61,6 +76,12 @@ impl Specification {
         match self {
             Specification::TruthTable(table) => table.expected(input).cloned(),
             Specification::ReferenceFunction(function) => Some(function.evaluate(input)),
+            // Callers with many inputs should simulate the reference in one batch.
+            Specification::ReferenceCircuit(circuit) => {
+                let vector = InputVector::new(input.iter().map(|&bit| Bit(bit)).collect());
+                let output = simulate(circuit, &vector).ok()?;
+                Some(output.as_slice().iter().map(|bit| bit.is_one()).collect())
+            }
         }
     }
 }
@@ -74,6 +95,7 @@ pub struct TruthTable {
     input_arity: usize,
     output_arity: usize,
     rows: BTreeMap<Vec<bool>, Vec<bool>>,
+    coverage: Coverage,
 }
 
 impl TruthTable {
@@ -83,6 +105,7 @@ impl TruthTable {
             input_arity,
             output_arity,
             rows: BTreeMap::new(),
+            coverage: Coverage::Complete,
         }
     }
 
@@ -156,6 +179,18 @@ impl TruthTable {
     }
 
     /// Whether the table covers all 2^input_arity input combinations.
+    /// Declares that the missing rows are deliberate. A table is otherwise
+    /// complete, and verifying with rows missing is an error.
+    pub fn partial(mut self) -> Self {
+        self.coverage = Coverage::Partial;
+        self
+    }
+
+    /// What the table declares about itself.
+    pub fn coverage(&self) -> Coverage {
+        self.coverage
+    }
+
     pub fn is_complete(&self) -> bool {
         self.rows.len() == 1usize << self.input_arity
     }

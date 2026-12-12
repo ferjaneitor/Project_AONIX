@@ -11,7 +11,7 @@ estado), sus documentos normativos `NN-*.md` y, si está implementada, un
 | [Simulador](simulador/README.md) | 5 | `aonix-sim` | ✅ Implementado (3 de 6 modos) | [02](../arquitectura/02-capas.md) |
 | [Verificador](verificador/README.md) | 6 | `aonix-verify` | ✅ Implementado (exhaustivo) | [07](verificador/07-pruebas-y-verificacion.md), [13](../arquitectura/13-aceptacion.md) |
 | [Evaluador](evaluador/README.md) | 7 | `aonix-eval` | ✅ Implementado | [02](../arquitectura/02-capas.md), [13](../arquitectura/13-aceptacion.md), [19](memoria/19-versionado.md) |
-| [Pruebas escalables](pruebas/README.md) | 8 | `aonix-test` | ✅ Implementado (básico) | [07](verificador/07-pruebas-y-verificacion.md), [22](pruebas/22-casos-limite.md) |
+| [Pruebas escalables](pruebas/README.md) | 8 | `aonix-verify` | ✅ Implementado (básico) | [07](verificador/07-pruebas-y-verificacion.md), [22](pruebas/22-casos-limite.md) |
 | [Memoria](memoria/README.md) | 9 | `aonix-memory` | 🟡 3 de 10 memorias | [05](memoria/05-sistema-de-memorias.md), [18](memoria/18-operativa-vs-no-operativa.md), [19](memoria/19-versionado.md) |
 | [Currículo](curriculo/README.md) | 10 | — | ⏸ Fase 7, en pausa | [06](curriculo/06-sistema-curricular.md), [12](curriculo/12-especificacion-de-tareas.md), [20](curriculo/20-catalogo-tareas-0-5.md) |
 | [Traducción humana](traduccion-humana/README.md) | 11 | — | ⬜ Fase 8 | [02](../arquitectura/02-capas.md) |

@@ -7,9 +7,9 @@ antes de empezar la etapa indicada; el resto puede esperar.
 |---|----------|---------|---------------|
 | D-1 | Garantía por encima del límite exhaustivo | Etapa 5 | (a) ahora |
 | D-2 | Hash independiente de nombres para deduplicar | Etapa 6 | Sí |
-| D-3 | Qué formas de especificación de docs/12 implementar primero | **Etapa 4** | `TruthTable` con `coverage` + `ReferenceCircuit` |
-| D-4 | Fusionar `aonix-test` en `aonix-verify` | **Etapa 4** | Sí |
-| D-5 | Ranking por defecto | **Etapa 4** | Seguir la norma |
+| D-3 | Qué formas de especificación de docs/12 implementar primero | — | **Aceptada y aplicada** el 2026-12-11 |
+| D-4 | Fusionar `aonix-test` en `aonix-verify` | — | **Aceptada y aplicada** el 2026-12-11 |
+| D-5 | Ranking por defecto | — | **Aceptada y aplicada** el 2026-12-11: según la norma |
 | D-6 | Tests de integración por crate | — | Solo al tocar cada crate |
 | D-7 | Secciones opacas al reescribir `.aoncir` | — | **Aceptada y aplicada** el 2026-12-11: conservar `[layout]`; descartar `[metrics]`/`[verification]`/`[history]` |
 | D-8 | CI | — | **Aceptada y aplicada** el 2026-12-11: GitHub Actions |

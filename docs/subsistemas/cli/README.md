@@ -24,7 +24,7 @@ cargo run -q -p aonix-cli -- help
 | `mem list` | `<root>` | Claves almacenadas |
 | `mem show` | `<root> <name> [params]` | Hash e interfaz del activo |
 | `mem history` | `<root> <name> [params]` | Hashes archivados |
-| `mem promote` | `<root> <name> <params> <file>` | Resultado de la promoción |
+| `mem promote` | `<root> <name> <params> <file> --spec <reference.aoncir>` | Verifica contra el circuito de referencia y, si pasa, promueve |
 | `help`, `--help`, `-h` | — | Ayuda |
 
 Ejemplo:
@@ -36,5 +36,7 @@ cargo run -q -p aonix-cli -- truth-table crates/aonix/tests/data/one_bit_full_ad
 Código de salida: `0` si todo va bien; `1` con `error: <mensaje>` en stderr si
 algo falla.
 
-Advertencia: `mem promote` no verifica el circuito contra ninguna
-especificación (hallazgo H-01).
+`mem promote` exige `--spec`: un `.aoncir` de referencia con el que el
+candidato debe coincidir en todas las entradas. Un candidato que no verifica
+da error; uno verificado puede aún rechazarse (ver
+[memoria](../memoria/interno.md) §3).

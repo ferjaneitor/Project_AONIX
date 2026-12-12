@@ -12,7 +12,8 @@
 //! configurable weighted aggregate cost.
 //!
 //! The default ranking ([`DEFAULT_RANKING`]) is the lexicographic order of
-//! `docs/13` §28: gate count, then depth, then dead signals, then reuse.
+//! `docs/13` §28: gate count, then depth, then dead signals, then maximum
+//! fan-out.
 //! Ties favour the incumbent (`docs/19`): see [`is_strictly_better`].
 
 pub mod metrics;

@@ -22,6 +22,10 @@ use aonix::circuit_model::{Bit, Circuit, InputVector};
 use aonix::format::aoncir::{hash_canonical, parse, parse_document, write_document};
 use aonix::memory::{CircuitKey, MemoryStore, PromotionOutcome};
 use aonix::simulation::{simulate, simulate_exhaustive};
+use aonix::verify::{certify, Specification};
+
+const PROMOTE_USAGE: &str =
+    "usage: aonix-cli mem promote <root> <name> <params> <file> --spec <reference.aoncir>";
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().collect();
@@ -134,7 +138,7 @@ fn cmd_mem(args: &[String]) -> Result<(), String> {
         Some("list") => mem_list(args.get(3)),
         Some("show") => mem_show(args.get(3), args.get(4), args.get(5)),
         Some("history") => mem_history(args.get(3), args.get(4), args.get(5)),
-        Some("promote") => mem_promote(args.get(3), args.get(4), args.get(5), args.get(6)),
+        Some("promote") => mem_promote(args.get(3..).unwrap_or_default()),
         _ => Err(
             "usage: aonix-cli mem <list|show|history|promote> <memory-root> [name] [parameters] [file]".into(),
         ),
@@ -214,25 +218,59 @@ fn mem_history(
     Ok(())
 }
 
-fn mem_promote(
-    root: Option<&String>,
-    name: Option<&String>,
-    parameters: Option<&String>,
-    file: Option<&String>,
-) -> Result<(), String> {
-    let store = open_store(root)?;
-    let key = make_key(name, parameters)?;
-    let circuit = load(file)?;
-    let outcome = store.promote(&key, &circuit).map_err(|error| error.to_string())?;
+/// `mem promote <root> <name> <params> <file> --spec <reference.aoncir>`
+fn mem_promote(args: &[String]) -> Result<(), String> {
+    let [root, name, parameters, file, flag, reference] = args else {
+        return Err(PROMOTE_USAGE.into());
+    };
+    if flag != "--spec" {
+        return Err(PROMOTE_USAGE.into());
+    }
+    let store = open_store(Some(root))?;
+    let key = make_key(Some(name), Some(parameters))?;
+    let document = parse_document(&read(Some(file))?)
+        .map_err(|error| format!("invalid .aoncir: {error}"))?;
+    let reference = load(Some(reference))?;
+    let specification = Specification::ReferenceCircuit(Box::new(reference));
+    let verified =
+        certify(document, &specification).map_err(|error| format!("not verified: {error}"))?;
+    let outcome = store
+        .promote(&key, &verified)
+        .map_err(|error| error.to_string())?;
     match outcome {
         PromotionOutcome::InstalledFirst { hash } => println!("installed first active: {hash}"),
-        PromotionOutcome::Replaced { new_hash, archived_hash } => {
-            println!("replaced: new={new_hash} archived={archived_hash}")
-        }
+        PromotionOutcome::Replaced {
+            new_hash,
+            archived_hash,
+        } => println!("replaced: new={new_hash} archived={archived_hash}"),
         PromotionOutcome::AlreadyActive { hash } => println!("already active (dedup): {hash}"),
-        PromotionOutcome::RejectedNotBetter { candidate_hash, active_hash } => {
-            println!("rejected (not strictly better): candidate={candidate_hash} active={active_hash}")
-        }
+        PromotionOutcome::RejectedNotBetter {
+            candidate_hash,
+            active_hash,
+        } => println!(
+            "rejected (not strictly better): candidate={candidate_hash} active={active_hash}"
+        ),
+        PromotionOutcome::RejectedDeadSignals {
+            candidate_hash,
+            dead_signals,
+        } => println!("rejected ({dead_signals} dead signals): candidate={candidate_hash}"),
+        PromotionOutcome::RejectedInterfaceMismatch {
+            candidate_hash,
+            active_hash,
+        } => println!(
+            "rejected (different ports): candidate={candidate_hash} active={active_hash}"
+        ),
+        PromotionOutcome::RejectedRegression {
+            candidate_hash,
+            active_hash,
+            failing_input,
+        } => println!(
+            "rejected (differs from the official version on input {}): candidate={candidate_hash} active={active_hash}",
+            failing_input
+                .iter()
+                .map(|&bit| if bit { '1' } else { '0' })
+                .collect::<String>()
+        ),
     }
     Ok(())
 }
@@ -269,6 +307,7 @@ fn print_usage() {
     println!("  mem list     <root>                            list circuits in the memory store");
     println!("  mem show     <root> <name> [params]            show the active version");
     println!("  mem history  <root> <name> [params]            list archived versions");
-    println!("  mem promote  <root> <name> <params> <file>     promote a .aoncir candidate");
+    println!("  mem promote  <root> <name> <params> <file> --spec <reference.aoncir>");
+    println!("                                                 verify, then promote");
     println!("  help                                show this help");
 }

@@ -9,7 +9,7 @@
 > |-----------------|--------|------|
 > | 1 canónica, 2 histórica, 4 experimental | ✅ | `aonix-memory` |
 > | 3, 5–10 | ⬜ | — |
-> | Reglas inviolables | 🟡 | Un oficial activo y sin borrado sí; verificación previa no (H-01) |
+> | Reglas inviolables | ✅ | Un oficial activo, sin borrado y con verificación previa |
 > | Almacenamiento físico: archivos planos, sin DB | ✅ | Texto corregido (D-11) |
 >
 > ✅ implementado · 🟡 parcial · ❌ el código lo incumple · ⬜ sin implementar · ⏸ en pausa · ⚠️ texto desactualizado

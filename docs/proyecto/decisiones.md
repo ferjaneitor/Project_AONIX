@@ -35,6 +35,10 @@ decisiones de la revisión de 2026-12 (D-1 … D-9) están detalladas en
 | T-25 | 2026-12-11 | Al reescribir un `.aoncir` se conservan `[meta]` y `[layout]` y se descartan `[metrics]`, `[verification]` y `[history]` (D-7) | Las métricas y la verificación guardadas podrían contradecir al circuito | `format/aoncir/write.rs` |
 | T-26 | 2026-12-11 | `parse_document` / `write_document` se **añaden**; `parse` y `write` conservan su firma | Ningún llamador existente se rompe | `aonix-core` |
 | T-27 | 2026-12-11 | No se exigen `created_at`, `level` en 0..13, existencia del `predecessor` ni la regla de prefijo derivado | La norma no los cierra o necesitan la memoria | `format/aoncir/document.rs` |
+| T-28 | 2026-12-11 | `Verified` solo lo crea `certify`, con cobertura completa; la memoria no acepta otra cosa | La autoridad del verificador se impone con tipos | `aonix-verify`, `aonix-memory` |
+| T-29 | 2026-12-11 | Un reemplazo debe computar lo mismo que la versión oficial en todas las entradas; la primera versión define la función de la clave | Un `Verified` contra otra especificación no debe poder cambiar lo que la clave significa | `aonix-memory` |
+| T-30 | 2026-12-11 | `aonix-test` se fusiona en `aonix-verify` (D-4); ranking por defecto de la norma (D-5) | Una sola responsabilidad y una sola regla | `aonix-verify`, `aonix-eval` |
+| T-31 | 2026-12-11 | `aonix-cli mem promote` toma como especificación un `.aoncir` de referencia (`--spec`) | No hace falta otro formato de archivo hasta que existan las tareas | `aonix-cli` |
 
 ### Registro de cambios a la norma (docs/25)
 
@@ -47,7 +51,7 @@ decisiones de la revisión de 2026-12 (D-1 … D-9) están detalladas en
 
 | Id | Decisión | Bloquea | Detalle |
 |----|----------|---------|---------|
-| D-1 … D-6, D-12 | Decisiones de la revisión estructural | Etapas 0–6 del plan | [06-decisiones-abiertas](../revision/2026-12/06-decisiones-abiertas.md) |
+| D-1, D-2, D-6, D-12 | Decisiones de la revisión estructural | Etapas 0–6 del plan | [06-decisiones-abiertas](../revision/2026-12/06-decisiones-abiertas.md) |
 | P-01 | Backend de Vulkan: `ash`, `wgpu` o `vulkano` | Fase 11 | [docs/09](../subsistemas/visualizacion/09-visualizacion-vulkan.md) |
 | P-02 | Licencia del proyecto | Publicación | — |
 | P-03 | Representación física de `.aonclg` | Fase 9 | [docs/04](../formatos/aonclg/04-especificacion.md) |

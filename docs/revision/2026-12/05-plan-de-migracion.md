@@ -109,6 +109,10 @@ idénticos a la Etapa 2.
 
 ## Etapa 4 — Verificación con autoridad (L) · H-01, H-08, H-09, H-11, H-25
 
+**Estado (2026-12-11):** completa. Además: la memoria exige la misma función
+que la versión oficial (T-29) y ya escribe `status` y `predecessor` (parte
+del punto 4 de la Etapa 6).
+
 1. Tests rojos: promover una AND sobre el full adder debe fallar; tabla
    parcial sin `coverage: partial` declarado debe ser error; entrada sin fila
    no se salta en silencio; promover un circuito con señales muertas como

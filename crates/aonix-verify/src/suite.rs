@@ -3,9 +3,9 @@
 use std::collections::BTreeSet;
 
 use aonix_core::circuit_model::Circuit;
-use aonix_verify::{verify_inputs, Decision, FailingCase, Specification, VerifyError};
 
 use crate::generators::{edge_cases, exhaustive, random, EXHAUSTIVE_LIMIT};
+use crate::{verify_inputs, Decision, FailingCase, Specification, VerifyError};
 
 /// Which suites to run and with what parameters.
 #[derive(Debug, Clone)]

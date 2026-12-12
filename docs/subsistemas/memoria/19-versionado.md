@@ -9,13 +9,13 @@
 > |-----------------|--------|------|
 > | V.1 unicidad del oficial activo | ✅ | Sin bloqueo entre procesos (H-18) |
 > | V.2 historial append-only | ✅ | — |
-> | V.3 promoción atómica | 🟡 | Paso 1 (puertas de aceptación) no; 2 sí con ranking por defecto; 3 sin `archived_at`/`superseded_by`; 4 sí; 5–7 no |
-> | V.4 no degradar | 🟡 | Empate gana el titular; sin verificación funcional (H-01) |
+> | V.3 promoción atómica | 🟡 | 1–2 sí (con ranking por defecto); 3 sin `archived_at`/`superseded_by`; 4 sí; 5–7 no |
+> | V.4 no degradar | ✅ | Verificación, misma función y mejora estricta |
 > | V.5 sin reversión automática | ✅ | — |
-> | V.6 trazabilidad | ❌ | No se guarda ninguno de esos campos (H-06) |
+> | V.6 trazabilidad | 🟡 | Hash y `predecessor` sí; no sucesor, informe ni métricas |
 > | V.7 versiones paramétricas independientes | ✅ | `CircuitKey { name, parameters }` |
 > | V.8 coherencia de familia | ⬜ | — |
-> | Ranking por defecto (`…, fan_out_max, …`) | ❌ | El código usa `reuse` (H-11) |
+> | Ranking por defecto (`…, fan_out_max, …`) | ✅ | Sin `complexity_visual` |
 > | Concurrencia | ⬜ | H-18 |
 > | Hashing y deduplicación | ✅ | Por hash estructural (depende de nombres, H-16) |
 > | Re-verificación periódica, estados `degraded`/`withdrawn` | ⬜ | — |

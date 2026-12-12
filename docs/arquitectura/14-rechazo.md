@@ -16,7 +16,7 @@
 > | L3 — causas 10–11 (hash, predecesor) | 🟡 | Hash sí; predecesor no se comprueba |
 > | L3 — causa 12 (layout) | ⬜ | — |
 > | L3 — causa 13 (etiquetas) | 🟡 | Etiqueta desconocida sí; conflictos no (H-26) |
-> | L4 — promoción | ❌ | La memoria solo compara métricas (H-01) |
+> | L4 — promoción | 🟡 | Resultados `Rejected*` de la memoria; sin conflicto de concurrencia ni políticas de tarea |
 > | L5 — tareas | ⬜ | No hay tareas |
 >
 > ✅ implementado · 🟡 parcial · ❌ el código lo incumple · ⬜ sin implementar · ⏸ en pausa · ⚠️ texto desactualizado

@@ -32,7 +32,7 @@ circuito.
 
 ```rust
 pub enum Criterion { GateCount, Depth, DeadSignals, FanOutMax, Reuse, AggregateCost }
-pub const DEFAULT_RANKING: &[Criterion] = &[GateCount, Depth, DeadSignals, Reuse];
+pub const DEFAULT_RANKING: &[Criterion] = &[GateCount, Depth, DeadSignals, FanOutMax];
 ```
 
 `compare(a, b, orden)` recorre los criterios en orden y devuelve el primer

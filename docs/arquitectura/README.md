@@ -19,9 +19,9 @@ arquitectura objetivo está en
 | 3 | `.aonclg` | — | Pendiente (Fase 9) |
 | 4 | Validador de acciones | `aonix-validate` | Implementada |
 | 5 | Simulador | `aonix-sim` | Implementada (modos único, lote, exhaustivo) |
-| 6 | Verificador | `aonix-verify` | Implementada (exhaustiva) |
+| 6 | Verificador | `aonix-verify` | Implementada (exhaustiva; `Verified`) |
 | 7 | Evaluador estructural | `aonix-eval` | Implementada |
-| 8 | Pruebas escalables | `aonix-test` | Implementada (básica) |
+| 8 | Pruebas escalables | `aonix-verify` (`suite`) | Implementada (básica) |
 | 9 | Memoria | `aonix-memory` | Canónica, histórica y experimental; resto pendiente |
 | 10 | Currículo | — | Pendiente (Fase 7) |
 | 11 | Traducción humana | — | Pendiente (Fase 8) |
@@ -44,17 +44,16 @@ Tomado de cada `Cargo.toml`:
 | `aonix-validate` | `aonix-core` | `thiserror` |
 | `aonix-eval` | `aonix-core` | — |
 | `aonix-verify` | `aonix-core`, `aonix-sim` | `thiserror` |
-| `aonix-test` | `aonix-core`, `aonix-sim`, `aonix-verify` | — |
-| `aonix-memory` | `aonix-core`, `aonix-eval` | `thiserror` |
+| `aonix-memory` | `aonix-core`, `aonix-eval`, `aonix-verify` | `thiserror` |
 | `aonix-opt` | `aonix-core`, `aonix-sim`, `aonix-eval` | `thiserror` |
-| `aonix` (facade) | los 8 anteriores | — |
+| `aonix` (facade) | los 7 anteriores | — |
 | `aonix-cli` | `aonix` | — |
 
 ```
-aonix-core ◄── aonix-sim ◄── aonix-verify ◄── aonix-test ──► aonix-sim
+aonix-core ◄── aonix-sim ◄── aonix-verify ◄── aonix-memory ──► aonix-eval
     ▲  ▲  ▲          ▲
     │  │  │          └──────────── aonix-opt ──► aonix-eval
-    │  │  └── aonix-eval ◄── aonix-memory
+    │  │  └── aonix-eval
     │  └───── aonix-validate
     └──────── (todos dependen de aonix-core)
 ```
@@ -72,10 +71,10 @@ Versiones de las dependencias externas: `[workspace.dependencies]` del
      │                               referencias, productores, grupos, DAG
      ├──► Netlist::new (compilado una vez)      (aonix-core)
      ├──► simulate / simulate_exhaustive        (aonix-sim, 64 vectores a la vez)
-     ├──► verify / run_suite                    (aonix-verify, aonix-test)
+     ├──► verify / run_suite / certify          (aonix-verify)
      ├──► evaluate / compare                    (aonix-eval)
      ├──► optimize                              (aonix-opt)
-     ├──► MemoryStore::promote                  (aonix-memory)
+     │         └──► Verified ──► MemoryStore::promote   (aonix-memory)
      └──► write / hash_canonical                (aonix-core)
 
  Agente ──► Action ──► BuildState::validate/apply ──► finalize() ──► Circuit
@@ -91,7 +90,7 @@ Versiones de las dependencias externas: `[workspace.dependencies]` del
 | El evaluador no decide, solo mide | ✅ `aonix-eval` solo devuelve métricas y órdenes |
 | La visualización no escribe en memoria canónica | — (no existe aún) |
 | La traducción para IA no genera acciones | — (no existe aún) |
-| Solo el coordinador muta la memoria canónica, y solo a través del verificador | ❌ `MemoryStore::promote` es público y no exige verificación (hallazgo H-01) |
+| Solo el coordinador muta la memoria canónica, y solo a través del verificador | 🟡 `promote` exige un `Verified`; el coordinador aún no existe |
 
 ## Decisiones arquitectónicas transversales
 

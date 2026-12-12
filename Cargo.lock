@@ -11,7 +11,6 @@ dependencies = [
  "aonix-memory",
  "aonix-opt",
  "aonix-sim",
- "aonix-test",
  "aonix-validate",
  "aonix-verify",
 ]
@@ -46,6 +45,7 @@ version = "0.1.0"
 dependencies = [
  "aonix-core",
  "aonix-eval",
+ "aonix-verify",
  "thiserror",
 ]
 
@@ -64,15 +64,6 @@ name = "aonix-sim"
 version = "0.1.0"
 dependencies = [
  "aonix-core",
-]
-
-[[package]]
-name = "aonix-test"
-version = "0.1.0"
-dependencies = [
- "aonix-core",
- "aonix-sim",
- "aonix-verify",
 ]
 
 [[package]]

@@ -17,14 +17,14 @@
 > | 13 (hash declarado = calculado) | ✅ | `HashMismatch` |
 > | 14 (simulable) | ✅ | Todo `Circuit` construido se puede simular |
 > | 15–16 (visualizable, traducible) | ⬜ | — |
-> | 17–24 (verificación) | 🟡 | Exhaustiva ≤ 20 entradas, aleatoria, casos límite genéricos, regresión en memoria y función de referencia; sin suites por tarea, propiedades, señales semánticas ni temporal |
+> | 17–24 (verificación) | 🟡 | Exhaustiva ≤ 20 entradas, aleatoria, casos límite genéricos, función y circuito de referencia; sin suites por tarea, propiedades, señales semánticas ni temporal |
 > | 25 (umbrales del evaluador) | ⬜ | — |
-> | 26 (sin señales muertas en oficial activo) | ❌ | H-25 |
-> | 27 (sin regresión contra oficial activo) | ❌ | H-01 |
-> | 28 (mejora estricta por `ranking_order`) | 🟡 | Mejora estricta sí; ranking por defecto distinto y no se usa el de la tarea (H-11) |
+> | 26 (sin señales muertas en oficial activo) | ✅ | `RejectedDeadSignals` |
+> | 27 (sin regresión contra oficial activo) | ✅ | Debe computar lo mismo en todas las entradas |
+> | 28 (mejora estricta por `ranking_order`) | 🟡 | Mejora estricta y ranking por defecto de la norma; no hay tareas que declaren el suyo |
 > | 29 (re-verificación tras optimizar) | 🟡 | El optimizador comprueba equivalencia con el original; la memoria no re-verifica |
 > | 30 (reemplazo atómico) | 🟡 | Rename atómico; sin bloqueo ni fsync (H-18) |
-> | 31 (primera versión: basta puertas 1 y 2) | ❌ | La primera versión se instala sin comprobar nada |
+> | 31 (primera versión: basta puertas 1 y 2) | 🟡 | Verificada y sin señales muertas; no hay tarea que fije su especificación |
 >
 > ✅ implementado · 🟡 parcial · ❌ el código lo incumple · ⬜ sin implementar · ⏸ en pausa · ⚠️ texto desactualizado
 >

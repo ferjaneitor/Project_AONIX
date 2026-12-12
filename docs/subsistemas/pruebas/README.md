@@ -1,6 +1,7 @@
 # Pruebas escalables (capa 8)
 
-**Crate:** `aonix-test` (`crates/aonix-test/src/`), re-exportado como `aonix::testing`.
+**Código:** módulos `generators` y `suite` de `aonix-verify` (antes el crate
+`aonix-test`; D-4), re-exportados como `aonix::testing`.
 **Estado:** implementado en versión básica (Fase 5).
 **Funcionamiento interno:** [interno.md](interno.md).
 
@@ -29,4 +30,4 @@ el verificador decide."
 | Exhaustiva **y** aleatoria combinadas | 🟡 la aleatoria solo se usa si la exhaustiva no es posible |
 | Matriz por nivel (docs/07) | ⬜ necesita el currículo |
 
-Revisión propuesta: fusionar este crate en `aonix-verify` (decisión D-4).
+Se fusionó en `aonix-verify` en la Etapa 4.

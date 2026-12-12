@@ -6,10 +6,10 @@
 //! - `aonix-core` — circuit model and canonical `.aoncir` format (layers 1–3).
 //! - `aonix-sim` — deterministic combinational simulator (layer 5).
 //! - `aonix-validate` — action validator (layer 4).
-//! - `aonix-verify` — exhaustive verifier (layer 6).
+//! - `aonix-verify` — exhaustive verifier and scalable testing suites
+//!   (layers 6 and 8).
 //! - `aonix-eval` — structural evaluator (layer 7).
 //! - `aonix-memory` — canonical/historical memory (layer 9).
-//! - `aonix-test` — scalable testing suites (layer 8).
 //!
 //! This facade preserves the flat, stable paths `aonix::circuit_model`,
 //! `aonix::format`, `aonix::simulation`, `aonix::validate`, `aonix::verify`,
@@ -40,11 +40,15 @@ pub mod memory {
     pub use aonix_memory::*;
 }
 
-/// Scalable testing suites (layer 8) — see `aonix_test`. Exposed as
+/// Scalable testing suites (layer 8) — see `aonix_verify::suite`. Exposed as
 /// `aonix::testing` (not `aonix::test`, which would clash with the test
 /// attribute namespace in downstream code).
 pub mod testing {
-    pub use aonix_test::*;
+    pub use aonix_sim::{prng, SplitMix64};
+    pub use aonix_verify::{
+        edge_cases, exhaustive, generators, random, run_suite, suite, RegressionSuite,
+        SuiteConfig, SuiteReport, EXHAUSTIVE_LIMIT,
+    };
 }
 
 /// Structural optimizer (Phase 6) — see `aonix_opt`.

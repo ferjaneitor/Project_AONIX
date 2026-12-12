@@ -25,19 +25,21 @@ Las suites de prueba (capa 8) están en [pruebas/](../pruebas/README.md).
 | Estrategia de docs/02 y docs/07 | Estado |
 |---------------------------------|--------|
 | Exhaustiva (≤ 20 entradas) | ✅ |
-| Comparación contra modelo de referencia | ✅ función Rust (`fn`), no serializable — H-09 |
-| Aleatoria con semilla, casos límite, regresión | ✅ vía `aonix-test` |
+| Comparación contra modelo de referencia | ✅ circuito de referencia (`.aoncir`) o función Rust; las funciones aún no tienen id de catálogo — H-09 |
+| Aleatoria con semilla, casos límite, regresión | ✅ módulos `generators` y `suite` |
 | Por propiedades, modular, incremental, por señal semántica | ⬜ |
-| `TruthTable` con `coverage: complete \| partial` (docs/12) | ❌ sin `coverage`; una tabla parcial da PASA — H-08 |
-| `ReferenceCircuit`, `PropertyList`, `TemporalSpec` (docs/12) | ⬜ |
-| Solo lo verificado puede promoverse | ❌ la memoria no lo exige — H-01 |
+| `TruthTable` con `coverage: complete \| partial` (docs/12) | ✅ |
+| `ReferenceCircuit` (docs/12) | ✅ guarda el circuito, no su hash |
+| `PropertyList`, `TemporalSpec` (docs/12) | ⬜ |
+| Solo lo verificado puede promoverse | ✅ la memoria exige `Verified` |
 
 ## API pública
 
 | Elemento | Rol |
 |----------|-----|
-| `Specification` | `TruthTable(TruthTable)` o `ReferenceFunction(ReferenceFunction)` |
-| `TruthTable`, `ReferenceFunction`, `SpecError` | Construcción de especificaciones |
+| `Specification` | `TruthTable`, `ReferenceFunction` o `ReferenceCircuit` |
+| `TruthTable`, `ReferenceFunction`, `Coverage`, `SpecError` | Construcción de especificaciones |
+| `certify(documento, &Specification) -> Verified` | Prueba de verificación completa; la única que acepta la memoria |
 | `verify(&Circuit, &Specification)` | Verificación completa |
-| `verify_inputs(&Circuit, &Specification, &[Vec<bool>])` | Verificación sobre entradas elegidas (la usa `aonix-test`) |
+| `verify_inputs(&Circuit, &Specification, &[Vec<bool>])` | Verificación sobre entradas elegidas (la usan las suites) |
 | `VerificationReport`, `Decision`, `FailingCase`, `VerifyError` | Resultado |

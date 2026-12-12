@@ -23,42 +23,47 @@ pub struct CircuitKey { name: String, parameters: String }
     └── <parameters>/
         ├── active.aoncir                 oficial activo
         ├── history/<hex>.aoncir          versiones reemplazadas (append-only)
-        └── experimental/<hex>.aoncir     candidatos rechazados
+        └── experimental/<hex>.aoncir     candidatos apartados
 ```
 
-`<hex>` es la parte hexadecimal del hash canónico (sin `blake3:`). Los
-archivos se escriben con `aonix_core::format::aoncir::write`, así que su
-`[meta]` sigue siendo el genérico (`unnamed_circuit`, H-06; se resuelve en la
-Etapa 4). Sí llevan el hash real, que se comprueba al leerlos: un archivo
-alterado a mano da `MemoryError::Parse(HashMismatch)`.
+`<hex>` es la parte hexadecimal del hash canónico. Los archivos se escriben con
+`write_document`: conservan el `[meta]` y el `[layout]` del candidato, con
+`hash_canonical` real y con estos dos campos puestos por la memoria:
+
+| Archivo | `status` | `predecessor` |
+|---------|----------|---------------|
+| `active.aoncir` | `official_active` | hash de la versión que reemplazó, si la había |
+| `history/` | `historical` | el que tenía |
+| `experimental/` | `experimental` | el del candidato |
+
+Al leer se comprueba el hash: un archivo alterado a mano da
+`MemoryError::Parse(HashMismatch)`.
 
 ## 3. Promoción
 
-`promote(key, &circuit)` = `promote_with_ranking(key, &circuit, DEFAULT_RANKING)`.
+Solo acepta un [`Verified`](../verificador/interno.md):
 
-```
-texto = write(candidato); hash = hash_canonical(candidato)
-si no hay active.aoncir:
-    escribir active (atómico)                         → InstalledFirst { hash }
-si no:
-    activo = parse(active.aoncir)
-    si hash(activo) == hash                           → AlreadyActive { hash }
-    si is_strictly_better(métricas(candidato), métricas(activo), ranking):
-        history/<hex activo>.aoncir  ← texto del activo   (solo si no existe)
-        active.aoncir                ← candidato          (atómico)
-                                                      → Replaced { new_hash, archived_hash }
-    si no:
-        experimental/<hex candidato>.aoncir ← candidato   (solo si no existe)
-                                                      → RejectedNotBetter { candidate_hash, active_hash }
-```
+`promote(key, &verified)` = `promote_with_ranking(key, &verified, DEFAULT_RANKING)`.
 
-No comprueba que el candidato esté verificado ni que tenga la misma interfaz
-que el activo (H-01).
+En este orden:
 
-Escritura atómica (`write_atomic`): crea directorios, escribe
-`<archivo>.tmp`, y `rename` sobre el destino. Sin `fsync` y con nombre de
-temporal fijo; sin bloqueo entre procesos (H-18). `write_if_absent` no
-sobrescribe nunca (histórico append-only).
+| Paso | Si falla | Resultado | ¿Se guarda? |
+|------|----------|-----------|-------------|
+| 1. Sin señales muertas (docs/13 regla 26) | | `RejectedDeadSignals` | en `experimental/` |
+| 2. No hay activo → se instala | | `InstalledFirst` | en `active` |
+| 3. Hash distinto del activo | | `AlreadyActive` | no |
+| 4. Mismos puertos (orden, nombres, etiquetas, grupos, `bit_position`) | | `RejectedInterfaceMismatch` | no |
+| 5. Misma función que el activo (todas las entradas; regla 27) | | `RejectedRegression { failing_input }` | no |
+| 6. Estrictamente mejor según el ranking | | `RejectedNotBetter` | en `experimental/` |
+| 7. Se archiva el activo y se escribe el nuevo | | `Replaced` | `history/` y `active` |
+
+**La primera versión instalada bajo una clave define su interfaz y su función.**
+Hoy nada comprueba que sea la que la clave promete; eso lo hará el catálogo de
+tareas (Fase 7).
+
+Escritura atómica (`write_atomic`): crea directorios, escribe `<archivo>.tmp` y
+`rename` sobre el destino. Sin `fsync`, con nombre de temporal fijo y sin
+bloqueo entre procesos (H-18, Etapa 6). `write_if_absent` no sobrescribe nunca.
 
 ## 4. Lectura
 
@@ -68,22 +73,23 @@ sobrescribe nunca (histórico append-only).
 | `active_hash(key)` | `Option<String>` (recalculado al leer) |
 | `history_hexes(key)`, `experimental_hexes(key)` | Hexes ordenados de los `.aoncir` del directorio |
 | `historical(key, hex)` | `Option<Circuit>` (no valida `hex`) |
-| `list()` | Todas las `CircuitKey` (directorios `<name>/<parameters>`), ordenadas |
+| `list()` | Todas las `CircuitKey`, ordenadas |
 
 ## 5. Errores
 
 ```rust
 pub enum MemoryError {
     Io(io::Error),
-    Parse(AonixError),        // un archivo guardado ya no se puede leer
+    Parse(AonixError),          // un archivo guardado ya no se puede leer
     InvalidKey { detail: String },
+    Verification(VerifyError),  // al comparar con la versión oficial
 }
 ```
 
 ## 6. Tests
 
 - Unitarios: 6 (con directorios temporales).
-- Integración: `crates/aonix/tests/phase4_memory.rs` (1, ciclo completo):
-  instalar el full adder redundante → reemplazarlo por el canónico (se archiva)
-  → volver a promover el canónico (dedupe) → promover el redundante (rechazado a
-  experimental) → recuperar el histórico sin pérdida.
+- Doctest `compile_fail`: un `Circuit` sin verificar no se puede promover.
+- Integración: `crates/aonix/tests/phase4_memory.rs` (6): ciclo completo;
+  interfaz distinta; función distinta; señales muertas; meta y linaje
+  conservados; archivo alterado.

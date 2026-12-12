@@ -1,6 +1,6 @@
 # Pruebas escalables — funcionamiento interno
 
-Código: `crates/aonix-test/src/`
+Código: `crates/aonix-verify/src/` (`generators.rs` y `suite.rs`)
 
 | Archivo | Contenido |
 |---------|-----------|
@@ -57,7 +57,7 @@ fallaron: `record`, `record_failures(&SuiteReport)`, `cases`, `contains`,
 
 ## 5. Tests
 
-- Unitarios: 5.
+- Unitarios: 3 (`generators.rs`); los 2 del PRNG están en `aonix-sim`.
 - Integración: `crates/aonix/tests/phase5_testing.rs` (5): suite PASA sobre AND
   y full adder; FALLA con spec incorrecta; un caso registrado reaparece;
   aleatoria reproducible con la misma semilla.
