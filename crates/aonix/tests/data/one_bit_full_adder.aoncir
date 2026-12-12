@@ -8,7 +8,7 @@ version        = "1.0.0"
 parameters     = { width = 1 }
 level          = 5
 task_id        = "one_bit_full_adder"
-hash_canonical = "blake3:placeholder"
+hash_canonical = "blake3:8c4cc7d88685322bf1eb58005aa9b6992267e8e5396238e85e6d015c62557804"
 predecessor    = ""
 author         = "phase_1_d_seed"
 created_at     = "2026-05-17T00:00:00Z"

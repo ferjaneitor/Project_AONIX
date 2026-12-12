@@ -28,7 +28,9 @@ pub struct CircuitKey { name: String, parameters: String }
 
 `<hex>` es la parte hexadecimal del hash canónico (sin `blake3:`). Los
 archivos se escriben con `aonix_core::format::aoncir::write`, así que su
-`[meta]` es siempre el genérico (`unnamed_circuit`, H-06).
+`[meta]` sigue siendo el genérico (`unnamed_circuit`, H-06; se resuelve en la
+Etapa 4). Sí llevan el hash real, que se comprueba al leerlos: un archivo
+alterado a mano da `MemoryError::Parse(HashMismatch)`.
 
 ## 3. Promoción
 

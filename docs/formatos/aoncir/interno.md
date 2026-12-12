@@ -1,12 +1,14 @@
 # `.aoncir` — funcionamiento interno
 
 Código: `crates/aonix-core/src/format/aoncir/`
-API pública: `parse`, `write`, `hash_canonical`, `SUPPORTED_FORMAT_VERSION`,
+API pública: `parse`, `parse_document`, `write`, `write_document`,
+`hash_canonical`, `CircuitDocument`, `MetaSection`, `SUPPORTED_FORMAT_VERSION`,
 y los tipos del esquema (`AoncirDocument`, `FormatSection`, `MetaSection`, …).
 
 | Archivo | Responsabilidad |
 |---------|-----------------|
 | `schema.rs` | Estructuras `serde` que reflejan el TOML |
+| `document.rs` | `CircuitDocument` y las reglas de `[meta]` |
 | `parse.rs` | Texto → `Circuit` |
 | `validate.rs` | Reglas que operan sobre el documento completo |
 | `write.rs` | `Circuit` → texto |
@@ -26,26 +28,34 @@ desconocido en cualquier sección es error (fixture `invalid/unknown_field`).
 | `[[signals]]` | `SignalEntry` | **`id`**, `semantic_tag`, `group` |
 | `[[gates]]` | `GateEntry` | **`id`**, **`kind`**, **`inputs`**, **`output`** |
 | `[[outputs]]` | `OutputAssignmentEntry` | **`port`**, **`source`** |
-| `[verification]`, `[metrics]`, `[layout]`, `[history]` | `Option<toml::Value>` | Opacas: se aceptan y **nunca se leen** |
+| `[layout]` | `Option<toml::Table>` | No se interpreta; se conserva al reescribir (D-7) |
+| `[verification]`, `[metrics]`, `[history]` | `Option<toml::Value>` | Se aceptan, nunca se leen y **no se reescriben** (D-7) |
 
-Notas:
-- De `[meta]` solo se comprueba que existan `name`, `version` y `level` y que
-  los tipos TOML sean correctos (cadena, entero). **Ningún valor se valida**
-  (H-23): se aceptan `name = "XOR Gate!"`, `status = "cualquier_cosa"`,
-  `version = "no-es-semver"`, `level = 999`, parámetros negativos.
-- `[meta]` **no pasa al `Circuit`**: se descarta tras el parseo (H-06).
-- `meta.hash_canonical` no se compara con el hash calculado (los fixtures usan
-  `"blake3:placeholder"`).
+### Reglas de `[meta]` (`MetaSection::validate`)
+
+| Campo | Regla | Error |
+|-------|-------|-------|
+| `name` | `snake_case` y no reservado (`and_gate`, `or_gate`, `not_gate`, `xor_gate`, `xnor_gate`, `nand_gate`, `nor_gate`) | `InvalidMeta { field: "name" }` |
+| `version` | `MAJOR.MINOR.PATCH` sin ceros a la izquierda, con `-pre` y `+build` opcionales | `InvalidMeta { field: "version" }` |
+| `status` | Ausente, o uno de `official_active`, `historical`, `experimental`, `withdrawn`, `imported`, `degraded` | `InvalidMeta { field: "status" }` |
+| `parameters` | Cada valor es un entero positivo o una cadena | `InvalidMeta { field: "parameters" }` |
+| `hash_canonical` | Vacío, ausente, o exactamente el hash del circuito | `HashMismatch { declared, computed }` |
+
+No se comprueban: `level` (la norma dice "0..13 alcance inicial"),
+`created_at`, `task_id`, `author`, que `predecessor` exista, ni la prohibición
+de nombres con prefijo de compuerta derivada (la norma la deja abierta).
 
 ## 2. Parser (`parse.rs`)
 
-`parse(input: &str) -> AonixResult<Circuit>` en este orden:
+`parse_document(input) -> AonixResult<CircuitDocument>` en este orden
+(`parse` es lo mismo y devuelve solo el circuito):
 
 1. `toml::from_str` → `AoncirDocument`. Error → `AonixError::TomlSyntax`.
 2. `format_version` debe ser exactamente `"1.0.0"` →
    `UnsupportedFormatVersion`.
-3. `validate_document` (sección 3).
-4. Construcción con `CircuitBuilder`, en este orden: puertos de entrada,
+3. Reglas de `[meta]` (§1).
+4. `validate_document` (sección 3).
+5. Construcción con `CircuitBuilder`, en este orden: puertos de entrada,
    puertos de salida, señales, compuertas, asignaciones de salida, grupos.
    - Cada nombre se valida como identificador `snake_case`
      (`^[a-z][a-z0-9_]*$`).
@@ -56,7 +66,11 @@ Notas:
      entrada**, después como **señal declarada**; si no es ninguno →
      `UndefinedIdentifier`.
    - `semantic_tag` desconocida → `UnknownSemanticTag`.
-5. `builder.finish()` (ver [modelo-circuito/interno.md](../../subsistemas/modelo-circuito/interno.md)).
+6. `builder.finish()` (ver [modelo-circuito/interno.md](../../subsistemas/modelo-circuito/interno.md)).
+7. Si se declaró `hash_canonical`, se compara con `hash_canonical(circuito)`.
+   El valor declarado no se guarda: el writer lo vuelve a calcular.
+
+`CircuitDocument { meta: MetaSection, layout: Option<toml::Table>, circuit: Circuit }`.
 
 ## 3. Validación de documento (`validate.rs`)
 
@@ -76,21 +90,26 @@ Aplazado a propósito: detección de señales muertas (la mide el evaluador).
 
 ## 4. Writer (`write.rs`)
 
-`write(circuit: &Circuit) -> String`. Determinista. Emite en este orden:
+`write_document(&CircuitDocument) -> String`; `write(&Circuit)` es lo mismo con
+un `[meta]` neutro (`name = "unnamed_circuit"`, `version = "1.0.0"`,
+`level = 0`) y sin layout. Determinista. Emite en este orden:
 
 1. `[format]` con `format_version = "1.0.0"` y `encoding = "utf-8"`.
-2. `[meta]` con **valores fijos**: `name = "unnamed_circuit"`,
-   `version = "1.0.0"`, `level = 0` (hallazgo H-06).
+2. `[meta]` del documento, serializado con `serde` (las cadenas quedan
+   escapadas), con `hash_canonical` **calculado** a partir del circuito.
 3. Puertos de entrada y salida en orden declarado (siempre escribe
    `semantic_tag` y `group`, aunque estén vacíos; `bit_position` solo si existe).
 4. Grupos semánticos en orden declarado.
 5. Señales en orden de identificador.
 6. Compuertas en orden de identificador.
 7. Asignaciones `[[outputs]]` en orden de puertos de salida.
+8. `[layout]`, si lo hay.
 
-Nunca emite secciones opacas. Garantía: `parse(write(c))` produce un circuito
-estructuralmente igual a `c` (tests en `crates/aonix/tests/roundtrip.rs`). No
-garantiza igualdad de bytes con el archivo original.
+Nunca emite `[verification]`, `[metrics]` ni `[history]`. Garantía:
+`parse_document(write_document(d)) == d` (`tests/document.rs`) y
+`parse(write(c))` es estructuralmente igual a `c` (`tests/roundtrip.rs`). No
+garantiza igualdad de bytes con el archivo original (se pierden los
+comentarios).
 
 ## 5. Hash canónico (`hash.rs`)
 

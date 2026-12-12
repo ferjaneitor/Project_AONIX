@@ -1,5 +1,5 @@
-//! Recorded truth table and metrics of every valid fixture. The simulator and
-//! the evaluator can be rewritten; these results must not change.
+//! Recorded hash, metrics and truth table of every valid fixture. The parser,
+//! simulator and evaluator can be rewritten; these results must not change.
 //!
 //! Rewrite the reference file only when a fixture itself changes:
 //! `cargo test -p aonix --test golden -- --ignored`
@@ -9,7 +9,7 @@ use std::path::PathBuf;
 
 use aonix::circuit_model::Bit;
 use aonix::eval::evaluate;
-use aonix::format::aoncir::parse;
+use aonix::format::aoncir::{hash_canonical, parse};
 use aonix::simulation::simulate_exhaustive;
 
 fn data() -> PathBuf {
@@ -29,6 +29,7 @@ fn current() -> String {
         let circuit = parse(&std::fs::read_to_string(&path).unwrap()).unwrap();
         let name = path.file_stem().unwrap().to_string_lossy();
         writeln!(report, "== {name}").unwrap();
+        writeln!(report, "{}", hash_canonical(&circuit)).unwrap();
         writeln!(report, "{:?}", evaluate(&circuit)).unwrap();
         for (input, output) in simulate_exhaustive(&circuit).unwrap() {
             let text = |bits: &[Bit]| -> String {

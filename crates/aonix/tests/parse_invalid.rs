@@ -199,6 +199,55 @@ fn rejects_an_output_fed_by_a_signal_without_producer() {
 }
 
 #[test]
+fn rejects_meta_invalid_name() {
+    match try_parse("meta_invalid_name.aoncir") {
+        Err(AonixError::InvalidMeta { field, .. }) => assert_eq!(field, "name"),
+        other => panic!("expected InvalidMeta, got {other:?}"),
+    }
+}
+
+#[test]
+fn rejects_meta_reserved_name() {
+    match try_parse("meta_reserved_name.aoncir") {
+        Err(AonixError::InvalidMeta { field, .. }) => assert_eq!(field, "name"),
+        other => panic!("expected InvalidMeta, got {other:?}"),
+    }
+}
+
+#[test]
+fn rejects_meta_invalid_version() {
+    match try_parse("meta_invalid_version.aoncir") {
+        Err(AonixError::InvalidMeta { field, .. }) => assert_eq!(field, "version"),
+        other => panic!("expected InvalidMeta, got {other:?}"),
+    }
+}
+
+#[test]
+fn rejects_meta_invalid_status() {
+    match try_parse("meta_invalid_status.aoncir") {
+        Err(AonixError::InvalidMeta { field, .. }) => assert_eq!(field, "status"),
+        other => panic!("expected InvalidMeta, got {other:?}"),
+    }
+}
+
+#[test]
+fn rejects_meta_invalid_parameter() {
+    match try_parse("meta_invalid_parameter.aoncir") {
+        Err(AonixError::InvalidMeta { field, .. }) => assert_eq!(field, "parameters"),
+        other => panic!("expected InvalidMeta, got {other:?}"),
+    }
+}
+
+#[test]
+fn rejects_a_declared_hash_that_does_not_match() {
+    let result = try_parse("hash_mismatch.aoncir");
+    assert!(
+        matches!(result, Err(AonixError::HashMismatch { .. })),
+        "expected HashMismatch, got {result:?}"
+    );
+}
+
+#[test]
 fn rejects_unknown_field_with_toml_syntax_error() {
     // `#[serde(deny_unknown_fields)]` causes deserialization to fail
     // when [meta].ghost_field is present.

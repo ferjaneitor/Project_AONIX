@@ -82,6 +82,8 @@ fn optimizer_keeps_the_semantic_groups() {
          [[gates]]",
         1,
     );
+    // The edited circuit no longer has the fixture's hash, so drop the claim.
+    let text = text.replace("hash_canonical", "# hash_canonical");
     let original = parse(&text).expect("bus with a dead gate parses");
     let report = optimize(&original).expect("optimizes");
     assert!(report.improved, "the dead gate is removed");

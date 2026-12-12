@@ -22,7 +22,7 @@ código).
 | H-03 | S1 | Comprobado | Señal declarada sin productor se acepta y luego falla | ✅ Etapa 1 |
 | H-04 | S1 | Comprobado | Campos `pub` de `Gate` permiten saltarse la aridad | ✅ Etapa 1 |
 | H-05 | S2 | Comprobado | El optimizador borra los grupos semánticos | ✅ Etapa 1 |
-| H-06 | S2 | Comprobado | `[meta]` se pierde en todo el pipeline | Etapa 3 |
+| H-06 | S2 | Comprobado | `[meta]` se pierde en todo el pipeline | ✅ Etapa 3 en formato y CLI; la memoria en la Etapa 4 |
 | H-07 | S2 | Leído | Grupos semánticos validados solo desde TOML | ✅ Etapa 1 |
 | H-08 | S2 | Comprobado | Una tabla de verdad parcial da PASA | Etapa 4 |
 | H-09 | S2 | Leído | La especificación no es serializable | Etapa 4 |
@@ -39,7 +39,7 @@ código).
 | H-20 | S4 | Leído | Documentación desalineada | ✅ Etapa 0 (salvo el mapeo de docs/02, anotado en su bloque de estado) |
 | H-21 | S4 | Leído | Sin CI | ✅ Etapa 0 (falta la primera ejecución) |
 | H-22 | S4 | Leído | Todos los tests de integración en la facade | D-6 |
-| H-23 | S2 | Comprobado | `[meta]` no se valida | Etapa 3 |
+| H-23 | S2 | Comprobado | `[meta]` no se valida | ✅ Etapa 3 |
 | H-24 | S3 | Comprobado | Hash sin `predecessor`, contra docs/21 | ✅ Etapa 0 (D-10) |
 | H-25 | S2 | Comprobado | El oficial activo puede tener señales muertas | Etapa 4 |
 | H-26 | S3 | Leído | Reglas de etiquetas de docs/24 sin aplicar | Fases 12–13 (fuera del plan) |
@@ -135,6 +135,10 @@ guarda con `write()`, **todo `active.aoncir` pierde nombre, versión, nivel,
 
 **Comprobado:** tras promover el full adder, `active.aoncir` contiene
 `name = "unnamed_circuit"`.
+
+**Resuelto en parte (Etapa 3):** `parse_document` / `write_document` conservan
+`[meta]` y `[layout]`, y `aonix-cli canon` los usa. La memoria sigue escribiendo
+con `write` (meta genérico) hasta que reciba el documento verificado (Etapa 4).
 
 ### H-07. Los grupos semánticos solo se validan desde TOML
 Las reglas A1–A7, B1–B2 (`format/aoncir/validate.rs`) operan sobre
@@ -330,6 +334,10 @@ fixtures llevan `hash_canonical = "blake3:placeholder"`.
 
 **Severidad S2.** Hoy el meta se descarta (H-06), así que no corrompe nada; en
 cuanto se conserve, dejará entrar valores sin sentido en memoria.
+
+**Resuelto (Etapa 3):** `MetaSection::validate` y comprobación del hash
+declarado; los fixtures llevan su hash real. Sin comprobar: `created_at`,
+`level`, `predecessor` y la regla de prefijo derivado (T-27).
 
 ### H-24. El hash no incluye `predecessor`, pero docs/21 dice que sí
 `docs/21` (§meta y garantía 4) dice que el hash se calcula "sobre la topología

@@ -32,18 +32,22 @@ decisiones de la revisión de 2026-12 (D-1 … D-9) están detalladas en
 | T-22 | 2026-12-11 | La forma compilada (`Netlist`) vive en `aonix-core` y es la base de simulador, evaluador, verificador y equivalencia | Una sola implementación de orden, niveles y alcance | `aonix-core/src/netlist.rs` |
 | T-23 | 2026-12-11 | Un solo límite exhaustivo (**20**, también para el optimizador) y un solo PRNG, en `aonix-sim` | Había tres límites y dos copias del generador | `aonix-sim` |
 | T-24 | 2026-12-11 | Se elimina `compute_topological_order` de la API; el orden se obtiene de `Netlist::gate_ids()` | No tenía usuarios fuera del simulador | `aonix-sim` |
+| T-25 | 2026-12-11 | Al reescribir un `.aoncir` se conservan `[meta]` y `[layout]` y se descartan `[metrics]`, `[verification]` y `[history]` (D-7) | Las métricas y la verificación guardadas podrían contradecir al circuito | `format/aoncir/write.rs` |
+| T-26 | 2026-12-11 | `parse_document` / `write_document` se **añaden**; `parse` y `write` conservan su firma | Ningún llamador existente se rompe | `aonix-core` |
+| T-27 | 2026-12-11 | No se exigen `created_at`, `level` en 0..13, existencia del `predecessor` ni la regla de prefijo derivado | La norma no los cierra o necesitan la memoria | `format/aoncir/document.rs` |
 
 ### Registro de cambios a la norma (docs/25)
 
 | Fecha | Cambio | Severidad | Propone | Aprueba | Versión anterior |
 |-------|--------|-----------|---------|---------|------------------|
 | 2026-12-11 | T-18 y T-19 | S2 (ajustes locales, sin impacto histórico: no hay memoria canónica en uso ni agentes) | Claude (revisión estructural, D-10 y D-11) | Usuario | git, commit `8ed4ef6` |
+| 2026-12-11 | Ejemplos completos 1 y 2 de docs/21: hash real y `bit_position` que faltaba | S1 (corrección de ejemplos; no cambia ninguna regla) | Claude (Etapa 3) | — (mt + registro) | git, commit `72be530` |
 
 ## Pendientes
 
 | Id | Decisión | Bloquea | Detalle |
 |----|----------|---------|---------|
-| D-1 … D-7 | Decisiones de la revisión estructural | Etapas 0–6 del plan | [06-decisiones-abiertas](../revision/2026-12/06-decisiones-abiertas.md) |
+| D-1 … D-6, D-12 | Decisiones de la revisión estructural | Etapas 0–6 del plan | [06-decisiones-abiertas](../revision/2026-12/06-decisiones-abiertas.md) |
 | P-01 | Backend de Vulkan: `ash`, `wgpu` o `vulkano` | Fase 11 | [docs/09](../subsistemas/visualizacion/09-visualizacion-vulkan.md) |
 | P-02 | Licencia del proyecto | Publicación | — |
 | P-03 | Representación física de `.aonclg` | Fase 9 | [docs/04](../formatos/aonclg/04-especificacion.md) |

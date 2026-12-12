@@ -53,6 +53,10 @@ cargo run -q -p aonix-cli -- validate crates/aonix/tests/data/inverter.aoncir
 cargo run -q -p aonix-cli -- canon crates/aonix/tests/data/inverter.aoncir
 ```
 
+`canon` reescribe el archivo conservando `[meta]` y `[layout]`, con el hash
+calculado. Un `.aoncir` que declare un `hash_canonical` que no es el suyo se
+rechaza; déjalo vacío (`""`) o no lo pongas si no lo conoces.
+
 ```powershell
 cargo run -q -p aonix-cli -- hash crates/aonix/tests/data/inverter.aoncir
 ```

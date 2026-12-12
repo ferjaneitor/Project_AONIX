@@ -7,7 +7,7 @@
 >
 > | Sección o regla | Estado | Nota |
 > |-----------------|--------|------|
-> | Persistencia del layout en `[layout]` | ⬜ | Hoy se acepta y se pierde al reescribir (D-7) |
+> | Persistencia del layout en `[layout]` | ✅ | Se conserva al reescribir (D-7) |
 >
 > ✅ implementado · 🟡 parcial · ❌ el código lo incumple · ⬜ sin implementar · ⏸ en pausa · ⚠️ texto desactualizado
 >

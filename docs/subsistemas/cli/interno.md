@@ -20,7 +20,7 @@ parseo de argumentos).
 |---------|-----|
 | `cmd_validate` | `parse` + contadores de `Circuit` |
 | `cmd_hash` | `hash_canonical` |
-| `cmd_canon` | `write` |
+| `cmd_canon` | `parse_document` + `write_document` |
 | `cmd_simulate` | `parse_bits` (`'0'`/`'1'`, cualquier otro carácter es error) + `simulate` |
 | `cmd_truth_table` | `simulate_exhaustive` |
 | `mem_list` / `mem_show` / `mem_history` | `MemoryStore::open(root)` + lectura; `params` por defecto `"base"` |

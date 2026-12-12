@@ -14,10 +14,10 @@
 > | Regla 8 (sin muertas en oficial activo) | ❌ | H-25 |
 > | Hash canónico | ✅ | `blake3:`; depende de nombres internos (H-16) |
 > | Operativa 1 (un oficial activo, pasa el verificador) | 🟡 | Uno solo sí; sin verificación (H-01) |
-> | Operativa 2 (`predecessor`) | ❌ | No se escribe (H-06) |
+> | Operativa 2 (`predecessor`) | 🟡 | Se conserva al reescribir; la memoria aún no lo escribe (H-06) |
 > | Operativas 3–4 | ✅ | Histórico append-only, reemplazo atómico |
-> | Operativa 5 (parser estricto) | 🟡 | Estricto con el grafo; `[meta]` sin validar (H-23) |
-> | Pseudocódigo del parser (devuelve `meta`, `graph`, `hash`) | 🟡 | Devuelve solo el `Circuit`, sin meta ni hash |
+> | Operativa 5 (parser estricto) | ✅ | Grafo, `[meta]` y hash declarado |
+> | Pseudocódigo del parser (devuelve `meta`, `graph`, `hash`) | ✅ | `parse_document`; el hash se calcula con `hash_canonical` |
 >
 > ✅ implementado · 🟡 parcial · ❌ el código lo incumple · ⬜ sin implementar · ⏸ en pausa · ⚠️ texto desactualizado
 >

@@ -16,7 +16,7 @@
   (30 hallazgos; 3 de los 4 críticos resueltos en la Etapa 1).
 - **Estructura:** **workspace Cargo multi-crate** (10 crates).
 - **Salud (2026-12-11, `rustc 1.89`):** `cargo build`, `cargo test --workspace`
-  (**252 tests** en verde, 3 ignorados), `cargo clippy -D warnings` y
+  (**267 tests** en verde, 3 ignorados), `cargo clippy -D warnings` y
   `cargo doc -D warnings` limpios.
 - **Reglas absolutas:** R2 (solo AND/OR/NOT) blindada por tipos, en el tipo de
   compuerta y en su aridad. R1 (2D) aún no tiene representación geométrica que
@@ -26,7 +26,7 @@
 
 ```bash
 cargo build --workspace
-cargo test  --workspace            # 252 tests, 0 fallos
+cargo test  --workspace            # 267 tests, 0 fallos
 cargo clippy --workspace --all-targets -- -D warnings   # 0 warnings
 RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps   # 0 warnings
 # CLI:
@@ -112,6 +112,18 @@ encadenada, con verificación exhaustiva y este historial por cada cambio**.
 ---
 
 ## Bitácora (entradas, más reciente arriba)
+
+### 2026-12-11 — Etapa 3: documento con meta
+- `parse_document` / `write_document` con `CircuitDocument`: `[meta]` y
+  `[layout]` sobreviven a reescribir; `[metrics]`, `[verification]` y
+  `[history]` se descartan (D-7). `parse` y `write` no cambian de firma.
+- `[meta]` se valida (nombre, versión, estado, parámetros) y un
+  `hash_canonical` declarado debe ser el del circuito (H-23).
+- Los fixtures declaran el hash grabado antes del cambio: cargan, luego el
+  hash no cambió. `aonix-cli canon` ya no pierde el meta.
+- Los ejemplos completos 1 y 2 de docs/21 no cargaban; corregidos, con un
+  test que lo exige.
+- **Pendiente:** la memoria sigue guardando un meta genérico (Etapa 4).
 
 ### 2026-12-11 — Etapa 2: simulador compilado y bit-paralelo
 - `aonix-core::netlist::Netlist`: orden topológico, niveles, fan-out y vivos,

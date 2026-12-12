@@ -19,7 +19,7 @@
 use std::process::ExitCode;
 
 use aonix::circuit_model::{Bit, Circuit, InputVector};
-use aonix::format::aoncir::{hash_canonical, parse, write};
+use aonix::format::aoncir::{hash_canonical, parse, parse_document, write_document};
 use aonix::memory::{CircuitKey, MemoryStore, PromotionOutcome};
 use aonix::simulation::{simulate, simulate_exhaustive};
 
@@ -53,9 +53,12 @@ fn run(args: &[String]) -> Result<(), String> {
 }
 
 fn load(path: Option<&String>) -> Result<Circuit, String> {
+    parse(&read(path)?).map_err(|error| format!("invalid .aoncir: {error}"))
+}
+
+fn read(path: Option<&String>) -> Result<String, String> {
     let path = path.ok_or("missing <file.aoncir> argument")?;
-    let text = std::fs::read_to_string(path).map_err(|error| format!("cannot read {path}: {error}"))?;
-    parse(&text).map_err(|error| format!("invalid .aoncir: {error}"))
+    std::fs::read_to_string(path).map_err(|error| format!("cannot read {path}: {error}"))
 }
 
 fn cmd_validate(path: Option<&String>) -> Result<(), String> {
@@ -78,8 +81,9 @@ fn cmd_hash(path: Option<&String>) -> Result<(), String> {
 }
 
 fn cmd_canon(path: Option<&String>) -> Result<(), String> {
-    let circuit = load(path)?;
-    print!("{}", write(&circuit));
+    let document = parse_document(&read(path)?)
+        .map_err(|error| format!("invalid .aoncir: {error}"))?;
+    print!("{}", write_document(&document));
     Ok(())
 }
 

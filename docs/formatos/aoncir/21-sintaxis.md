@@ -8,7 +8,7 @@
 > | Sección o regla | Estado | Nota |
 > |-----------------|--------|------|
 > | "Propuesta para fase inicial" | ⚠️ | Adoptada e implementada |
-> | Sección `[meta]` — reglas de valores (`name`, nombres reservados, `status`, `parameters`) | ❌ | Nada se valida (H-23) |
+> | Sección `[meta]` — reglas de valores (`name`, nombres reservados, `status`, `parameters`) | ✅ | `InvalidMeta` |
 > | `hash_canonical` sin `predecessor` | ✅ | Texto corregido (D-10); el código ya lo hacía así |
 > | P.1 orden de puertos | ✅ | — |
 > | P.2 atributos de puerto (`semantic_tag` y `group` opcionales) | ✅ | Texto corregido (D-11) |
@@ -17,7 +17,9 @@
 > | P.5 validaciones de puertos | ✅ | — |
 > | Validación 3 (secciones obligatorias; `[[gates]]` opcional) | ✅ | Texto corregido (D-11) |
 > | Validaciones 4, 8–10, 12–14, 17–19 | ✅ | 17: solo las 26 etiquetas de las categorías 1–5 y 7 (H-26) |
-> | Validaciones 5–7, 15–16 (nombre, estado, hash, predecesor) | ❌ | H-23 |
+> | Validaciones 5, 7 y 15 (nombre, estado, hash) | ✅ | — |
+> | Validación 6 (prefijo de compuerta derivada en el nombre) | ⬜ | La norma la deja abierta |
+> | Validación 16 (predecesor accesible) | ⬜ | El parser no consulta la memoria |
 > | Validación 11 (señales sin uso) | ❌ | Se aceptan; no hay canal de warnings |
 > | Validación 20 (warning por `bit_position` suelto) | 🟡 | Se ignora sin warning |
 > | Validación 1 (UTF-8, BOM) | ⬜ | No comprobado |
@@ -426,7 +428,7 @@ version        = "1.0.0"
 parameters     = {}
 level          = 5
 task_id        = "multiplexer_2_to_1"
-hash_canonical = "blake3:placeholder_hash_will_be_computed"
+hash_canonical = "blake3:c46e283b439ec7e590a6c220cb2a549e97f6de1a49529d6ad43e03998ce15176"
 predecessor    = ""
 author         = "search_exhaustive_v1"
 created_at     = "2026-05-11T19:20:00Z"
@@ -533,7 +535,7 @@ version        = "1.0.0"
 parameters     = { width = 1 }
 level          = 5
 task_id        = "one_bit_full_adder"
-hash_canonical = "blake3:placeholder_hash_will_be_computed"
+hash_canonical = "blake3:ffc7d68d2d61ca84b8c6cd0e40d59ac29873b40003076f42802a00b6a16a65ac"
 predecessor    = ""
 author         = "search_exhaustive_v1"
 created_at     = "2026-05-11T19:21:00Z"
@@ -546,11 +548,13 @@ status         = "official_active"
 name         = "operand_a"
 semantic_tag = "operand_bit"
 group        = "operand_a_group"
+bit_position = 0
 
 [[ports.inputs]]
 name         = "operand_b"
 semantic_tag = "operand_bit"
 group        = "operand_b_group"
+bit_position = 0
 
 [[ports.inputs]]
 name         = "carry_input"

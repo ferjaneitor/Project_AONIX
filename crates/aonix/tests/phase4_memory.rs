@@ -6,8 +6,9 @@
 
 use std::path::Path;
 
+use aonix::circuit_model::AonixError;
 use aonix::format::aoncir::{hash_canonical, parse};
-use aonix::memory::{CircuitKey, MemoryStore, PromotionOutcome};
+use aonix::memory::{CircuitKey, MemoryError, MemoryStore, PromotionOutcome};
 
 fn load_text(file_name: &str) -> String {
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -75,5 +76,26 @@ fn full_promotion_lifecycle() {
     let keys = store.list().unwrap();
     assert!(keys.iter().any(|k| k.name() == "one_bit_full_adder" && k.parameters() == "w1"));
 
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+#[test]
+fn a_hand_edited_memory_file_is_reported() {
+    let circuit = parse(&load_text("one_bit_full_adder.aoncir")).expect("fixture parses");
+    let root = std::env::temp_dir().join("aonix_memory_tampered");
+    let _ = std::fs::remove_dir_all(&root);
+    let store = MemoryStore::open(&root);
+    let key = CircuitKey::simple("one_bit_full_adder").expect("valid key");
+    store.promote(&key, &circuit).unwrap();
+
+    // Rename one internal signal by hand: still a valid circuit, another hash.
+    let active = root.join("one_bit_full_adder").join("base").join("active.aoncir");
+    let text = std::fs::read_to_string(&active).unwrap();
+    std::fs::write(&active, text.replace("\"operand_a_negated\"", "\"edited\"")).unwrap();
+
+    assert!(matches!(
+        store.active(&key),
+        Err(MemoryError::Parse(AonixError::HashMismatch { .. }))
+    ));
     let _ = std::fs::remove_dir_all(&root);
 }

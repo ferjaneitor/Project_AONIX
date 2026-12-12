@@ -17,7 +17,7 @@
 
 use std::collections::BTreeMap;
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 /// Root document of a `.aoncir` file.
 #[derive(Debug, Deserialize)]
@@ -49,7 +49,7 @@ pub struct AoncirDocument {
 
     /// Reserved for the 2D layout. Not validated in Phase 1.B.
     #[serde(default)]
-    pub layout: Option<toml::Value>,
+    pub layout: Option<toml::Table>,
 
     /// Reserved for the ancestor chain. Not validated in Phase 1.B.
     #[serde(default)]
@@ -70,7 +70,7 @@ fn default_encoding() -> String {
 }
 
 /// `[meta]` section. Identifies the circuit.
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct MetaSection {
     pub name: String,
@@ -78,27 +78,27 @@ pub struct MetaSection {
 
     /// Structural parameters of the circuit (for example `{ width = 1 }`).
     /// Phase 1.B accepts any object content.
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub parameters: BTreeMap<String, toml::Value>,
 
     pub level: u32,
 
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub task_id: Option<String>,
 
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub hash_canonical: Option<String>,
 
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub predecessor: Option<String>,
 
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub author: Option<String>,
 
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub created_at: Option<String>,
 
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub status: Option<String>,
 }
 

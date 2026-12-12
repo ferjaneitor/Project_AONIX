@@ -85,6 +85,10 @@ fixtures no cambian; el benchmark de la Etapa 0 mejora (se anota el factor).
 
 ## Etapa 3 — Documento con meta (M) · H-06, H-23
 
+**Estado (2026-12-11):** completa. `parse`/`write` conservan su firma y se
+añaden `parse_document`/`write_document` (T-26). La memoria conservará el
+meta en la Etapa 4.
+
 1. Test rojo: `parse → write → parse` conserva `name`, `version`, `level`,
    `task_id`, `predecessor`, `status`, `author`, `created_at`, `parameters`.
 2. Tests rojos de validación de meta (H-23): `name` no `snake_case` o

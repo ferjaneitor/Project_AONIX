@@ -25,6 +25,8 @@ use crate::circuit_model::{
     SignalReference,
 };
 
+use super::document::CircuitDocument;
+use super::hash::hash_canonical;
 use super::schema::{
     AoncirDocument, GateEntry, OutputAssignmentEntry, PortEntry, SemanticGroupEntry,
     SignalEntry,
@@ -39,17 +41,42 @@ pub const SUPPORTED_FORMAT_VERSION: &str = "1.0.0";
 /// arity violations. The returned [`Circuit`] is guaranteed to satisfy
 /// all the invariants of [`CircuitBuilder::finish`].
 pub fn parse(input: &str) -> AonixResult<Circuit> {
+    Ok(parse_document(input)?.circuit)
+}
+
+/// Parses a whole `.aoncir` file: circuit, meta and layout. The `[meta]` values
+/// are validated, and a declared `hash_canonical` must be the circuit's.
+pub fn parse_document(input: &str) -> AonixResult<CircuitDocument> {
     let document: AoncirDocument =
         toml::from_str(input).map_err(|error| AonixError::TomlSyntax {
             detail: error.to_string(),
         })?;
 
     validate_format_version(&document.format.format_version)?;
+    document.meta.validate()?;
 
     // Gate-vs-port rules need the raw names, so they run on the document.
     // Everything else is checked by CircuitBuilder::finish.
     super::validate::validate_document(&document)?;
+    let circuit = build_circuit(&document)?;
 
+    // The declared hash is not kept: the writer computes it again.
+    let mut meta = document.meta;
+    if let Some(declared) = meta.hash_canonical.take().filter(|hash| !hash.is_empty()) {
+        let computed = hash_canonical(&circuit);
+        if declared != computed {
+            return Err(AonixError::HashMismatch { declared, computed });
+        }
+    }
+
+    Ok(CircuitDocument {
+        meta,
+        layout: document.layout,
+        circuit,
+    })
+}
+
+fn build_circuit(document: &AoncirDocument) -> AonixResult<Circuit> {
     let mut builder = CircuitBuilder::new();
 
     // Build a lookup of declared input port names and declared internal

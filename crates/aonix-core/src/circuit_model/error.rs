@@ -187,6 +187,14 @@ pub enum AonixError {
     #[error("signal {signal:?} is used but no gate produces it")]
     UndrivenSignal { signal: String },
 
+    /// A `[meta]` value breaks `docs/21`.
+    #[error("invalid [meta].{field}: {value}")]
+    InvalidMeta { field: &'static str, value: String },
+
+    /// The declared `[meta].hash_canonical` is not the hash of the circuit.
+    #[error("declared hash {declared:?} does not match the circuit, which hashes to {computed:?}")]
+    HashMismatch { declared: String, computed: String },
+
     /// The [`crate::circuit_model::InputVector`] passed to the simulator
     /// does not match the input arity of the circuit (the number of
     /// `[[ports.inputs]]` declared).

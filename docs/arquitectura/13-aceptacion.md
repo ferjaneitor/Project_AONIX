@@ -13,8 +13,8 @@
 > | 6, 7, 9 | ✅ | — |
 > | 8 (DAG) | ✅ | Sin modo temporal |
 > | 10–11 (parser, versión) | ✅ | — |
-> | 12 (metadatos obligatorios) | 🟡 | Exige `name`, `version`, `level`; no `created_at`; no valida valores (H-23) |
-> | 13 (hash declarado = calculado) | ❌ | No se compara (H-23) |
+> | 12 (metadatos obligatorios) | 🟡 | Exige y valida `name`, `version`, `level`; no `created_at` |
+> | 13 (hash declarado = calculado) | ✅ | `HashMismatch` |
 > | 14 (simulable) | ✅ | Todo `Circuit` construido se puede simular |
 > | 15–16 (visualizable, traducible) | ⬜ | — |
 > | 17–24 (verificación) | 🟡 | Exhaustiva ≤ 20 entradas, aleatoria, casos límite genéricos, regresión en memoria y función de referencia; sin suites por tarea, propiedades, señales semánticas ni temporal |

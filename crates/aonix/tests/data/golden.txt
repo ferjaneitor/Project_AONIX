@@ -1,18 +1,22 @@
 == bus_passthrough_two_bit
+blake3:6c60df9f93b28137b6534c69808d8fdd5ceb4fe444c501edba99e47ebb94aa0a
 Metrics { gate_count_total: 2, and_count: 0, or_count: 0, not_count: 2, signal_count: 2, depth: 1, dead_signals: 0, max_fan_in: 1, max_fan_out: 1, shared_signal_count: 0, aggregate_cost: 3 }
 00 11
 10 01
 01 10
 11 00
 == inverter
+blake3:79877dfd254468c21a9881781719317701507e271530c7a564991a639d83ec0e
 Metrics { gate_count_total: 1, and_count: 0, or_count: 0, not_count: 1, signal_count: 1, depth: 1, dead_signals: 0, max_fan_in: 1, max_fan_out: 1, shared_signal_count: 0, aggregate_cost: 2 }
 0 1
 1 0
 == inverter_with_opaque_sections
+blake3:79877dfd254468c21a9881781719317701507e271530c7a564991a639d83ec0e
 Metrics { gate_count_total: 1, and_count: 0, or_count: 0, not_count: 1, signal_count: 1, depth: 1, dead_signals: 0, max_fan_in: 1, max_fan_out: 1, shared_signal_count: 0, aggregate_cost: 2 }
 0 1
 1 0
 == multiplexer_2_to_1
+blake3:c0902b3787ee2fa8d488590822af6aa0a376d517a7036eddcfad1c71c388bab9
 Metrics { gate_count_total: 4, and_count: 2, or_count: 1, not_count: 1, signal_count: 4, depth: 3, dead_signals: 0, max_fan_in: 2, max_fan_out: 2, shared_signal_count: 0, aggregate_cost: 7 }
 000 0
 100 1
@@ -23,6 +27,7 @@ Metrics { gate_count_total: 4, and_count: 2, or_count: 1, not_count: 1, signal_c
 011 1
 111 1
 == one_bit_full_adder
+blake3:8c4cc7d88685322bf1eb58005aa9b6992267e8e5396238e85e6d015c62557804
 Metrics { gate_count_total: 13, and_count: 6, or_count: 3, not_count: 4, signal_count: 13, depth: 6, dead_signals: 0, max_fan_in: 2, max_fan_out: 3, shared_signal_count: 1, aggregate_cost: 19 }
 000 00
 100 10
@@ -33,6 +38,7 @@ Metrics { gate_count_total: 13, and_count: 6, or_count: 3, not_count: 4, signal_
 011 01
 111 11
 == one_bit_full_adder_redundant
+blake3:02aa1bea758a13d795cfb458202c977c5ddff2aa7d39fc29b36ccb17ae304a4d
 Metrics { gate_count_total: 14, and_count: 6, or_count: 3, not_count: 5, signal_count: 14, depth: 6, dead_signals: 1, max_fan_in: 2, max_fan_out: 4, shared_signal_count: 1, aggregate_cost: 30 }
 000 00
 100 10
@@ -43,16 +49,19 @@ Metrics { gate_count_total: 14, and_count: 6, or_count: 3, not_count: 5, signal_
 011 01
 111 11
 == pass_through
+blake3:e06a9c33fd00144df2ac8fbbd9f19b3681d544029147a77176b64b6211fdb42d
 Metrics { gate_count_total: 0, and_count: 0, or_count: 0, not_count: 0, signal_count: 0, depth: 0, dead_signals: 0, max_fan_in: 0, max_fan_out: 1, shared_signal_count: 0, aggregate_cost: 0 }
 0 0
 1 1
 == two_input_and
+blake3:efef69e17ec1009f07c0cb17d1717e91bf530e11563e2171994af8bf4c74b9d8
 Metrics { gate_count_total: 1, and_count: 1, or_count: 0, not_count: 0, signal_count: 1, depth: 1, dead_signals: 0, max_fan_in: 2, max_fan_out: 1, shared_signal_count: 0, aggregate_cost: 2 }
 00 0
 10 0
 01 0
 11 1
 == two_input_or
+blake3:a7706bd0a9356b8b1b83c711ba528db79a19b0f5f0ef22f2bf51d9eb29faed94
 Metrics { gate_count_total: 1, and_count: 0, or_count: 1, not_count: 0, signal_count: 1, depth: 1, dead_signals: 0, max_fan_in: 2, max_fan_out: 1, shared_signal_count: 0, aggregate_cost: 2 }
 00 0
 10 1

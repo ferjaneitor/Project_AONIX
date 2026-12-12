@@ -11,7 +11,7 @@ antes de empezar la etapa indicada; el resto puede esperar.
 | D-4 | Fusionar `aonix-test` en `aonix-verify` | **Etapa 4** | Sí |
 | D-5 | Ranking por defecto | **Etapa 4** | Seguir la norma |
 | D-6 | Tests de integración por crate | — | Solo al tocar cada crate |
-| D-7 | Secciones opacas al reescribir `.aoncir` | **Etapa 3** | Conservar `[layout]`; descartar `[metrics]`/`[verification]` |
+| D-7 | Secciones opacas al reescribir `.aoncir` | — | **Aceptada y aplicada** el 2026-12-11: conservar `[layout]`; descartar `[metrics]`/`[verification]`/`[history]` |
 | D-8 | CI | — | **Aceptada y aplicada** el 2026-12-11: GitHub Actions |
 | D-9 | Estado de la documentación normativa | — | **Aplicada** el 2026-12-11: bloque de estado en cada documento |
 | D-12 | Qué hacer con `docs/21 §gates` (H-30) | — | Añadir la regla de un solo productor; quitar la excepción de la regla 5; aplicar la regla 8 o quitarla |

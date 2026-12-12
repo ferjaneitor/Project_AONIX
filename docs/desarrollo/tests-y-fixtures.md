@@ -1,6 +1,6 @@
 # Tests y fixtures
 
-Total: **252 tests** = 131 unitarios (dentro de cada crate) + 120 de
+Total: **267 tests** = 131 unitarios (dentro de cada crate) + 135 de
 integración (en `crates/aonix/tests/`) + 1 doctest, más 3 marcados `#[ignore]`
 (2 mediciones de rendimiento y la regeneración de la referencia).
 
@@ -23,12 +23,13 @@ integración (en `crates/aonix/tests/`) + 1 doctest, más 3 marcados `#[ignore]`
 | Archivo | Tests | Qué prueba |
 |---------|-------|------------|
 | `hermetic_core.rs` | 8 | Todo circuito construido se puede simular; grupos coherentes y conservados; cadenas largas |
+| `document.rs` | 8 | Meta y layout sobreviven a reescribir; hash real; reglas de `[meta]`; los ejemplos de docs/21 cargan |
 | `differential.rs` | 4 | 300 circuitos aleatorios contra un evaluador ingenuo; el verificador informa los fallos en orden |
 | `golden.rs` | 1 (+1 ignorado) | Tabla de verdad y métricas de cada fixture, iguales a las grabadas en `data/golden.txt` |
 | `adders.rs` | 3 | Sumadores generados de 1, 4 y 8 bits: ida y vuelta por texto y aritmética correcta |
 | `performance_baseline.rs` | 2 (ignorados) | Tiempos de la tabla exhaustiva y del optimizador (H-13) |
 | `parse_valid.rs` | 13 | Cada fixture válido se carga con la estructura esperada |
-| `parse_invalid.rs` | 15 | Cada fixture inválido falla con **la variante exacta** de `AonixError` |
+| `parse_invalid.rs` | 21 | Cada fixture inválido falla con **la variante exacta** de `AonixError` |
 | `validate_semantic.rs` | 11 | Reglas de grupos semánticos (A1–A7, B1–B2) |
 | `semantic_groups_model.rs` | 9 | Grupos en el modelo tipado |
 | `roundtrip.rs` | 15 | `parse(write(c))` es estructuralmente igual a `c` |
@@ -37,7 +38,7 @@ integración (en `crates/aonix/tests/`) + 1 doctest, más 3 marcados `#[ignore]`
 | `simulate_batch.rs` | 5 | Lotes y tabla de verdad exhaustiva |
 | `phase2_pipeline.rs` | 6 | Acciones → `finalize` → verificación; rechazo de XOR |
 | `phase3_evaluator.rs` | 4 | Métricas del full adder; orden canónico < redundante |
-| `phase4_memory.rs` | 1 | Ciclo completo de promoción, reemplazo, dedupe, rechazo e histórico |
+| `phase4_memory.rs` | 2 | Ciclo completo de promoción, reemplazo, dedupe, rechazo e histórico |
 | `phase5_testing.rs` | 5 | Suites combinadas, regresión, reproducibilidad |
 | `phase6_optimizer.rs` | 3 | Redundante → canónico; CSE; solo AND/OR/NOT |
 
@@ -84,10 +85,13 @@ comentario `#` que explica el motivo.
 | Referencias e identificadores | `dangling_signal`, `duplicate_identifier`, `gate_input_references_output_port` (C1), `gate_output_collides_with_port` (C2), `multiple_drivers`, `undriven_signal` |
 | Grupos semánticos | `group_duplicate_id`, `group_unknown_kind`, `group_member_not_found`, `group_width_mismatch`, `group_missing_bit_position`, `group_duplicate_bit_position`, `group_noncontiguous_bit_position`, `group_tag_inconsistency`, `group_undeclared_reference` |
 | Formato | `unknown_field`, `unsupported_format_version` |
+| `[meta]` | `meta_invalid_name`, `meta_reserved_name`, `meta_invalid_version`, `meta_invalid_status`, `meta_invalid_parameter`, `hash_mismatch` |
 
 ## Añadir un fixture
 
-1. Copiar uno parecido de `tests/data/` (o `tests/data/invalid/`).
+1. Copiar uno parecido de `tests/data/` (o `tests/data/invalid/`). Los válidos
+   declaran su hash real: tras editar uno, `aonix-cli hash <archivo>` (con
+   `hash_canonical = ""` mientras tanto) da el nuevo.
 2. Si es inválido, poner en la cabecera un comentario `#` con la regla que rompe.
 3. Añadir el test en el archivo de integración correspondiente:
    - válido → `parse_valid.rs` (y `simulate.rs` / `roundtrip.rs` si aplica);

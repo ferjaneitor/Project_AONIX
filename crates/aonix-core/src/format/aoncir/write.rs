@@ -4,19 +4,14 @@
 //! from the `Circuit`**:
 //!
 //! - `[format]` with the fixed `format_version = "1.0.0"`.
-//! - `[meta]` with neutral, deterministic placeholders. The `Circuit`
-//!   model does not transport `[meta]` (name/version/level are not part
-//!   of the technical truth of the graph), but the physical format
-//!   requires the section to re-parse. The round-trip therefore proves
-//!   **structural equivalence of the circuit**, not byte equality — which
-//!   is exactly the contract agreed for Sub-phase 1.D. This is not
-//!   "inventing" an opaque section: `[meta]` is mandatory format
-//!   scaffolding, unlike `[verification]`/`[metrics]`/`[layout]`/
-//!   `[history]`, which the writer never emits.
+//! - `[meta]`: the document's, with `hash_canonical` computed from the
+//!   circuit. [`write()`] has only a circuit and declares neutral placeholders.
 //! - `[[ports.inputs]]` / `[[ports.outputs]]` in the exact declared
 //!   order (the formal contract of the input/output vectors).
 //! - `[[semantic_groups]]` with identifier, kind, members, width.
 //! - `[[signals]]`, `[[gates]]`, `[[outputs]]`.
+//! - `[layout]`, when the document has one. `[verification]`, `[metrics]` and
+//!   `[history]` are never written (decision D-7).
 //!
 //! Gates are emitted in canonical deterministic order: ascending by gate
 //! identifier (the `Circuit` stores them in a `BTreeMap`, so iteration is
@@ -30,26 +25,47 @@
 //!   `"AND"`, `"OR"`, `"NOT"`.
 //! - No unknown fields and no opaque auxiliary sections.
 
+use std::collections::BTreeMap;
 use std::fmt::Write as _;
 
+use serde::Serialize;
+
 use crate::circuit_model::{Circuit, GateKind, Port, SignalReference};
+
+use super::document::CircuitDocument;
+use super::hash::hash_canonical;
+use super::schema::MetaSection;
 
 /// The format version every writer output declares.
 const WRITTEN_FORMAT_VERSION: &str = "1.0.0";
 
 /// Serializes a [`Circuit`] into a `.aoncir` TOML 1.0.0 string that the
-/// parser accepts and that re-parses to a structurally equivalent
-/// circuit.
+/// parser accepts and that re-parses to a structurally equivalent circuit.
+/// Use [`write_document`] to keep the meta and layout of a file.
 pub fn write(circuit: &Circuit) -> String {
+    render(&MetaSection::unnamed(), None, circuit)
+}
+
+/// Serializes a whole document. `[meta].hash_canonical` is computed from the
+/// circuit, whatever the document says.
+pub fn write_document(document: &CircuitDocument) -> String {
+    render(&document.meta, document.layout.as_ref(), &document.circuit)
+}
+
+fn render(meta: &MetaSection, layout: Option<&toml::Table>, circuit: &Circuit) -> String {
     let mut out = String::new();
     write_format(&mut out);
-    write_meta(&mut out);
+    write_meta(&mut out, meta, circuit);
     write_input_ports(&mut out, circuit);
     write_output_ports(&mut out, circuit);
     write_semantic_groups(&mut out, circuit);
     write_signals(&mut out, circuit);
     write_gates(&mut out, circuit);
     write_output_assignments(&mut out, circuit);
+    if let Some(layout) = layout {
+        let section = BTreeMap::from([("layout", layout)]);
+        out.push_str(&toml::to_string(&section).expect("[layout] was read from TOML"));
+    }
     out
 }
 
@@ -59,13 +75,18 @@ fn write_format(out: &mut String) {
     out.push_str("encoding = \"utf-8\"\n\n");
 }
 
-fn write_meta(out: &mut String) {
-    // Neutral, deterministic placeholders. The Circuit does not carry
-    // meta; these satisfy the mandatory format scaffolding only.
-    out.push_str("[meta]\n");
-    out.push_str("name = \"unnamed_circuit\"\n");
-    out.push_str("version = \"1.0.0\"\n");
-    out.push_str("level = 0\n\n");
+fn write_meta(out: &mut String, meta: &MetaSection, circuit: &Circuit) {
+    #[derive(Serialize)]
+    struct Section<'a> {
+        meta: &'a MetaSection,
+    }
+    let meta = MetaSection {
+        hash_canonical: Some(hash_canonical(circuit)),
+        ..meta.clone()
+    };
+    let section = Section { meta: &meta };
+    out.push_str(&toml::to_string(&section).expect("[meta] holds only TOML values"));
+    out.push('\n');
 }
 
 fn write_port(out: &mut String, header: &str, port: &Port) {

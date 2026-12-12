@@ -8,7 +8,7 @@ version        = "1.0.0"
 parameters     = { width = 2 }
 level          = 6
 task_id        = "bus_passthrough_two_bit"
-hash_canonical = "blake3:placeholder"
+hash_canonical = "blake3:6c60df9f93b28137b6534c69808d8fdd5ceb4fe444c501edba99e47ebb94aa0a"
 predecessor    = ""
 author         = "phase_1_c_seed"
 created_at     = "2026-05-15T00:00:00Z"
