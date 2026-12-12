@@ -44,10 +44,10 @@ pub mod memory {
 /// `aonix::testing` (not `aonix::test`, which would clash with the test
 /// attribute namespace in downstream code).
 pub mod testing {
-    pub use aonix_sim::{prng, SplitMix64};
+    pub use aonix_sim::{SplitMix64, prng};
     pub use aonix_verify::{
-        edge_cases, exhaustive, generators, random, run_recorded_suite, run_suite, suite,
-        RegressionSuite, SuiteConfig, SuiteError, SuiteReport, EXHAUSTIVE_LIMIT,
+        EXHAUSTIVE_LIMIT, RegressionSuite, SuiteConfig, SuiteError, SuiteReport, edge_cases,
+        exhaustive, generators, random, run_recorded_suite, run_suite, suite,
     };
 }
 

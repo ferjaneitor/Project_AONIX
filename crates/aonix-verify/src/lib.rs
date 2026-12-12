@@ -19,17 +19,17 @@
 //! [`verify_inputs`].
 
 pub mod generators;
-pub mod spec;
-pub mod suite;
 pub mod report;
 mod sequence;
+pub mod spec;
+pub mod suite;
 pub mod verify;
 
-pub use sequence::{MachineStep, SequenceOutcome, verify_sequence};
+pub use generators::{EXHAUSTIVE_LIMIT, edge_cases, exhaustive, random};
 pub use report::{Decision, FailingCase, Guarantee, VerificationReport, VerifyError};
-pub use spec::{Coverage, ReferenceFunction, Specification, SpecError, TruthTable};
-pub use generators::{edge_cases, exhaustive, random, EXHAUSTIVE_LIMIT};
+pub use sequence::{MachineStep, SequenceOutcome, verify_sequence};
+pub use spec::{Coverage, ReferenceFunction, SpecError, Specification, TruthTable};
 pub use suite::{
-    run_recorded_suite, run_suite, RegressionSuite, SuiteConfig, SuiteError, SuiteReport,
+    RegressionSuite, SuiteConfig, SuiteError, SuiteReport, run_recorded_suite, run_suite,
 };
-pub use verify::{certify, check, compare_behaviour, verify, verify_inputs, Verified};
+pub use verify::{Verified, certify, check, compare_behaviour, verify, verify_inputs};

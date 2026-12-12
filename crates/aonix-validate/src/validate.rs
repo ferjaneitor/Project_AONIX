@@ -22,7 +22,11 @@ pub enum ValidationError {
 
     /// Wrong number of inputs for the gate kind.
     #[error("invalid arity for {kind}: given {given}, expected {expected}")]
-    InvalidArity { kind: &'static str, given: usize, expected: &'static str },
+    InvalidArity {
+        kind: &'static str,
+        given: usize,
+        expected: &'static str,
+    },
 
     /// A gate input or output assignment references something that is
     /// neither an input port nor a declared signal.

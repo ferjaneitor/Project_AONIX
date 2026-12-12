@@ -9,14 +9,14 @@
 //! [`Circuit`]: crate::circuit_model::Circuit
 
 pub mod document;
+pub mod hash;
+pub mod parse;
 pub mod schema;
 pub mod validate;
-pub mod parse;
 pub mod write;
-pub mod hash;
 
 pub use document::{CircuitDocument, Temporal, Wire};
-pub use parse::{parse, parse_document, SUPPORTED_FORMAT_VERSION};
+pub use hash::{hash_canonical, hash_form};
+pub use parse::{SUPPORTED_FORMAT_VERSION, parse, parse_document};
 pub use schema::MetaSection;
 pub use write::{write, write_document};
-pub use hash::{hash_canonical, hash_form};

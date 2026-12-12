@@ -7,8 +7,8 @@
 use std::path::Path;
 
 use aonix::circuit_model::{
-    Circuit, CircuitBuilder, Gate, GateIdentifier, GateKind, Port, PortIdentifier, PortRole, Signal,
-    SignalIdentifier, SignalReference,
+    Circuit, CircuitBuilder, Gate, GateIdentifier, GateKind, Port, PortIdentifier, PortRole,
+    Signal, SignalIdentifier, SignalReference,
 };
 use aonix::format::aoncir::{hash_canonical, parse};
 use aonix::opt::optimize;
@@ -29,7 +29,10 @@ fn redundant_full_adder_optimizes_to_canonical() {
 
     let report = optimize(&redundant).expect("optimize succeeds");
 
-    assert!(report.improved, "removing the dead gate is a strict improvement");
+    assert!(
+        report.improved,
+        "removing the dead gate is a strict improvement"
+    );
     assert_eq!(report.metrics_final.gate_count_total, 13);
     assert_eq!(report.metrics_final.dead_signals, 0);
     // Dropping the dead gate + signal yields exactly the canonical adder.
@@ -55,14 +58,42 @@ fn optimization_produces_only_and_or_not() {
 fn common_subexpression_is_merged() {
     // out1 = AND(a,b); out2 = AND(a,b) — two identical subexpressions.
     let mut builder = CircuitBuilder::new();
-    let input = |name: &str| Port::new(PortIdentifier::new(name).unwrap(), PortRole::Input, None, None, None);
-    let output = |name: &str| Port::new(PortIdentifier::new(name).unwrap(), PortRole::Output, None, None, None);
+    let input = |name: &str| {
+        Port::new(
+            PortIdentifier::new(name).unwrap(),
+            PortRole::Input,
+            None,
+            None,
+            None,
+        )
+    };
+    let output = |name: &str| {
+        Port::new(
+            PortIdentifier::new(name).unwrap(),
+            PortRole::Output,
+            None,
+            None,
+            None,
+        )
+    };
     builder.add_input_port(input("a")).unwrap();
     builder.add_input_port(input("b")).unwrap();
     builder.add_output_port(output("out_one")).unwrap();
     builder.add_output_port(output("out_two")).unwrap();
-    builder.add_signal(Signal::new(SignalIdentifier::new("first").unwrap(), None, None)).unwrap();
-    builder.add_signal(Signal::new(SignalIdentifier::new("second").unwrap(), None, None)).unwrap();
+    builder
+        .add_signal(Signal::new(
+            SignalIdentifier::new("first").unwrap(),
+            None,
+            None,
+        ))
+        .unwrap();
+    builder
+        .add_signal(Signal::new(
+            SignalIdentifier::new("second").unwrap(),
+            None,
+            None,
+        ))
+        .unwrap();
     let and = |id: &str, out: &str| {
         Gate::new(
             GateIdentifier::new(id).unwrap(),
@@ -78,15 +109,24 @@ fn common_subexpression_is_merged() {
     builder.add_gate(and("g_first", "first")).unwrap();
     builder.add_gate(and("g_second", "second")).unwrap();
     builder
-        .assign_output(PortIdentifier::new("out_one").unwrap(), SignalReference::InternalSignal(SignalIdentifier::new("first").unwrap()))
+        .assign_output(
+            PortIdentifier::new("out_one").unwrap(),
+            SignalReference::InternalSignal(SignalIdentifier::new("first").unwrap()),
+        )
         .unwrap();
     builder
-        .assign_output(PortIdentifier::new("out_two").unwrap(), SignalReference::InternalSignal(SignalIdentifier::new("second").unwrap()))
+        .assign_output(
+            PortIdentifier::new("out_two").unwrap(),
+            SignalReference::InternalSignal(SignalIdentifier::new("second").unwrap()),
+        )
         .unwrap();
     let circuit = builder.finish().unwrap();
 
     let report = optimize(&circuit).expect("optimize succeeds");
     assert!(report.improved);
     assert_eq!(report.metrics_initial.gate_count_total, 2);
-    assert_eq!(report.metrics_final.gate_count_total, 1, "the duplicate AND is merged by CSE");
+    assert_eq!(
+        report.metrics_final.gate_count_total, 1,
+        "the duplicate AND is merged by CSE"
+    );
 }

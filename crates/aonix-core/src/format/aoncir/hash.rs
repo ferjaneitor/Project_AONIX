@@ -94,8 +94,15 @@ pub(crate) fn canonical_serialization(circuit: &Circuit) -> String {
             out,
             "S|{}|{}|{}",
             signal.identifier.as_str(),
-            signal.semantic_tag.map(|tag| tag.canonical_name()).unwrap_or(""),
-            signal.group.as_ref().map(|group| group.as_str()).unwrap_or("")
+            signal
+                .semantic_tag
+                .map(|tag| tag.canonical_name())
+                .unwrap_or(""),
+            signal
+                .group
+                .as_ref()
+                .map(|group| group.as_str())
+                .unwrap_or("")
         );
     }
 
@@ -135,9 +142,16 @@ fn write_port_line(out: &mut String, port: &Port) {
         out,
         "P|{}|{}|{}|{}",
         port.identifier.as_str(),
-        port.semantic_tag.map(|tag| tag.canonical_name()).unwrap_or(""),
-        port.group.as_ref().map(|group| group.as_str()).unwrap_or(""),
-        port.bit_position.map(|position| position.to_string()).unwrap_or_default()
+        port.semantic_tag
+            .map(|tag| tag.canonical_name())
+            .unwrap_or(""),
+        port.group
+            .as_ref()
+            .map(|group| group.as_str())
+            .unwrap_or(""),
+        port.bit_position
+            .map(|position| position.to_string())
+            .unwrap_or_default()
     );
 }
 
@@ -191,8 +205,15 @@ pub fn hash_form(circuit: &Circuit) -> String {
         let node = label(&format!(
             "{}|{}|{}|{}|{}",
             gate_kind_name(gate.kind),
-            signal.semantic_tag.map(|tag| tag.canonical_name()).unwrap_or(""),
-            signal.group.as_ref().map(|group| group.as_str()).unwrap_or(""),
+            signal
+                .semantic_tag
+                .map(|tag| tag.canonical_name())
+                .unwrap_or(""),
+            signal
+                .group
+                .as_ref()
+                .map(|group| group.as_str())
+                .unwrap_or(""),
             netlist.fan_out()[inputs + position],
             operands.join(",")
         ));
@@ -215,7 +236,12 @@ pub fn hash_form(circuit: &Circuit) -> String {
     let mut idle: Vec<&str> = circuit
         .signals()
         .filter(|signal| !signal_labels.contains_key(signal.identifier.as_str()))
-        .map(|signal| signal.semantic_tag.map(|tag| tag.canonical_name()).unwrap_or(""))
+        .map(|signal| {
+            signal
+                .semantic_tag
+                .map(|tag| tag.canonical_name())
+                .unwrap_or("")
+        })
         .collect();
     idle.sort_unstable();
     let _ = writeln!(form, "idle {}", idle.join(","));

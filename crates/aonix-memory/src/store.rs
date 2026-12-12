@@ -6,10 +6,10 @@ use std::path::{Path, PathBuf};
 
 use aonix_core::circuit_model::{AonixError, Circuit};
 use aonix_core::format::aoncir::{
-    hash_canonical, hash_form, parse, parse_document, write_document, CircuitDocument,
+    CircuitDocument, hash_canonical, hash_form, parse, parse_document, write_document,
 };
-use aonix_eval::{evaluate, is_strictly_better, Criterion, DEFAULT_RANKING};
-use aonix_verify::{verify, Specification, Verified, VerifyError};
+use aonix_eval::{Criterion, DEFAULT_RANKING, evaluate, is_strictly_better};
+use aonix_verify::{Specification, Verified, VerifyError, verify};
 use thiserror::Error;
 
 /// Identity of a circuit family member: a canonical `name` plus a
@@ -24,7 +24,10 @@ pub struct CircuitKey {
 impl CircuitKey {
     /// Builds a key, validating that both tokens are filesystem-safe
     /// (`[a-z0-9_]`, non-empty) so they cannot escape the store root.
-    pub fn new(name: impl Into<String>, parameters: impl Into<String>) -> Result<Self, MemoryError> {
+    pub fn new(
+        name: impl Into<String>,
+        parameters: impl Into<String>,
+    ) -> Result<Self, MemoryError> {
         let name = name.into();
         let parameters = parameters.into();
         validate_token(&name)?;
@@ -53,17 +56,29 @@ pub enum PromotionOutcome {
     /// No prior active version existed; the candidate became active.
     InstalledFirst { hash: String },
     /// The candidate strictly improved on the incumbent, which was archived.
-    Replaced { new_hash: String, archived_hash: String },
+    Replaced {
+        new_hash: String,
+        archived_hash: String,
+    },
     /// The candidate is structurally identical to the active version
     /// (same canonical hash); nothing changed (dedup).
     AlreadyActive { hash: String },
     /// The candidate did not strictly improve on the active version; it was
     /// recorded in experimental memory and the active version kept.
-    RejectedNotBetter { candidate_hash: String, active_hash: String },
+    RejectedNotBetter {
+        candidate_hash: String,
+        active_hash: String,
+    },
     /// The official version has no dead signals (`docs/13` rule 26).
-    RejectedDeadSignals { candidate_hash: String, dead_signals: usize },
+    RejectedDeadSignals {
+        candidate_hash: String,
+        dead_signals: usize,
+    },
     /// The ports differ from the official version's.
-    RejectedInterfaceMismatch { candidate_hash: String, active_hash: String },
+    RejectedInterfaceMismatch {
+        candidate_hash: String,
+        active_hash: String,
+    },
     /// The candidate computes something else than the official version.
     RejectedRegression {
         candidate_hash: String,
@@ -190,7 +205,9 @@ impl MemoryStore {
         // file in atomically.
         active.meta.status = Some("historical".to_string());
         write_if_absent(
-            &self.history_dir(key).join(format!("{}.aoncir", hex_part(&active_hash))),
+            &self
+                .history_dir(key)
+                .join(format!("{}.aoncir", hex_part(&active_hash))),
             &write_document(&active),
         )?;
         self.install(key, verified.document(), Some(active_hash.clone()))?;
@@ -235,7 +252,9 @@ impl MemoryStore {
     ) -> Result<(), MemoryError> {
         let mut document = document.clone();
         document.meta.status = Some("experimental".to_string());
-        let path = self.experimental_dir(key).join(format!("{}.aoncir", hex_part(hash)));
+        let path = self
+            .experimental_dir(key)
+            .join(format!("{}.aoncir", hex_part(hash)));
         write_if_absent(&path, &write_document(&document))?;
         Ok(())
     }
@@ -261,7 +280,11 @@ impl MemoryStore {
 
     /// Recovers an archived circuit by its hash-hex, if present (`docs/19`
     /// §"Cualquier versión histórica puede consultarse").
-    pub fn historical(&self, key: &CircuitKey, hash_hex: &str) -> Result<Option<Circuit>, MemoryError> {
+    pub fn historical(
+        &self,
+        key: &CircuitKey,
+        hash_hex: &str,
+    ) -> Result<Option<Circuit>, MemoryError> {
         // Only a hash: the argument becomes part of a path.
         let is_hex = |byte: u8| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte);
         if hash_hex.len() != 64 || !hash_hex.bytes().all(is_hex) {
@@ -298,7 +321,10 @@ impl MemoryStore {
                     continue;
                 }
                 let parameters = param_entry.file_name().to_string_lossy().into_owned();
-                keys.push(CircuitKey { name: name.clone(), parameters });
+                keys.push(CircuitKey {
+                    name: name.clone(),
+                    parameters,
+                });
             }
         }
         keys.sort();
@@ -329,9 +355,9 @@ impl MemoryStore {
 
 fn validate_token(token: &str) -> Result<(), MemoryError> {
     if token.is_empty()
-        || !token
-            .chars()
-            .all(|character| character.is_ascii_lowercase() || character.is_ascii_digit() || character == '_')
+        || !token.chars().all(|character| {
+            character.is_ascii_lowercase() || character.is_ascii_digit() || character == '_'
+        })
     {
         return Err(MemoryError::InvalidKey {
             detail: format!("token {token:?} must be non-empty and match [a-z0-9_]"),
@@ -458,7 +484,10 @@ mod tests {
         let key = CircuitKey::simple("inverter").unwrap();
         store.promote(&key, &proof(inverter(1))).unwrap();
         let outcome = store.promote(&key, &proof(inverter(3))).unwrap();
-        assert!(matches!(outcome, PromotionOutcome::RejectedNotBetter { .. }));
+        assert!(matches!(
+            outcome,
+            PromotionOutcome::RejectedNotBetter { .. }
+        ));
         // Active is unchanged (still the lean inverter).
         let active_hash = store.active_hash(&key).unwrap().unwrap();
         assert_eq!(active_hash, hash_canonical(&inverter(1)));
@@ -543,7 +572,10 @@ mod tests {
         let key = CircuitKey::simple("inverter").unwrap();
         for hex in ["../../secret", "abc", &"F".repeat(64)] {
             assert!(
-                matches!(store.historical(&key, hex), Err(MemoryError::InvalidHash { .. })),
+                matches!(
+                    store.historical(&key, hex),
+                    Err(MemoryError::InvalidHash { .. })
+                ),
                 "{hex}"
             );
         }
@@ -562,9 +594,10 @@ mod tests {
             .unwrap();
         let keys = store.list().unwrap();
         assert_eq!(keys.len(), 2);
-        assert!(keys
-            .iter()
-            .any(|k| k.name() == "adder" && k.parameters() == "w1"));
+        assert!(
+            keys.iter()
+                .any(|k| k.name() == "adder" && k.parameters() == "w1")
+        );
     }
 
     #[test]

@@ -9,7 +9,7 @@
 //! invariants are not negotiable).
 
 use crate::circuit_model::error::{AonixError, AonixResult};
-use crate::circuit_model::port::{validate_snake_case_identifier, PortIdentifier};
+use crate::circuit_model::port::{PortIdentifier, validate_snake_case_identifier};
 use crate::circuit_model::signal::SignalIdentifier;
 
 /// Kind of primitive gate. **Closed set**: AND, OR, NOT.
@@ -281,10 +281,7 @@ mod tests {
             vec![],
             make_signal("intermediate"),
         );
-        assert!(matches!(
-            result,
-            Err(AonixError::InvalidGateArity { .. })
-        ));
+        assert!(matches!(result, Err(AonixError::InvalidGateArity { .. })));
     }
 
     #[test]
@@ -295,10 +292,7 @@ mod tests {
             vec![make_port_ref("operand_a"), make_port_ref("operand_b")],
             make_signal("intermediate"),
         );
-        assert!(matches!(
-            result,
-            Err(AonixError::InvalidGateArity { .. })
-        ));
+        assert!(matches!(result, Err(AonixError::InvalidGateArity { .. })));
     }
 
     #[test]
@@ -309,10 +303,7 @@ mod tests {
             vec![make_port_ref("operand_a")],
             make_signal("intermediate"),
         );
-        assert!(matches!(
-            result,
-            Err(AonixError::InvalidGateArity { .. })
-        ));
+        assert!(matches!(result, Err(AonixError::InvalidGateArity { .. })));
     }
 
     #[test]
@@ -323,10 +314,7 @@ mod tests {
             vec![make_port_ref("operand_a")],
             make_signal("intermediate"),
         );
-        assert!(matches!(
-            result,
-            Err(AonixError::InvalidGateArity { .. })
-        ));
+        assert!(matches!(result, Err(AonixError::InvalidGateArity { .. })));
     }
 
     #[test]
@@ -420,10 +408,7 @@ mod tests {
             ],
             make_signal("quad_and_output"),
         );
-        assert!(matches!(
-            result,
-            Err(AonixError::InvalidGateArity { .. })
-        ));
+        assert!(matches!(result, Err(AonixError::InvalidGateArity { .. })));
     }
 
     #[test]
@@ -439,10 +424,7 @@ mod tests {
             ],
             make_signal("quad_or_output"),
         );
-        assert!(matches!(
-            result,
-            Err(AonixError::InvalidGateArity { .. })
-        ));
+        assert!(matches!(result, Err(AonixError::InvalidGateArity { .. })));
     }
 
     #[test]
@@ -453,10 +435,7 @@ mod tests {
             vec![],
             make_signal("empty_and_output"),
         );
-        assert!(matches!(
-            result,
-            Err(AonixError::InvalidGateArity { .. })
-        ));
+        assert!(matches!(result, Err(AonixError::InvalidGateArity { .. })));
     }
 
     #[test]
@@ -467,10 +446,7 @@ mod tests {
             vec![],
             make_signal("empty_or_output"),
         );
-        assert!(matches!(
-            result,
-            Err(AonixError::InvalidGateArity { .. })
-        ));
+        assert!(matches!(result, Err(AonixError::InvalidGateArity { .. })));
     }
 
     #[test]

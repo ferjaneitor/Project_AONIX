@@ -129,8 +129,14 @@ mod tests {
         low.max_fan_out = 2;
         let mut high = metrics(5, 3, 0, 2);
         high.max_fan_out = 5;
-        assert_eq!(compare(&low, &high, &[Criterion::FanOutMax]), Ordering::Less);
-        assert_eq!(compare(&high, &low, &[Criterion::FanOutMax]), Ordering::Greater);
+        assert_eq!(
+            compare(&low, &high, &[Criterion::FanOutMax]),
+            Ordering::Less
+        );
+        assert_eq!(
+            compare(&high, &low, &[Criterion::FanOutMax]),
+            Ordering::Greater
+        );
     }
 
     #[test]

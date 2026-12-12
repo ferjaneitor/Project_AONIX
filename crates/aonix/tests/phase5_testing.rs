@@ -8,7 +8,7 @@ use std::path::Path;
 
 use aonix::circuit_model::Circuit;
 use aonix::format::aoncir;
-use aonix::testing::{run_suite, RegressionSuite, SuiteConfig};
+use aonix::testing::{RegressionSuite, SuiteConfig, run_suite};
 use aonix::verify::{Decision, ReferenceFunction, Specification};
 
 fn load_aoncir(file_name: &str) -> Circuit {
@@ -16,17 +16,21 @@ fn load_aoncir(file_name: &str) -> Circuit {
         .join("tests")
         .join("data")
         .join(file_name);
-    let raw = std::fs::read_to_string(&path)
-        .unwrap_or_else(|error| panic!("read {path:?}: {error}"));
+    let raw =
+        std::fs::read_to_string(&path).unwrap_or_else(|error| panic!("read {path:?}: {error}"));
     aoncir::parse(&raw).unwrap_or_else(|error| panic!("parse {file_name}: {error}"))
 }
 
 fn and_spec() -> Specification {
-    Specification::ReferenceFunction(ReferenceFunction::new(2, 1, |input| vec![input[0] && input[1]]))
+    Specification::ReferenceFunction(ReferenceFunction::new(2, 1, |input| {
+        vec![input[0] && input[1]]
+    }))
 }
 
 fn or_spec() -> Specification {
-    Specification::ReferenceFunction(ReferenceFunction::new(2, 1, |input| vec![input[0] || input[1]]))
+    Specification::ReferenceFunction(ReferenceFunction::new(2, 1, |input| {
+        vec![input[0] || input[1]]
+    }))
 }
 
 #[test]
@@ -35,7 +39,12 @@ fn correct_circuit_passes_combined_suite() {
     let report = run_suite(&circuit, &and_spec(), &SuiteConfig::default()).unwrap();
     assert_eq!(report.decision, Decision::Pass);
     // 2 inputs ⇒ exhaustive feasible; the run includes the exhaustive suite.
-    assert!(report.breakdown.iter().any(|(name, _)| *name == "exhaustive"));
+    assert!(
+        report
+            .breakdown
+            .iter()
+            .any(|(name, _)| *name == "exhaustive")
+    );
     assert_eq!(report.total_cases, 4);
 }
 
@@ -57,8 +66,18 @@ fn wrong_circuit_fails_with_specific_cases() {
     let report = run_suite(&circuit, &or_spec(), &SuiteConfig::default()).unwrap();
     assert_eq!(report.decision, Decision::Fail);
     // AND differs from OR exactly on (0,1) and (1,0).
-    assert!(report.failing_cases.iter().any(|c| c.input == vec![false, true]));
-    assert!(report.failing_cases.iter().any(|c| c.input == vec![true, false]));
+    assert!(
+        report
+            .failing_cases
+            .iter()
+            .any(|c| c.input == vec![false, true])
+    );
+    assert!(
+        report
+            .failing_cases
+            .iter()
+            .any(|c| c.input == vec![true, false])
+    );
 }
 
 #[test]
@@ -85,7 +104,12 @@ fn recorded_regression_reappears_in_later_runs() {
     let second = run_suite(&circuit, &or_spec(), &regression_only).unwrap();
     assert_eq!(second.decision, Decision::Fail);
     assert_eq!(second.total_cases, regression.len());
-    assert!(second.breakdown.iter().any(|(name, _)| *name == "regression"));
+    assert!(
+        second
+            .breakdown
+            .iter()
+            .any(|(name, _)| *name == "regression")
+    );
 }
 
 #[test]

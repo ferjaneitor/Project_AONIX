@@ -8,20 +8,20 @@
 //! enum with exactly three variants. No external code, and no parser, can
 //! introduce a new primitive without modifying this module.
 
-pub mod error;
-pub mod value;
-pub mod port;
-pub mod signal;
-pub mod gate;
-pub mod semantic_group;
 pub mod circuit;
+pub mod error;
+pub mod gate;
+pub mod port;
+pub mod semantic_group;
+pub mod signal;
+pub mod value;
 
+pub use circuit::{Circuit, CircuitBuilder};
 pub use error::{AonixError, AonixResult};
-pub use value::{Bit, InputVector, OutputVector};
-pub use port::{GroupIdentifier, Port, PortIdentifier, PortRole, SemanticTag};
-pub use signal::{Signal, SignalIdentifier};
 pub use gate::{Gate, GateIdentifier, GateKind, SignalReference};
+pub use port::{GroupIdentifier, Port, PortIdentifier, PortRole, SemanticTag};
 pub use semantic_group::{
     SemanticGroup, SemanticGroupIdentifier, SemanticGroupKind, SemanticGroupMember,
 };
-pub use circuit::{Circuit, CircuitBuilder};
+pub use signal::{Signal, SignalIdentifier};
+pub use value::{Bit, InputVector, OutputVector};

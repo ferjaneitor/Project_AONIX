@@ -73,22 +73,28 @@ fn is_grouped(circuit: &Circuit, signal: &SignalIdentifier) -> bool {
 /// belongs to no group (whose member must keep its driver) and its tag, if it
 /// has one, is also on `by` (`docs/24` §U.3).
 fn may_replace(circuit: &Circuit, removed: &SignalIdentifier, by: &SignalReference) -> bool {
-    let tag = circuit.signal(removed).and_then(|signal| signal.semantic_tag);
+    let tag = circuit
+        .signal(removed)
+        .and_then(|signal| signal.semantic_tag);
     let replacement_tag = match by {
         SignalReference::Port(port) => circuit
             .inputs_in_order()
             .iter()
             .find(|input| &input.identifier == port)
             .and_then(|input| input.semantic_tag),
-        SignalReference::InternalSignal(signal) => {
-            circuit.signal(signal).and_then(|signal| signal.semantic_tag)
-        }
+        SignalReference::InternalSignal(signal) => circuit
+            .signal(signal)
+            .and_then(|signal| signal.semantic_tag),
     };
     !is_grouped(circuit, removed) && (tag.is_none() || tag == replacement_tag)
 }
 
 /// `circuit` without `gate`, with whatever read its output reading `by`.
-fn replace(circuit: &Circuit, gate: &Gate, by: &SignalReference) -> Result<Option<Circuit>, OptError> {
+fn replace(
+    circuit: &Circuit,
+    gate: &Gate,
+    by: &SignalReference,
+) -> Result<Option<Circuit>, OptError> {
     let mut builder = CircuitBuilder::from_circuit(circuit);
     builder.redirect(gate.output(), by);
     builder.remove_gate(gate.identifier());

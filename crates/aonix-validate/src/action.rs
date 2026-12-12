@@ -71,10 +71,11 @@ impl Action {
         inputs: Vec<String>,
         output: impl Into<String>,
     ) -> Result<Action, ValidationError> {
-        let kind = GateKind::from_canonical_name(kind_name)
-            .map_err(|_| ValidationError::ForbiddenGateKind {
+        let kind = GateKind::from_canonical_name(kind_name).map_err(|_| {
+            ValidationError::ForbiddenGateKind {
                 kind: kind_name.to_string(),
-            })?;
+            }
+        })?;
         Ok(Action::CreateGate {
             id: id.into(),
             kind,

@@ -16,8 +16,8 @@
 //! fan-out.
 //! Ties favour the incumbent (`docs/19`): see [`is_strictly_better`].
 
-pub mod metrics;
 pub mod compare;
+pub mod metrics;
 
-pub use compare::{compare, default_compare, is_strictly_better, Criterion, DEFAULT_RANKING};
-pub use metrics::{evaluate, evaluate_with_weights, CostWeights, Metrics};
+pub use compare::{Criterion, DEFAULT_RANKING, compare, default_compare, is_strictly_better};
+pub use metrics::{CostWeights, Metrics, evaluate, evaluate_with_weights};

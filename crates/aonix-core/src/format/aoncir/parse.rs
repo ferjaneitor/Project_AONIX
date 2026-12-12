@@ -21,15 +21,14 @@ use std::collections::HashSet;
 use crate::circuit_model::{
     AonixError, AonixResult, Circuit, CircuitBuilder, Gate, GateIdentifier, GateKind,
     GroupIdentifier, Port, PortIdentifier, PortRole, SemanticGroup, SemanticGroupIdentifier,
-    SemanticGroupKind, SemanticGroupMember, SemanticTag, Signal, SignalIdentifier,
-    SignalReference,
+    SemanticGroupKind, SemanticGroupMember, SemanticTag, Signal, SignalIdentifier, SignalReference,
 };
 
 use super::document::{CircuitDocument, Temporal};
 use super::hash::hash_canonical;
 use super::schema::{
-    AoncirDocument, GateEntry, MetaSection, OutputAssignmentEntry, PortEntry,
-    SemanticGroupEntry, SignalEntry,
+    AoncirDocument, GateEntry, MetaSection, OutputAssignmentEntry, PortEntry, SemanticGroupEntry,
+    SignalEntry,
 };
 
 /// The only `format_version` accepted by the Phase 1 parser.
@@ -123,9 +122,8 @@ fn check_level_rules(meta: &MetaSection, circuit: &Circuit) -> AonixResult<()> {
 
 /// Each wire goes from an output port to an input port no other wire drives.
 fn validate_wires(temporal: &Temporal, circuit: &Circuit) -> AonixResult<()> {
-    let named = |ports: &[Port], name: &str| {
-        ports.iter().any(|port| port.identifier.as_str() == name)
-    };
+    let named =
+        |ports: &[Port], name: &str| ports.iter().any(|port| port.identifier.as_str() == name);
     let mut driven = HashSet::new();
     for (from, to) in temporal.wires() {
         let detail = if !named(circuit.outputs_in_order(), from) {
@@ -259,8 +257,7 @@ fn build_output_assignment(
     known_signal_ids: &HashSet<&str>,
 ) -> AonixResult<(PortIdentifier, SignalReference)> {
     let port = PortIdentifier::new(entry.port.clone())?;
-    let source =
-        resolve_signal_reference(&entry.source, known_input_port_names, known_signal_ids)?;
+    let source = resolve_signal_reference(&entry.source, known_input_port_names, known_signal_ids)?;
     Ok((port, source))
 }
 
@@ -270,7 +267,9 @@ fn resolve_signal_reference(
     known_signal_ids: &HashSet<&str>,
 ) -> AonixResult<SignalReference> {
     if known_input_port_names.contains(name) {
-        Ok(SignalReference::Port(PortIdentifier::new(name.to_string())?))
+        Ok(SignalReference::Port(PortIdentifier::new(
+            name.to_string(),
+        )?))
     } else if known_signal_ids.contains(name) {
         Ok(SignalReference::InternalSignal(SignalIdentifier::new(
             name.to_string(),
@@ -336,10 +335,7 @@ mod tests {
     #[test]
     fn parse_optional_semantic_tag_rejects_unknown() {
         let result = parse_optional_semantic_tag("ghost_tag");
-        assert!(matches!(
-            result,
-            Err(AonixError::UnknownSemanticTag { .. })
-        ));
+        assert!(matches!(result, Err(AonixError::UnknownSemanticTag { .. })));
     }
 
     #[test]
@@ -350,8 +346,7 @@ mod tests {
 
     #[test]
     fn parse_optional_group_returns_some_for_valid_identifier() {
-        let result =
-            parse_optional_group("operand_a_bus").expect("valid identifier");
+        let result = parse_optional_group("operand_a_bus").expect("valid identifier");
         assert!(result.is_some());
     }
 }

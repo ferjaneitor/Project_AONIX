@@ -23,7 +23,7 @@ use std::collections::{BTreeMap, BTreeSet, HashSet};
 use crate::circuit_model::error::{AonixError, AonixResult};
 use crate::circuit_model::gate::{Gate, GateIdentifier, SignalReference};
 use crate::circuit_model::port::{Port, PortIdentifier, PortRole};
-use crate::circuit_model::semantic_group::{validate_groups, SemanticGroup};
+use crate::circuit_model::semantic_group::{SemanticGroup, validate_groups};
 use crate::circuit_model::signal::{Signal, SignalIdentifier};
 
 /// Immutable circuit ready for simulation, verification, evaluation,
@@ -489,7 +489,11 @@ mod tests {
     }
 
     fn make_signal(name: &str) -> Signal {
-        Signal::new(SignalIdentifier::new(name).expect("valid signal id"), None, None)
+        Signal::new(
+            SignalIdentifier::new(name).expect("valid signal id"),
+            None,
+            None,
+        )
     }
 
     fn make_signal_reference_for_port(name: &str) -> SignalReference {
@@ -527,8 +531,14 @@ mod tests {
         assert_eq!(circuit.output_count(), 1);
         assert_eq!(circuit.signal_count(), 1);
         assert_eq!(circuit.gate_count(), 1);
-        assert_eq!(circuit.inputs_in_order()[0].identifier.as_str(), "data_input");
-        assert_eq!(circuit.outputs_in_order()[0].identifier.as_str(), "data_output");
+        assert_eq!(
+            circuit.inputs_in_order()[0].identifier.as_str(),
+            "data_input"
+        );
+        assert_eq!(
+            circuit.outputs_in_order()[0].identifier.as_str(),
+            "data_output"
+        );
     }
 
     #[test]
@@ -538,10 +548,7 @@ mod tests {
             .add_input_port(make_input_port("data_input", None))
             .expect("valid");
         let result = builder.finish();
-        assert!(matches!(
-            result,
-            Err(AonixError::RequiredListEmpty { .. })
-        ));
+        assert!(matches!(result, Err(AonixError::RequiredListEmpty { .. })));
     }
 
     #[test]
@@ -683,12 +690,8 @@ mod tests {
         builder
             .add_output_port(make_output_port("dummy_output", None))
             .expect("valid");
-        builder
-            .add_signal(make_signal("alpha_out"))
-            .expect("valid");
-        builder
-            .add_signal(make_signal("beta_out"))
-            .expect("valid");
+        builder.add_signal(make_signal("alpha_out")).expect("valid");
+        builder.add_signal(make_signal("beta_out")).expect("valid");
         let gate_alpha = Gate::new(
             GateIdentifier::new("g_alpha").expect("valid"),
             GateKind::And,

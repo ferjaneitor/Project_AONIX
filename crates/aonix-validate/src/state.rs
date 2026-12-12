@@ -128,7 +128,10 @@ impl BuildState {
     }
     fn signal_is_consumed(&self, signal: &str) -> bool {
         self.readers.contains_key(signal)
-            || self.assignments.values().any(|source| source.as_str() == signal)
+            || self
+                .assignments
+                .values()
+                .any(|source| source.as_str() == signal)
     }
 
     /// Whether some input of a new gate driving `output` already depends on it.
@@ -234,7 +237,9 @@ impl BuildState {
             }
             Action::DeleteSignal { id } => {
                 if !self.is_signal(id) {
-                    return Err(ValidationError::UndefinedReference { reference: id.clone() });
+                    return Err(ValidationError::UndefinedReference {
+                        reference: id.clone(),
+                    });
                 }
                 if self.signal_is_produced(id) || self.signal_is_consumed(id) {
                     return Err(ValidationError::SignalNotDead { id: id.clone() });
@@ -440,11 +445,9 @@ impl BuildState {
         if has_source && has_unassigned_output {
             kinds.push(ActionKind::AssignOutput);
         }
-        if self
-            .signals
-            .iter()
-            .any(|signal| !self.signal_is_produced(&signal.id) && !self.signal_is_consumed(&signal.id))
-        {
+        if self.signals.iter().any(|signal| {
+            !self.signal_is_produced(&signal.id) && !self.signal_is_consumed(&signal.id)
+        }) {
             kinds.push(ActionKind::DeleteSignal);
         }
         if self
@@ -494,7 +497,10 @@ impl BuildState {
             builder.add_gate(gate)?;
         }
         for (port, source) in &self.assignments {
-            builder.assign_output(PortIdentifier::new(port.clone())?, self.resolve_reference(source)?)?;
+            builder.assign_output(
+                PortIdentifier::new(port.clone())?,
+                self.resolve_reference(source)?,
+            )?;
         }
         for group in &self.semantic_groups {
             builder.add_semantic_group(group.clone());
@@ -504,7 +510,9 @@ impl BuildState {
 
     fn resolve_reference(&self, name: &str) -> AonixResult<SignalReference> {
         if self.is_input_port(name) {
-            Ok(SignalReference::Port(PortIdentifier::new(name.to_string())?))
+            Ok(SignalReference::Port(PortIdentifier::new(
+                name.to_string(),
+            )?))
         } else {
             Ok(SignalReference::InternalSignal(SignalIdentifier::new(
                 name.to_string(),
@@ -563,13 +571,29 @@ mod tests {
     use aonix_core::circuit_model::{GateKind, Port, PortIdentifier, PortRole};
 
     fn input_port(name: &str) -> Port {
-        Port::new(PortIdentifier::new(name).expect("id"), PortRole::Input, None, None, None)
+        Port::new(
+            PortIdentifier::new(name).expect("id"),
+            PortRole::Input,
+            None,
+            None,
+            None,
+        )
     }
     fn output_port(name: &str) -> Port {
-        Port::new(PortIdentifier::new(name).expect("id"), PortRole::Output, None, None, None)
+        Port::new(
+            PortIdentifier::new(name).expect("id"),
+            PortRole::Output,
+            None,
+            None,
+            None,
+        )
     }
     fn declare(id: &str) -> Action {
-        Action::DeclareSignal { id: id.to_string(), semantic_tag: None, group: None }
+        Action::DeclareSignal {
+            id: id.to_string(),
+            semantic_tag: None,
+            group: None,
+        }
     }
     fn state_one_in_one_out() -> BuildState {
         BuildState::new(vec![input_port("operand_a")], vec![output_port("result")])
@@ -580,14 +604,19 @@ mod tests {
         let mut state = state_one_in_one_out();
         state.apply(&declare("intermediate")).expect("first ok");
         let result = state.validate(&declare("intermediate"));
-        assert!(matches!(result, Err(ValidationError::DuplicateIdentifier { id }) if id == "intermediate"));
+        assert!(
+            matches!(result, Err(ValidationError::DuplicateIdentifier { id }) if id == "intermediate")
+        );
     }
 
     #[test]
     fn signal_id_colliding_with_port_is_rejected() {
         let state = state_one_in_one_out();
         let result = state.validate(&declare("operand_a"));
-        assert!(matches!(result, Err(ValidationError::DuplicateIdentifier { .. })));
+        assert!(matches!(
+            result,
+            Err(ValidationError::DuplicateIdentifier { .. })
+        ));
     }
 
     #[test]
@@ -604,7 +633,11 @@ mod tests {
         let result = state.validate(&gate);
         assert!(matches!(
             result,
-            Err(ValidationError::InvalidArity { kind: "AND", given: 1, expected: "exactly 2" })
+            Err(ValidationError::InvalidArity {
+                kind: "AND",
+                given: 1,
+                expected: "exactly 2"
+            })
         ));
     }
 
@@ -614,31 +647,40 @@ mod tests {
         state.apply(&declare("out_signal")).unwrap();
         let gate = Action::create_gate("g_not", "NOT", vec!["ghost".into()], "out_signal").unwrap();
         let result = state.validate(&gate);
-        assert!(matches!(result, Err(ValidationError::UndefinedReference { reference }) if reference == "ghost"));
+        assert!(
+            matches!(result, Err(ValidationError::UndefinedReference { reference }) if reference == "ghost")
+        );
     }
 
     #[test]
     fn gate_writing_to_undeclared_signal_is_rejected() {
         let state = state_one_in_one_out();
-        let gate = Action::create_gate("g_not", "NOT", vec!["operand_a".into()], "undeclared").unwrap();
+        let gate =
+            Action::create_gate("g_not", "NOT", vec!["operand_a".into()], "undeclared").unwrap();
         let result = state.validate(&gate);
-        assert!(matches!(result, Err(ValidationError::GateOutputNotDeclaredSignal { signal }) if signal == "undeclared"));
+        assert!(
+            matches!(result, Err(ValidationError::GateOutputNotDeclaredSignal { signal }) if signal == "undeclared")
+        );
     }
 
     #[test]
     fn gate_input_reading_output_port_is_rejected() {
         let mut state = state_one_in_one_out();
         state.apply(&declare("out_signal")).unwrap();
-        let gate = Action::create_gate("g_not", "NOT", vec!["result".into()], "out_signal").unwrap();
+        let gate =
+            Action::create_gate("g_not", "NOT", vec!["result".into()], "out_signal").unwrap();
         let result = state.validate(&gate);
-        assert!(matches!(result, Err(ValidationError::GateInputReferencesOutputPort { port }) if port == "result"));
+        assert!(
+            matches!(result, Err(ValidationError::GateInputReferencesOutputPort { port }) if port == "result")
+        );
     }
 
     #[test]
     fn self_loop_is_rejected() {
         let mut state = state_one_in_one_out();
         state.apply(&declare("loop_signal")).unwrap();
-        let gate = Action::create_gate("g_not", "NOT", vec!["loop_signal".into()], "loop_signal").unwrap();
+        let gate =
+            Action::create_gate("g_not", "NOT", vec!["loop_signal".into()], "loop_signal").unwrap();
         let result = state.validate(&gate);
         assert!(matches!(result, Err(ValidationError::SelfLoop { gate }) if gate == "g_not"));
     }
@@ -651,7 +693,9 @@ mod tests {
             port: "ghost_port".into(),
             source: "out_signal".into(),
         });
-        assert!(matches!(result, Err(ValidationError::UnknownOutputPort { port }) if port == "ghost_port"));
+        assert!(
+            matches!(result, Err(ValidationError::UnknownOutputPort { port }) if port == "ghost_port")
+        );
     }
 
     #[test]
@@ -660,13 +704,19 @@ mod tests {
         state.apply(&declare("out_signal")).unwrap();
         state.apply(&declare("other_signal")).unwrap();
         state
-            .apply(&Action::AssignOutput { port: "result".into(), source: "out_signal".into() })
+            .apply(&Action::AssignOutput {
+                port: "result".into(),
+                source: "out_signal".into(),
+            })
             .expect("first assignment ok");
         let result = state.validate(&Action::AssignOutput {
             port: "result".into(),
             source: "other_signal".into(),
         });
-        assert!(matches!(result, Err(ValidationError::DuplicateOutputAssignment { .. })));
+        assert!(matches!(
+            result,
+            Err(ValidationError::DuplicateOutputAssignment { .. })
+        ));
     }
 
     #[test]
@@ -677,4 +727,3 @@ mod tests {
         assert!(kinds.contains(&ActionKind::StopConstruction));
     }
 }
-

@@ -18,7 +18,7 @@
 use std::collections::BTreeMap;
 
 use crate::circuit_model::error::{AonixError, AonixResult};
-use crate::circuit_model::port::{validate_snake_case_identifier, Port, SemanticTag};
+use crate::circuit_model::port::{Port, SemanticTag, validate_snake_case_identifier};
 use crate::circuit_model::signal::{Signal, SignalIdentifier};
 
 /// Identifier of a semantic group. Same lexical convention as the other
@@ -235,9 +235,11 @@ pub(crate) fn validate_groups(
             let info = (port.semantic_tag, port.bit_position);
             (port.identifier.as_str(), info)
         })
-        .chain(signals.values().map(|signal| {
-            (signal.identifier.as_str(), (signal.semantic_tag, None))
-        }))
+        .chain(
+            signals
+                .values()
+                .map(|signal| (signal.identifier.as_str(), (signal.semantic_tag, None))),
+        )
         .collect();
 
     let mut declared = BTreeMap::new();
@@ -283,17 +285,28 @@ pub(crate) fn validate_groups(
                 position: pair[0],
             });
         }
-        if positions.iter().enumerate().any(|(index, &position)| position as usize != index) {
+        if positions
+            .iter()
+            .enumerate()
+            .any(|(index, &position)| position as usize != index)
+        {
             return Err(AonixError::NonContiguousBitPosition {
                 group: id.to_string(),
-                detail: format!("expected contiguous 0..{}, found set {positions:?}", group.width),
+                detail: format!(
+                    "expected contiguous 0..{}, found set {positions:?}",
+                    group.width
+                ),
             });
         }
     }
 
     let references = ports()
         .map(|port| (port.identifier.as_str(), &port.group))
-        .chain(signals.values().map(|signal| (signal.identifier.as_str(), &signal.group)));
+        .chain(
+            signals
+                .values()
+                .map(|signal| (signal.identifier.as_str(), &signal.group)),
+        );
     for (referenced_by, group) in references {
         if let Some(group) = group
             && !declared.contains_key(group.as_str())

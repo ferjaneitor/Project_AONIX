@@ -34,7 +34,8 @@ fn run_truth_table(file_name: &str, expected: &[(Vec<bool>, Vec<bool>)]) {
     for (input_bits, expected_output_bits) in expected {
         let input = input_from_bools(input_bits);
         let produced = expect_output(&circuit, &input);
-        let produced_bools: Vec<bool> = produced.as_slice().iter().map(|bit| bit.is_one()).collect();
+        let produced_bools: Vec<bool> =
+            produced.as_slice().iter().map(|bit| bit.is_one()).collect();
         assert_eq!(
             &produced_bools, expected_output_bits,
             "{file_name}: for input {input_bits:?} expected {expected_output_bits:?} got {produced_bools:?}"
@@ -46,10 +47,7 @@ fn run_truth_table(file_name: &str, expected: &[(Vec<bool>, Vec<bool>)]) {
 fn simulate_pass_through_correctly() {
     run_truth_table(
         "pass_through.aoncir",
-        &[
-            (vec![false], vec![false]),
-            (vec![true], vec![true]),
-        ],
+        &[(vec![false], vec![false]), (vec![true], vec![true])],
     );
 }
 
@@ -57,10 +55,7 @@ fn simulate_pass_through_correctly() {
 fn simulate_inverter_correctly() {
     run_truth_table(
         "inverter.aoncir",
-        &[
-            (vec![false], vec![true]),
-            (vec![true], vec![false]),
-        ],
+        &[(vec![false], vec![true]), (vec![true], vec![false])],
     );
 }
 
@@ -119,8 +114,7 @@ fn simulate_one_bit_full_adder_full_truth_table() {
         let operand_a = (index & 0b001) != 0;
         let operand_b = (index & 0b010) != 0;
         let carry_input = (index & 0b100) != 0;
-        let sum_total =
-            (operand_a as u8) + (operand_b as u8) + (carry_input as u8);
+        let sum_total = (operand_a as u8) + (operand_b as u8) + (carry_input as u8);
         let sum_bit = (sum_total & 0b01) != 0;
         let carry_bit = (sum_total & 0b10) != 0;
         expected.push((
@@ -177,8 +171,16 @@ fn simulate_outputs_in_declared_order() {
     let input = input_from_bools(&[true, true, false]);
     let produced = expect_output(&circuit, &input);
     assert_eq!(produced.len(), 2);
-    assert_eq!(produced.get(0), Some(Bit::ZERO), "sum_output should be 0 at position 0");
-    assert_eq!(produced.get(1), Some(Bit::ONE), "carry_output should be 1 at position 1");
+    assert_eq!(
+        produced.get(0),
+        Some(Bit::ZERO),
+        "sum_output should be 0 at position 0"
+    );
+    assert_eq!(
+        produced.get(1),
+        Some(Bit::ONE),
+        "carry_output should be 1 at position 1"
+    );
 }
 
 #[test]
@@ -187,7 +189,11 @@ fn simulate_allows_output_directly_from_input_port() {
     // directly to an input port. The simulator must resolve the output
     // by reading the InputVector through the port reference.
     let circuit = load_aoncir("pass_through.aoncir");
-    assert_eq!(circuit.gate_count(), 0, "pass_through has no gates by construction");
+    assert_eq!(
+        circuit.gate_count(),
+        0,
+        "pass_through has no gates by construction"
+    );
     let zero_output = expect_output(&circuit, &input_from_bools(&[false]));
     let one_output = expect_output(&circuit, &input_from_bools(&[true]));
     assert_eq!(zero_output.get(0), Some(Bit::ZERO));
@@ -218,8 +224,7 @@ fn simulate_never_uses_forbidden_gate_kinds() {
         }
         // Trigger one simulation so the evaluator's match runs at least
         // once on real input.
-        let zero_input =
-            InputVector::new(vec![Bit::ZERO; circuit.input_count()]);
+        let zero_input = InputVector::new(vec![Bit::ZERO; circuit.input_count()]);
         let _ = simulate(&circuit, &zero_input).expect("simulation must succeed");
     }
 }
@@ -257,8 +262,7 @@ fn simulate_has_no_primitive_constants() {
             }
         }
         // Smoke-test that simulation still works on this fixture.
-        let zero_input =
-            InputVector::new(vec![Bit::ZERO; circuit.input_count()]);
+        let zero_input = InputVector::new(vec![Bit::ZERO; circuit.input_count()]);
         let _ = simulate(&circuit, &zero_input).expect("simulation must succeed");
     }
 }

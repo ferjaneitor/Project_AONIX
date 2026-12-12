@@ -32,6 +32,7 @@ cargo test --workspace
 Lint sin warnings:
 
 ```powershell
+cargo fmt --all -- --check
 cargo clippy --workspace --all-targets -- -D warnings
 ```
 

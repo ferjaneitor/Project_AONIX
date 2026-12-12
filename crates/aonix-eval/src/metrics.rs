@@ -91,7 +91,10 @@ pub fn evaluate_with_weights(circuit: &Circuit, weights: &CostWeights) -> Metric
         .max()
         .unwrap_or(0);
     // Each live gate node is one signal that reaches an output.
-    let live_signals = netlist.live()[inputs..].iter().filter(|&&live| live).count();
+    let live_signals = netlist.live()[inputs..]
+        .iter()
+        .filter(|&&live| live)
+        .count();
     let dead_signals = circuit.signal_count() - live_signals;
     let max_fan_out = netlist.fan_out().iter().copied().max().unwrap_or(0);
     let shared_signal_count = netlist.fan_out()[inputs..]
@@ -99,7 +102,11 @@ pub fn evaluate_with_weights(circuit: &Circuit, weights: &CostWeights) -> Metric
         .filter(|&&readers| readers >= 2)
         .count();
 
-    let max_fan_in = circuit.gates().map(|gate| gate.inputs().len()).max().unwrap_or(0);
+    let max_fan_in = circuit
+        .gates()
+        .map(|gate| gate.inputs().len())
+        .max()
+        .unwrap_or(0);
 
     let aggregate_cost = weights.gate * gate_count_total as u64
         + weights.depth * depth as u64
@@ -150,14 +157,20 @@ mod tests {
             ))
             .unwrap();
         builder
-            .add_signal(Signal::new(SignalIdentifier::new("inner").unwrap(), None, None))
+            .add_signal(Signal::new(
+                SignalIdentifier::new("inner").unwrap(),
+                None,
+                None,
+            ))
             .unwrap();
         builder
             .add_gate(
                 Gate::new(
                     GateIdentifier::new("g_not").unwrap(),
                     GateKind::Not,
-                    vec![SignalReference::Port(PortIdentifier::new("data_input").unwrap())],
+                    vec![SignalReference::Port(
+                        PortIdentifier::new("data_input").unwrap(),
+                    )],
                     SignalIdentifier::new("inner").unwrap(),
                 )
                 .unwrap(),

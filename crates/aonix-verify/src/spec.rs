@@ -206,7 +206,11 @@ pub struct ReferenceFunction {
 
 impl ReferenceFunction {
     /// Builds a reference function of the given arities.
-    pub fn new(input_arity: usize, output_arity: usize, function: fn(&[bool]) -> Vec<bool>) -> Self {
+    pub fn new(
+        input_arity: usize,
+        output_arity: usize,
+        function: fn(&[bool]) -> Vec<bool>,
+    ) -> Self {
         Self {
             input_arity,
             output_arity,
@@ -237,35 +241,43 @@ mod tests {
     #[test]
     fn truth_table_rejects_wrong_input_width() {
         let result = TruthTable::new(2, 1).with_row(vec![true], vec![true]);
-        assert!(matches!(result, Err(SpecError::RowInputArity { expected: 2, given: 1 })));
+        assert!(matches!(
+            result,
+            Err(SpecError::RowInputArity {
+                expected: 2,
+                given: 1
+            })
+        ));
     }
 
     #[test]
     fn truth_table_rejects_wrong_output_width() {
         let result = TruthTable::new(1, 2).with_row(vec![true], vec![true]);
-        assert!(matches!(result, Err(SpecError::RowOutputArity { expected: 2, given: 1 })));
+        assert!(matches!(
+            result,
+            Err(SpecError::RowOutputArity {
+                expected: 2,
+                given: 1
+            })
+        ));
     }
 
     #[test]
     fn truth_table_rejects_duplicate_row() {
-        let result = TruthTable::from_rows(
-            1,
-            1,
-            [(vec![true], vec![true]), (vec![true], vec![false])],
-        );
+        let result =
+            TruthTable::from_rows(1, 1, [(vec![true], vec![true]), (vec![true], vec![false])]);
         assert!(matches!(result, Err(SpecError::DuplicateRow { .. })));
     }
 
     #[test]
     fn truth_table_completeness() {
-        let partial = TruthTable::new(2, 1).with_row(vec![false, false], vec![false]).unwrap();
+        let partial = TruthTable::new(2, 1)
+            .with_row(vec![false, false], vec![false])
+            .unwrap();
         assert!(!partial.is_complete());
-        let complete = TruthTable::from_rows(
-            1,
-            1,
-            [(vec![false], vec![true]), (vec![true], vec![false])],
-        )
-        .unwrap();
+        let complete =
+            TruthTable::from_rows(1, 1, [(vec![false], vec![true]), (vec![true], vec![false])])
+                .unwrap();
         assert!(complete.is_complete());
     }
 

@@ -62,9 +62,8 @@ Reglas que sigue el código actual. Un cambio que las rompa debe justificarse en
   variante exacta del error.
 - `cargo test`, `cargo clippy --workspace --all-targets -- -D warnings` y
   `cargo doc` sin warnings antes de cada commit.
-- El código anterior a la Etapa 0 **no** está formateado con `rustfmt` (H-29):
-  formatear solo los archivos nuevos (`rustfmt --edition 2024 <archivo>`), no
-  ejecutar `cargo fmt` sobre todo el workspace junto con cambios funcionales.
+- Todo el código está formateado con `rustfmt` (`cargo fmt --all`) y el CI lo
+  comprueba con `cargo fmt --all -- --check`.
 
 ## Commits
 

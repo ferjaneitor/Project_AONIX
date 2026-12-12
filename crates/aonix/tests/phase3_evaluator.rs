@@ -8,7 +8,7 @@ use std::cmp::Ordering;
 use std::path::Path;
 
 use aonix::circuit_model::Circuit;
-use aonix::eval::{default_compare, evaluate, is_strictly_better, DEFAULT_RANKING};
+use aonix::eval::{DEFAULT_RANKING, default_compare, evaluate, is_strictly_better};
 use aonix::format::aoncir;
 
 fn load_aoncir(file_name: &str) -> Circuit {

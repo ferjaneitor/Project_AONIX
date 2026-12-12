@@ -342,10 +342,7 @@ mod tests {
     #[test]
     fn semantic_tag_rejects_unknown_name() {
         let result = SemanticTag::from_canonical_name("not_a_real_tag");
-        assert!(matches!(
-            result,
-            Err(AonixError::UnknownSemanticTag { .. })
-        ));
+        assert!(matches!(result, Err(AonixError::UnknownSemanticTag { .. })));
     }
 
     #[test]

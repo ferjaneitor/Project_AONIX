@@ -41,7 +41,10 @@ pub enum AonixError {
 
     /// Identifier duplicated inside the same scope (signals, gates, ports).
     #[error("duplicate identifier: {identifier:?} in scope {scope}")]
-    DuplicateIdentifier { identifier: String, scope: &'static str },
+    DuplicateIdentifier {
+        identifier: String,
+        scope: &'static str,
+    },
 
     /// Identifier referenced from a gate or output assignment but never
     /// declared as a port, signal, or constant.
@@ -50,9 +53,7 @@ pub enum AonixError {
 
     /// Wrong arity for a primitive gate. NOT requires exactly 1 input;
     /// AND and OR require exactly 2 (strict binary arity in Phase 1).
-    #[error(
-        "invalid gate arity for kind {kind:?}: given {given}, expected {expected_description}"
-    )]
+    #[error("invalid gate arity for kind {kind:?}: given {given}, expected {expected_description}")]
     InvalidGateArity {
         kind: &'static str,
         given: usize,
@@ -110,9 +111,7 @@ pub enum AonixError {
 
     /// The `[format].format_version` of a `.aoncir` does not match a version
     /// supported by this parser.
-    #[error(
-        "unsupported .aoncir format_version: got {found:?}, expected {expected:?}"
-    )]
+    #[error("unsupported .aoncir format_version: got {found:?}, expected {expected:?}")]
     UnsupportedFormatVersion {
         found: String,
         expected: &'static str,
@@ -129,9 +128,7 @@ pub enum AonixError {
     GroupMemberNotFound { group: String, member: String },
 
     /// `width` of a semantic group does not equal the number of members.
-    #[error(
-        "semantic group {group:?} width mismatch: declared {declared}, has {actual} members"
-    )]
+    #[error("semantic group {group:?} width mismatch: declared {declared}, has {actual} members")]
     GroupWidthMismatch {
         group: String,
         declared: u32,
@@ -140,9 +137,7 @@ pub enum AonixError {
 
     /// A member of an order-bearing group lacks the mandatory
     /// `bit_position` field.
-    #[error(
-        "member {member:?} of ordered group {group:?} is missing the mandatory bit_position"
-    )]
+    #[error("member {member:?} of ordered group {group:?} is missing the mandatory bit_position")]
     MissingBitPosition { group: String, member: String },
 
     /// Two members of the same group declare the same `bit_position`.
@@ -179,10 +174,7 @@ pub enum AonixError {
     #[error(
         "gate {gate:?} input references output port {output_port:?}; gate inputs cannot read output ports"
     )]
-    GateInputReferencesOutputPort {
-        gate: String,
-        output_port: String,
-    },
+    GateInputReferencesOutputPort { gate: String, output_port: String },
 
     /// A gate output identifier collides with a declared port name. Gate
     /// outputs must be internal signals, never ports.
@@ -216,9 +208,7 @@ pub enum AonixError {
     /// The [`crate::circuit_model::InputVector`] passed to the simulator
     /// does not match the input arity of the circuit (the number of
     /// `[[ports.inputs]]` declared).
-    #[error(
-        "input vector length mismatch: expected {expected} bits, got {given}"
-    )]
+    #[error("input vector length mismatch: expected {expected} bits, got {given}")]
     InputVectorLengthMismatch { expected: usize, given: usize },
 
     /// The circuit has too many input ports for exhaustive truth-table
@@ -246,7 +236,9 @@ mod tests {
 
     #[test]
     fn error_display_for_unknown_gate_kind_mentions_allowed_set() {
-        let error = AonixError::UnknownGateKind { kind: "XOR".to_string() };
+        let error = AonixError::UnknownGateKind {
+            kind: "XOR".to_string(),
+        };
         let rendered = format!("{error}");
         assert!(rendered.contains("XOR"));
         assert!(rendered.contains("AND, OR, NOT"));

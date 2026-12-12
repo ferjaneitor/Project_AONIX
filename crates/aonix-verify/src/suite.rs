@@ -6,8 +6,8 @@ use std::path::Path;
 
 use aonix_core::circuit_model::Circuit;
 
-use crate::generators::{edge_cases, exhaustive, random, EXHAUSTIVE_LIMIT};
-use crate::{verify_inputs, Decision, FailingCase, Specification, VerifyError};
+use crate::generators::{EXHAUSTIVE_LIMIT, edge_cases, exhaustive, random};
+use crate::{Decision, FailingCase, Specification, VerifyError, verify_inputs};
 
 /// Which suites to run and with what parameters.
 #[derive(Debug, Clone)]

@@ -184,7 +184,10 @@ fn rejects_two_gates_producing_the_same_signal() {
             second_gate,
         }) => {
             assert_eq!(signal, "combined");
-            assert_eq!((first_gate.as_str(), second_gate.as_str()), ("g_and", "g_or"));
+            assert_eq!(
+                (first_gate.as_str(), second_gate.as_str()),
+                ("g_and", "g_or")
+            );
         }
         other => panic!("expected MultipleDrivers, got {other:?}"),
     }

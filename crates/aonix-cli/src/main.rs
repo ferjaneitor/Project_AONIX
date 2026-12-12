@@ -31,7 +31,7 @@ use aonix::explain::{describe, why};
 use aonix::format::aoncir::{hash_canonical, parse, parse_document, write_document};
 use aonix::memory::{CircuitKey, MemoryStore, PromotionOutcome};
 use aonix::simulation::{Sequential, simulate, simulate_exhaustive};
-use aonix::verify::{certify, Specification};
+use aonix::verify::{Specification, certify};
 
 const PROMOTE_USAGE: &str =
     "usage: aonix-cli mem promote <root> <name> <params> <file> --spec <reference.aoncir>";
@@ -98,8 +98,8 @@ fn cmd_hash(path: Option<&String>) -> Result<(), String> {
 }
 
 fn cmd_canon(path: Option<&String>) -> Result<(), String> {
-    let document = parse_document(&read(path)?)
-        .map_err(|error| format!("invalid .aoncir: {error}"))?;
+    let document =
+        parse_document(&read(path)?).map_err(|error| format!("invalid .aoncir: {error}"))?;
     print!("{}", write_document(&document));
     Ok(())
 }
@@ -108,7 +108,9 @@ fn cmd_simulate(path: Option<&String>, steps: &[String]) -> Result<(), String> {
     let document =
         parse_document(&read(path)?).map_err(|error| format!("invalid .aoncir: {error}"))?;
     let circuit = document.circuit;
-    let first = steps.first().ok_or("missing <input-bits> argument, e.g. 101")?;
+    let first = steps
+        .first()
+        .ok_or("missing <input-bits> argument, e.g. 101")?;
     // A file with feedback wires is run over time: one argument per step.
     if let Some(temporal) = &document.temporal {
         return run_steps(&circuit, &temporal.wires(), steps);
@@ -205,7 +207,10 @@ fn mem_list(root: Option<&String>) -> Result<(), String> {
     }
     for key in keys {
         let active = store.active_hash(&key).map_err(|error| error.to_string())?;
-        let history = store.history_hexes(&key).map_err(|error| error.to_string())?.len();
+        let history = store
+            .history_hexes(&key)
+            .map_err(|error| error.to_string())?
+            .len();
         println!(
             "{} [{}]  active={}  history={}",
             key.name(),
@@ -234,7 +239,11 @@ fn mem_show(
                 circuit.gate_count(),
             );
         }
-        None => println!("no active version for {} [{}]", key.name(), key.parameters()),
+        None => println!(
+            "no active version for {} [{}]",
+            key.name(),
+            key.parameters()
+        ),
     }
     Ok(())
 }
@@ -246,7 +255,9 @@ fn mem_history(
 ) -> Result<(), String> {
     let store = open_store(root)?;
     let key = make_key(name, parameters)?;
-    let hexes = store.history_hexes(&key).map_err(|error| error.to_string())?;
+    let hexes = store
+        .history_hexes(&key)
+        .map_err(|error| error.to_string())?;
     if hexes.is_empty() {
         println!("(no history)");
     }
@@ -266,8 +277,8 @@ fn mem_promote(args: &[String]) -> Result<(), String> {
     }
     let store = open_store(Some(root))?;
     let key = make_key(Some(name), Some(parameters))?;
-    let document = parse_document(&read(Some(file))?)
-        .map_err(|error| format!("invalid .aoncir: {error}"))?;
+    let document =
+        parse_document(&read(Some(file))?).map_err(|error| format!("invalid .aoncir: {error}"))?;
     let reference = load(Some(reference))?;
     let specification = Specification::ReferenceCircuit(Box::new(reference));
     let verified =
@@ -295,9 +306,9 @@ fn mem_promote(args: &[String]) -> Result<(), String> {
         PromotionOutcome::RejectedInterfaceMismatch {
             candidate_hash,
             active_hash,
-        } => println!(
-            "rejected (different ports): candidate={candidate_hash} active={active_hash}"
-        ),
+        } => {
+            println!("rejected (different ports): candidate={candidate_hash} active={active_hash}")
+        }
         PromotionOutcome::RejectedRegression {
             candidate_hash,
             active_hash,
@@ -415,8 +426,7 @@ fn cmd_play(args: &[String]) -> Result<(), String> {
         [agent, flag, data] if flag == "--data" => (agent, data.as_str()),
         _ => return Err("usage: aonix-cli play <agent> [--data <folder>]".into()),
     };
-    let mut session =
-        Session::open(Path::new(data), agent).map_err(|error| error.to_string())?;
+    let mut session = Session::open(Path::new(data), agent).map_err(|error| error.to_string())?;
     let interactive = std::io::stdin().is_terminal();
     println!(
         "AONIX - {agent}, open up to level {}. Type help.",
@@ -426,7 +436,9 @@ fn cmd_play(args: &[String]) -> Result<(), String> {
     loop {
         if interactive {
             print!("{}> ", session.playing().unwrap_or_default());
-            std::io::stdout().flush().map_err(|error| error.to_string())?;
+            std::io::stdout()
+                .flush()
+                .map_err(|error| error.to_string())?;
         }
         let Some(line) = lines.next() else { break };
         let line = line.map_err(|error| format!("cannot read the input: {error}"))?;
@@ -446,7 +458,9 @@ fn parse_bits(spec: &str) -> Result<Vec<Bit>, String> {
         .map(|character| match character {
             '0' => Ok(Bit::ZERO),
             '1' => Ok(Bit::ONE),
-            other => Err(format!("invalid bit {other:?}; use only the digits 0 and 1")),
+            other => Err(format!(
+                "invalid bit {other:?}; use only the digits 0 and 1"
+            )),
         })
         .collect()
 }

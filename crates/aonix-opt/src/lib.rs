@@ -20,9 +20,9 @@
 //! is a closed enum and re-verification is mandatory.
 
 pub mod error;
-pub mod transform;
 pub mod optimize;
+pub mod transform;
 
 pub use error::OptError;
-pub use optimize::{optimize, optimize_with, OptReport, OptStep, StepOutcome};
-pub use transform::{mvp_transforms, Transform, TransformId};
+pub use optimize::{OptReport, OptStep, StepOutcome, optimize, optimize_with};
+pub use transform::{Transform, TransformId, mvp_transforms};

@@ -6,9 +6,7 @@
 //! external ports (see [`super::port`]).
 
 use crate::circuit_model::error::AonixResult;
-use crate::circuit_model::port::{
-    validate_snake_case_identifier, GroupIdentifier, SemanticTag,
-};
+use crate::circuit_model::port::{GroupIdentifier, SemanticTag, validate_snake_case_identifier};
 
 /// Identifier of an internal signal of the circuit.
 ///
@@ -61,15 +59,13 @@ mod tests {
 
     #[test]
     fn signal_identifier_accepts_snake_case() {
-        let identifier =
-            SignalIdentifier::new("operand_b_negated").expect("valid identifier");
+        let identifier = SignalIdentifier::new("operand_b_negated").expect("valid identifier");
         assert_eq!(identifier.as_str(), "operand_b_negated");
     }
 
     #[test]
     fn signal_identifier_accepts_digits_after_first_letter() {
-        let identifier =
-            SignalIdentifier::new("intermediate_signal_42").expect("valid identifier");
+        let identifier = SignalIdentifier::new("intermediate_signal_42").expect("valid identifier");
         assert_eq!(identifier.as_str(), "intermediate_signal_42");
     }
 

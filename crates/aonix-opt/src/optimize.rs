@@ -2,11 +2,11 @@
 
 use aonix_core::circuit_model::Circuit;
 use aonix_core::format::aoncir::hash_canonical;
-use aonix_eval::{evaluate, is_strictly_better, Criterion, Metrics, DEFAULT_RANKING};
-use aonix_verify::{compare_behaviour, Guarantee};
+use aonix_eval::{Criterion, DEFAULT_RANKING, Metrics, evaluate, is_strictly_better};
+use aonix_verify::{Guarantee, compare_behaviour};
 
 use crate::error::OptError;
-use crate::transform::{mvp_transforms, Transform, TransformId};
+use crate::transform::{Transform, TransformId, mvp_transforms};
 
 /// Hard cap on optimization rounds (a safety net; the loop normally reaches a
 /// fixpoint far sooner, since every accepted step strictly reduces metrics).
@@ -149,17 +149,29 @@ pub fn optimize_with(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::transform::Transform;
     use aonix_core::circuit_model::{
         CircuitBuilder, Gate, GateIdentifier, GateKind, Port, PortIdentifier, PortRole, Signal,
         SignalIdentifier, SignalReference,
     };
-    use crate::transform::Transform;
 
     fn input_port(name: &str) -> Port {
-        Port::new(PortIdentifier::new(name).unwrap(), PortRole::Input, None, None, None)
+        Port::new(
+            PortIdentifier::new(name).unwrap(),
+            PortRole::Input,
+            None,
+            None,
+            None,
+        )
     }
     fn output_port(name: &str) -> Port {
-        Port::new(PortIdentifier::new(name).unwrap(), PortRole::Output, None, None, None)
+        Port::new(
+            PortIdentifier::new(name).unwrap(),
+            PortRole::Output,
+            None,
+            None,
+            None,
+        )
     }
     fn signal(name: &str) -> Signal {
         Signal::new(SignalIdentifier::new(name).unwrap(), None, None)
@@ -171,7 +183,13 @@ mod tests {
         SignalReference::InternalSignal(SignalIdentifier::new(name).unwrap())
     }
     fn gate(id: &str, kind: GateKind, inputs: Vec<SignalReference>, output: &str) -> Gate {
-        Gate::new(GateIdentifier::new(id).unwrap(), kind, inputs, SignalIdentifier::new(output).unwrap()).unwrap()
+        Gate::new(
+            GateIdentifier::new(id).unwrap(),
+            kind,
+            inputs,
+            SignalIdentifier::new(output).unwrap(),
+        )
+        .unwrap()
     }
 
     /// out = NOT(NOT(a)); should optimize to out = a (0 gates).
@@ -181,9 +199,17 @@ mod tests {
         b.add_output_port(output_port("out")).unwrap();
         b.add_signal(signal("not_a")).unwrap();
         b.add_signal(signal("not_not_a")).unwrap();
-        b.add_gate(gate("g1", GateKind::Not, vec![port_ref("a")], "not_a")).unwrap();
-        b.add_gate(gate("g2", GateKind::Not, vec![signal_ref("not_a")], "not_not_a")).unwrap();
-        b.assign_output(PortIdentifier::new("out").unwrap(), signal_ref("not_not_a")).unwrap();
+        b.add_gate(gate("g1", GateKind::Not, vec![port_ref("a")], "not_a"))
+            .unwrap();
+        b.add_gate(gate(
+            "g2",
+            GateKind::Not,
+            vec![signal_ref("not_a")],
+            "not_not_a",
+        ))
+        .unwrap();
+        b.assign_output(PortIdentifier::new("out").unwrap(), signal_ref("not_not_a"))
+            .unwrap();
         b.finish().unwrap()
     }
 
@@ -193,8 +219,15 @@ mod tests {
         b.add_input_port(input_port("a")).unwrap();
         b.add_output_port(output_port("out")).unwrap();
         b.add_signal(signal("a_and_a")).unwrap();
-        b.add_gate(gate("g_and", GateKind::And, vec![port_ref("a"), port_ref("a")], "a_and_a")).unwrap();
-        b.assign_output(PortIdentifier::new("out").unwrap(), signal_ref("a_and_a")).unwrap();
+        b.add_gate(gate(
+            "g_and",
+            GateKind::And,
+            vec![port_ref("a"), port_ref("a")],
+            "a_and_a",
+        ))
+        .unwrap();
+        b.assign_output(PortIdentifier::new("out").unwrap(), signal_ref("a_and_a"))
+            .unwrap();
         b.finish().unwrap()
     }
 
@@ -205,7 +238,12 @@ mod tests {
         assert!(report.improved);
         assert_eq!(report.metrics_final.gate_count_total, 0);
         // out is now driven directly by input a.
-        assert!(report.log.iter().any(|s| s.outcome == StepOutcome::Accepted));
+        assert!(
+            report
+                .log
+                .iter()
+                .any(|s| s.outcome == StepOutcome::Accepted)
+        );
     }
 
     #[test]
@@ -219,7 +257,10 @@ mod tests {
     fn optimize_is_idempotent() {
         let once = optimize(&double_negation_circuit()).unwrap();
         let twice = optimize(&once.circuit).unwrap();
-        assert_eq!(hash_canonical(&once.circuit), hash_canonical(&twice.circuit));
+        assert_eq!(
+            hash_canonical(&once.circuit),
+            hash_canonical(&twice.circuit)
+        );
         assert!(!twice.improved); // already at fixpoint
     }
 
@@ -239,8 +280,10 @@ mod tests {
             b.add_input_port(input_port("a")).unwrap();
             b.add_output_port(output_port("out")).unwrap();
             b.add_signal(signal("not_a")).unwrap();
-            b.add_gate(gate("g_not", GateKind::Not, vec![port_ref("a")], "not_a")).unwrap();
-            b.assign_output(PortIdentifier::new("out").unwrap(), signal_ref("not_a")).unwrap();
+            b.add_gate(gate("g_not", GateKind::Not, vec![port_ref("a")], "not_a"))
+                .unwrap();
+            b.assign_output(PortIdentifier::new("out").unwrap(), signal_ref("not_a"))
+                .unwrap();
             Ok(Some(b.finish().unwrap()))
         }
     }
@@ -256,9 +299,11 @@ mod tests {
         // and the result is the original, unchanged.
         assert!(!report.improved);
         assert_eq!(hash_canonical(&report.circuit), original_hash);
-        assert!(report
-            .log
-            .iter()
-            .any(|step| matches!(step.outcome, StepOutcome::RejectedRegression { .. })));
+        assert!(
+            report
+                .log
+                .iter()
+                .any(|step| matches!(step.outcome, StepOutcome::RejectedRegression { .. }))
+        );
     }
 }

@@ -72,7 +72,9 @@ pub enum VerifyError {
     NotExhaustivelyVerifiable { inputs: usize, max: usize },
     /// The simulator returned an error while evaluating a case (defensive —
     /// a well-built circuit never triggers this).
-    #[error("truth table declares complete coverage but has {rows} of the rows for {inputs} inputs")]
+    #[error(
+        "truth table declares complete coverage but has {rows} of the rows for {inputs} inputs"
+    )]
     IncompleteTruthTable { rows: usize, inputs: usize },
 
     #[error("a specification that covers only some inputs cannot certify a circuit")]

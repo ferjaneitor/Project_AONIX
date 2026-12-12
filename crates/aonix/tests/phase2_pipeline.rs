@@ -14,22 +14,41 @@ use std::path::Path;
 use aonix::circuit_model::{Circuit, Port, PortIdentifier, PortRole};
 use aonix::format::aoncir;
 use aonix::validate::{Action, BuildState, ValidationError};
-use aonix::verify::{verify, Decision, ReferenceFunction, Specification, TruthTable, VerifyError};
+use aonix::verify::{Decision, ReferenceFunction, Specification, TruthTable, VerifyError, verify};
 
 fn input_port(name: &str) -> Port {
-    Port::new(PortIdentifier::new(name).expect("valid id"), PortRole::Input, None, None, None)
+    Port::new(
+        PortIdentifier::new(name).expect("valid id"),
+        PortRole::Input,
+        None,
+        None,
+        None,
+    )
 }
 
 fn output_port(name: &str) -> Port {
-    Port::new(PortIdentifier::new(name).expect("valid id"), PortRole::Output, None, None, None)
+    Port::new(
+        PortIdentifier::new(name).expect("valid id"),
+        PortRole::Output,
+        None,
+        None,
+        None,
+    )
 }
 
 fn declare(id: &str) -> Action {
-    Action::DeclareSignal { id: id.to_string(), semantic_tag: None, group: None }
+    Action::DeclareSignal {
+        id: id.to_string(),
+        semantic_tag: None,
+        group: None,
+    }
 }
 
 fn assign(port: &str, source: &str) -> Action {
-    Action::AssignOutput { port: port.to_string(), source: source.to_string() }
+    Action::AssignOutput {
+        port: port.to_string(),
+        source: source.to_string(),
+    }
 }
 
 fn load_aoncir(file_name: &str) -> Circuit {
@@ -59,12 +78,48 @@ fn validator_builds_half_adder_and_verifier_passes() {
         declare("not_a_and_b"),
         declare("sum_internal"),
         declare("carry_internal"),
-        Action::create_gate("g_not_a", "NOT", vec!["operand_a".into()], "operand_a_negated").unwrap(),
-        Action::create_gate("g_not_b", "NOT", vec!["operand_b".into()], "operand_b_negated").unwrap(),
-        Action::create_gate("g_a_and_not_b", "AND", vec!["operand_a".into(), "operand_b_negated".into()], "a_and_not_b").unwrap(),
-        Action::create_gate("g_not_a_and_b", "AND", vec!["operand_a_negated".into(), "operand_b".into()], "not_a_and_b").unwrap(),
-        Action::create_gate("g_sum", "OR", vec!["a_and_not_b".into(), "not_a_and_b".into()], "sum_internal").unwrap(),
-        Action::create_gate("g_carry", "AND", vec!["operand_a".into(), "operand_b".into()], "carry_internal").unwrap(),
+        Action::create_gate(
+            "g_not_a",
+            "NOT",
+            vec!["operand_a".into()],
+            "operand_a_negated",
+        )
+        .unwrap(),
+        Action::create_gate(
+            "g_not_b",
+            "NOT",
+            vec!["operand_b".into()],
+            "operand_b_negated",
+        )
+        .unwrap(),
+        Action::create_gate(
+            "g_a_and_not_b",
+            "AND",
+            vec!["operand_a".into(), "operand_b_negated".into()],
+            "a_and_not_b",
+        )
+        .unwrap(),
+        Action::create_gate(
+            "g_not_a_and_b",
+            "AND",
+            vec!["operand_a_negated".into(), "operand_b".into()],
+            "not_a_and_b",
+        )
+        .unwrap(),
+        Action::create_gate(
+            "g_sum",
+            "OR",
+            vec!["a_and_not_b".into(), "not_a_and_b".into()],
+            "sum_internal",
+        )
+        .unwrap(),
+        Action::create_gate(
+            "g_carry",
+            "AND",
+            vec!["operand_a".into(), "operand_b".into()],
+            "carry_internal",
+        )
+        .unwrap(),
         assign("sum_output", "sum_internal"),
         assign("carry_output", "carry_internal"),
     ];
@@ -83,7 +138,8 @@ fn validator_builds_half_adder_and_verifier_passes() {
     let reference = ReferenceFunction::new(2, 2, |input| {
         vec![input[0] ^ input[1], input[0] && input[1]]
     });
-    let report = verify(&circuit, &Specification::ReferenceFunction(reference)).expect("verifiable");
+    let report =
+        verify(&circuit, &Specification::ReferenceFunction(reference)).expect("verifiable");
     assert_eq!(report.decision, Decision::Pass);
     assert_eq!(report.cases_evaluated, 4);
     assert!(report.failing_cases.is_empty());
@@ -102,7 +158,10 @@ fn validator_rejects_cycle_introducing_gate() {
     state.apply(&declare("s_two")).unwrap();
     // g_one: s_one = a AND s_two  (s_one depends on s_two)
     state
-        .apply(&Action::create_gate("g_one", "AND", vec!["a".into(), "s_two".into()], "s_one").unwrap())
+        .apply(
+            &Action::create_gate("g_one", "AND", vec!["a".into(), "s_two".into()], "s_one")
+                .unwrap(),
+        )
         .expect("g_one is legal");
     // g_two: s_two = a AND s_one  would make s_two depend on s_one -> cycle.
     let result = state.apply(
@@ -119,7 +178,8 @@ fn one_bit_full_adder_fixture_verifies_against_reference() {
         let ones = input[0] as u8 + input[1] as u8 + input[2] as u8;
         vec![ones % 2 == 1, ones >= 2]
     });
-    let report = verify(&circuit, &Specification::ReferenceFunction(reference)).expect("verifiable");
+    let report =
+        verify(&circuit, &Specification::ReferenceFunction(reference)).expect("verifiable");
     assert!(report.passed());
     assert_eq!(report.cases_evaluated, 8);
 }
@@ -133,8 +193,8 @@ fn verifier_detects_wrong_circuit_with_failing_case() {
         1,
         [
             (vec![false, false], vec![false]),
-            (vec![false, true], vec![true]),  // AND gives false here
-            (vec![true, false], vec![true]),  // AND gives false here
+            (vec![false, true], vec![true]), // AND gives false here
+            (vec![true, false], vec![true]), // AND gives false here
             (vec![true, true], vec![true]),
         ],
     )
@@ -143,10 +203,12 @@ fn verifier_detects_wrong_circuit_with_failing_case() {
     assert_eq!(report.decision, Decision::Fail);
     assert_eq!(report.cases_evaluated, 4);
     assert_eq!(report.failing_cases.len(), 2);
-    assert!(report
-        .failing_cases
-        .iter()
-        .any(|case| case.input == vec![false, true] && case.produced == vec![false]));
+    assert!(
+        report
+            .failing_cases
+            .iter()
+            .any(|case| case.input == vec![false, true] && case.produced == vec![false])
+    );
 }
 
 #[test]
@@ -154,5 +216,11 @@ fn verifier_rejects_arity_mismatch() {
     let circuit = load_aoncir("two_input_and.aoncir"); // 2 inputs, 1 output
     let table = TruthTable::new(3, 1); // expects 3 inputs
     let result = verify(&circuit, &Specification::TruthTable(table));
-    assert!(matches!(result, Err(VerifyError::InputArityMismatch { circuit: 2, spec: 3 })));
+    assert!(matches!(
+        result,
+        Err(VerifyError::InputArityMismatch {
+            circuit: 2,
+            spec: 3
+        })
+    ));
 }

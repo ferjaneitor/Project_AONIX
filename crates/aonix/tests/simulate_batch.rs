@@ -47,7 +47,8 @@ fn batch_matches_individual_simulation() {
     assert_eq!(batch.len(), inputs.len());
     for (input, produced) in inputs.iter().zip(&batch) {
         let expected = output_bools(&circuit, input);
-        let produced_bools: Vec<bool> = produced.as_slice().iter().map(|bit| bit.is_one()).collect();
+        let produced_bools: Vec<bool> =
+            produced.as_slice().iter().map(|bit| bit.is_one()).collect();
         assert_eq!(produced_bools, expected);
     }
 }
@@ -56,10 +57,7 @@ fn batch_matches_individual_simulation() {
 fn batch_propagates_first_error() {
     let circuit = load_aoncir("two_input_and.aoncir");
     // Second vector has the wrong length: the whole batch must fail.
-    let inputs = vec![
-        input_from_bools(&[true, true]),
-        input_from_bools(&[true]),
-    ];
+    let inputs = vec![input_from_bools(&[true, true]), input_from_bools(&[true])];
     assert!(simulate_batch(&circuit, &inputs).is_err());
 }
 

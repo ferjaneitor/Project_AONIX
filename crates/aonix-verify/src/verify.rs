@@ -6,7 +6,7 @@ use aonix_core::circuit_model::{Bit, Circuit, InputVector};
 use aonix_core::format::aoncir::CircuitDocument;
 use aonix_core::netlist::Netlist;
 use aonix_sim::simulation::{
-    eval_block, exhaustive_blocks, lane_bits, simulate_batch, MAX_EXHAUSTIVE_INPUT_BITS,
+    MAX_EXHAUSTIVE_INPUT_BITS, eval_block, exhaustive_blocks, lane_bits, simulate_batch,
 };
 
 use crate::generators::{edge_cases, random};
@@ -25,10 +25,7 @@ use crate::spec::{Coverage, Specification, TruthTable};
 /// Returns a [`VerifyError`] precondition failure when the spec's arity does
 /// not match the circuit, when an exhaustive run would exceed
 /// [`MAX_EXHAUSTIVE_INPUT_BITS`], or when the simulator itself errors.
-pub fn verify(
-    circuit: &Circuit,
-    spec: &Specification,
-) -> Result<VerificationReport, VerifyError> {
+pub fn verify(circuit: &Circuit, spec: &Specification) -> Result<VerificationReport, VerifyError> {
     match spec {
         Specification::TruthTable(table) => verify_truth_table(circuit, table),
         Specification::ReferenceFunction(function) => {
@@ -80,11 +77,15 @@ pub fn verify_inputs(
             .collect(),
         Specification::TruthTable(table) => {
             require_declared_rows(table)?;
-            inputs.iter().map(|input| spec.expected_output(input)).collect()
+            inputs
+                .iter()
+                .map(|input| spec.expected_output(input))
+                .collect()
         }
-        Specification::ReferenceFunction(_) => {
-            inputs.iter().map(|input| spec.expected_output(input)).collect()
-        }
+        Specification::ReferenceFunction(_) => inputs
+            .iter()
+            .map(|input| spec.expected_output(input))
+            .collect(),
     };
     let cases = inputs
         .iter()
@@ -190,7 +191,11 @@ fn verify_exhaustively(
     Ok(finish(1 << input_count, failing_cases, Coverage::Complete))
 }
 
-fn check_arity(circuit: &Circuit, input_arity: usize, output_arity: usize) -> Result<(), VerifyError> {
+fn check_arity(
+    circuit: &Circuit,
+    input_arity: usize,
+    output_arity: usize,
+) -> Result<(), VerifyError> {
     if circuit.input_count() != input_arity {
         return Err(VerifyError::InputArityMismatch {
             circuit: circuit.input_count(),
@@ -268,7 +273,11 @@ pub fn compare_behaviour(
 ) -> Result<(Guarantee, Option<Vec<bool>>), VerifyError> {
     let specification = Specification::ReferenceCircuit(Box::new(reference.clone()));
     let (report, guarantee) = check(candidate, &specification)?;
-    let counterexample = report.failing_cases.into_iter().next().map(|case| case.input);
+    let counterexample = report
+        .failing_cases
+        .into_iter()
+        .next()
+        .map(|case| case.input);
     Ok((guarantee, counterexample))
 }
 

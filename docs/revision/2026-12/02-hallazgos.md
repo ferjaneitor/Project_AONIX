@@ -45,7 +45,7 @@ código).
 | H-26 | S3 | Leído | Reglas de etiquetas de docs/24 sin aplicar | 🟡 Fase 14: niveles, un reloj y categoría 8; faltan endianness y avisos |
 | H-27 | S4 | Comprobado / leído | Contradicciones dentro de la norma | ✅ Etapa 0 (ranking: D-5) |
 | H-28 | S4 | Comprobado | Clippy no está limpio (15 avisos) y el toolchain no está fijado | ✅ Etapa 0 |
-| H-29 | S4 | Comprobado | El código no está formateado con `rustfmt` | Commit aparte |
+| H-29 | S4 | Comprobado | El código no está formateado con `rustfmt` | ✅ Fase 14; el CI lo exige |
 | H-30 | S4 | Leído | `docs/21 §gates` no coincide con el código | ✅ D-12 aplicada |
 | H-31 | S3 | Visto una vez | La partida completa falló una vez en los tests y no se ha podido repetir | Abierto |
 | H-32 | S3 | Medido | La lista explícita de acciones crece con el cuadrado de las señales | Abierto |
