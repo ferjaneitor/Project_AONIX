@@ -54,6 +54,9 @@ decisiones de la revisión de 2026-12 (D-1 … D-9) están detalladas en
 | T-44 | 2026-12-12 | Se registra también el intento que nunca completó un circuito, sin hash | [04] pide un `.aoncir`; el ciclo de vida de [12] registra los fracasos: manda el segundo | `log.rs` |
 | T-45 | 2026-12-12 | La lista legal elige un representante por nombres (`s<n>`, `g<n>`, operandos en orden) | Los nombres son libres: sin esto la lista no sería finita | `validate/state.rs` |
 | T-46 | 2026-12-12 | Recompensa: la correcta vale como mínimo 1 y la incorrecta como máximo 0,5 | Jerarquía absoluta de docs/08 | `trans-ai/episode.rs` |
+| T-47 | 2026-12-12 | La «búsqueda exhaustiva pequeña» de la norma es la síntesis de un BDD reducido sobre la tabla completa, probando varios órdenes | Enumerar circuitos de 52 compuertas es inviable | `aonix-coord/src/agent.rs` |
+| T-48 | 2026-12-12 | La especificación es consultable como caja negra (`spec <bits>`) | docs/16 §3 lo permite; un agente externo lo necesita con más de 6 entradas | `aonix-trans-ai` |
+| T-49 | 2026-12-12 | El coordinador no impone niveles cerrados; solo apunta intentos | Un nivel solo se abre cumpliendo sus condiciones | `coordinator.rs` |
 
 ### Registro de cambios a la norma (docs/25)
 

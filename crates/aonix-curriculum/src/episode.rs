@@ -125,7 +125,7 @@ pub(crate) fn parse_bits(text: &str) -> Option<Vec<bool>> {
 }
 
 /// Whether some gate feeds two different outputs.
-pub(crate) fn shares_a_signal(circuit: &Circuit) -> bool {
+pub fn shares_a_signal(circuit: &Circuit) -> bool {
     let netlist = Netlist::new(circuit);
     let cones: Vec<Vec<bool>> = netlist
         .outputs()

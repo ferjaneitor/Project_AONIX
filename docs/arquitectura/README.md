@@ -28,7 +28,7 @@ arquitectura objetivo está en
 | 12 | Traducción para IA | `aonix-trans-ai` | Implementada |
 | 13 | Visualización 2D | — | Pendiente (Fase 11) |
 | 14 | Experimentación y auditoría | — | Pendiente |
-| 15 | Coordinador central | — | Pendiente (Fase 10) |
+| 15 | Coordinador central | `aonix-coord` | Implementado |
 | — | Optimizador (fase 6) | `aonix-opt` | Implementado (4 transformaciones) |
 | — | Facade | `aonix` | Re-exporta todo; aloja los tests de integración |
 | — | Interfaz | `aonix-cli` | Binario `aonix-cli` |
@@ -49,7 +49,8 @@ Tomado de cada `Cargo.toml`:
 | `aonix-curriculum` | `aonix-core`, `aonix-sim`, `aonix-validate`, `aonix-verify`, `aonix-eval`, `aonix-memory`, `aonix-trans-human` | `serde`, `toml`, `thiserror` |
 | `aonix-trans-human` | `aonix-core`, `aonix-sim`, `aonix-eval`, `aonix-verify`, `aonix-opt` | — |
 | `aonix-trans-ai` | `aonix-core`, `aonix-sim`, `aonix-validate`, `aonix-verify`, `aonix-eval`, `aonix-trans-human` | `serde`, `toml`, `thiserror` |
-| `aonix` (facade) | los 10 anteriores | — |
+| `aonix-coord` | `aonix-core`, `aonix-validate`, `aonix-verify`, `aonix-eval`, `aonix-opt`, `aonix-memory`, `aonix-curriculum`, `aonix-trans-ai` | `thiserror` |
+| `aonix` (facade) | los 11 anteriores | — |
 | `aonix-cli` | `aonix` | — |
 
 ```
@@ -63,6 +64,7 @@ aonix-core ◄── aonix-sim ◄── aonix-verify ◄── aonix-memory ─
 aonix-curriculum ──► core, sim, validate, verify, eval, memory, trans-human
 aonix-trans-human ──► core, sim, eval, verify, opt
 aonix-trans-ai ──► core, sim, validate, verify, eval, trans-human
+aonix-coord ──► core, validate, verify, eval, opt, memory, curriculum, trans-ai
 ```
 
 Versiones de las dependencias externas: `[workspace.dependencies]` del

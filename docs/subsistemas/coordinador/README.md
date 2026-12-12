@@ -1,7 +1,12 @@
 # Coordinador central (capa 15)
 
-**Crate previsto:** `aonix-coord`.
-**Estado:** sin implementar (**Fase 10**).
+**Crate:** `aonix-coord`.
+**Estado:** implementado (Fase 10).
+**Cómo funciona:** [interno.md](interno.md).
+
+```powershell
+cargo run -q -p aonix-cli -- run func2_6
+```
 
 ## Qué es
 
@@ -23,9 +28,3 @@ construcción → verificación → optimización → comparación → promoció
 `.aonclg` → cierre); episodios concurrentes sin condiciones de carrera en la
 memoria canónica.
 
-## Dependencias con la revisión
-
-- Hoy cualquiera puede llamar a `MemoryStore::promote` sin verificar (H-01).
-  La propuesta es exigir un valor `Verified` que solo produce el verificador.
-- La memoria no tiene bloqueo entre procesos (H-18), requisito para episodios
-  concurrentes.

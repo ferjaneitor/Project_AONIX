@@ -11,7 +11,8 @@
 > | Fase 7 | ✅ | Niveles 0–5 (`aonix-curriculum`) |
 > | Fase 8 | ✅ | `aonix-trans-human` |
 > | Fase 9 | ✅ | `aonix-trans-ai` |
-> | Fases 10–14 | ⬜ | La 10 es la siguiente |
+> | Fase 10 | ✅ | `aonix-coord` |
+> | Fases 11–14 | ⬜ | La 11 es la siguiente |
 >
 > ✅ implementado · 🟡 parcial · ❌ el código lo incumple · ⬜ sin implementar · ⏸ en pausa · ⚠️ texto desactualizado
 >

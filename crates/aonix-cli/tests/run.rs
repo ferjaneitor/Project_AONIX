@@ -1,0 +1,60 @@
+//! `aonix-cli run`: one episode with the search agent or over the streams.
+
+use std::io::Write;
+use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
+
+fn folder(name: &str) -> PathBuf {
+    let path = std::env::temp_dir().join(format!("aonix_run_{name}_{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&path);
+    path
+}
+
+fn run(arguments: &[&str], data: &Path, input: &str) -> (bool, String) {
+    let mut child = Command::new(env!("CARGO_BIN_EXE_aonix-cli"))
+        .arg("run")
+        .args(arguments)
+        .arg("--data")
+        .arg(data)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    let _ = child.stdin.take().unwrap().write_all(input.as_bytes());
+    let output = child.wait_with_output().unwrap();
+    let mut printed = String::from_utf8_lossy(&output.stdout).into_owned();
+    printed.push_str(&String::from_utf8_lossy(&output.stderr));
+    (output.status.success(), printed)
+}
+
+#[test]
+fn the_search_agent_runs_a_task() {
+    let (success, printed) = run(&["func2_6"], &folder("search"), "");
+    assert!(success, "{printed}");
+    assert!(
+        printed.contains("solved") && printed.contains("InstalledFirst"),
+        "{printed}"
+    );
+}
+
+#[test]
+fn a_program_can_play_over_the_streams() {
+    let script = "signal s0\nnot g0 s0 a\nout y s0\nstop\n";
+    let (success, printed) = run(
+        &["inverter", "--agent", "stdin", "--name", "program"],
+        &folder("stream"),
+        script,
+    );
+    assert!(success, "{printed}");
+    assert!(
+        printed.contains("legal_actions") && printed.contains("solved"),
+        "{printed}"
+    );
+}
+
+#[test]
+fn an_unknown_task_is_reported() {
+    let (success, printed) = run(&["nothing"], &folder("unknown"), "");
+    assert!(!success && printed.contains("no task"), "{printed}");
+}

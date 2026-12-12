@@ -3,11 +3,13 @@
 <!-- estado:inicio -->
 > **Estado de implementación** — revisado el 2026-12-11.
 >
-> Vigente como diseño. Nada implementado (Fase 10).
+> Implementado (Fase 10), sin límite de tiempo ni visualización.
 >
 > | Sección o regla | Estado | Nota |
 > |-----------------|--------|------|
-> | "Único que muta la memoria canónica" | 🟡 | `promote` exige `Verified`; el coordinador no existe |
+> | "Único que muta la memoria canónica" | 🟡 | La partida humana promociona por sí misma |
+> | Flujo de episodio | ✅ | `Coordinator::run` |
+> | Límite de tiempo, visualización | ⬜ | — |
 >
 > ✅ implementado · 🟡 parcial · ❌ el código lo incumple · ⬜ sin implementar · ⏸ en pausa · ⚠️ texto desactualizado
 >

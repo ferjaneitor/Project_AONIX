@@ -43,6 +43,22 @@ pub struct LearningLog {
     pub circuit: String,
     #[serde(default)]
     pub steps: Vec<LogStep>,
+    /// What happened after the attempt closed; filled by the coordinator.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub aftermath: Option<Aftermath>,
+}
+
+/// The fate of a solved circuit.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Aftermath {
+    /// The version offered to memory, after optimizing.
+    pub offered_hash: String,
+    pub offered_gates: usize,
+    /// The official version once the episode was over.
+    pub official_hash: String,
+    /// What memory did with the offer, or why it could not.
+    pub promotion: String,
 }
 
 impl LearningLog {
@@ -105,7 +121,9 @@ impl LearningLog {
                 )));
             }
         }
-        if episode.finish().log != *self {
+        let mut recorded = self.clone();
+        recorded.aftermath = None;
+        if episode.finish().log != recorded {
             return Err(LogError("the outcome differs".to_string()));
         }
         Ok(())

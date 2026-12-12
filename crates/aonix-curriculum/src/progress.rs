@@ -115,7 +115,37 @@ impl Progress {
         Ok(progress)
     }
 
-    // shortcut: no lock; one player per agent at a time.
+    /// Loads the record of `agent` under `data`, lets `change` add to it, opens
+    /// what that unlocked and saves, all under a lock so that episodes running
+    /// at once do not lose each other's attempts.
+    ///
+    /// # Errors
+    ///
+    /// The record cannot be locked, read or written.
+    pub fn update(
+        data: &Path,
+        agent: &str,
+        catalog: &Catalog,
+        change: impl FnOnce(&mut Self),
+    ) -> Result<(), ProgressError> {
+        let folder = data.join("progress");
+        let lock = folder.join(format!("{agent}.lock"));
+        let fail = |source| ProgressError::Io {
+            path: lock.clone(),
+            source,
+        };
+        std::fs::create_dir_all(&folder).map_err(fail)?;
+        let handle = std::fs::File::create(&lock).map_err(fail)?;
+        handle.lock().map_err(fail)?;
+        let file = folder.join(format!("{agent}.toml"));
+        let mut progress = Self::load(&file, agent, catalog.levels.len())?;
+        change(&mut progress);
+        progress.advance(catalog);
+        progress.save(&file)
+    }
+
+    // shortcut: a game saves what it loaded; do not play and run episodes of
+    // one agent at the same time.
     pub(crate) fn save(&self, file: &Path) -> Result<(), ProgressError> {
         let fail = |source| ProgressError::Io {
             path: file.to_path_buf(),

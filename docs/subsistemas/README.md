@@ -18,7 +18,7 @@ estado), sus documentos normativos `NN-*.md` y, si está implementada, un
 | [Traducción para IA](traduccion-ia/README.md) | 12 | `aonix-trans-ai` | ✅ | [16](traduccion-ia/16-limites-de-visibilidad.md), [08](validador/08-acciones-y-recompensas.md) |
 | [Visualización 2D](visualizacion/README.md) | 13 | — | ⬜ Fase 11 | [09](visualizacion/09-visualizacion-vulkan.md) |
 | [Auditoría](auditoria/README.md) | 14 | — | ⬜ | [25](auditoria/25-auditoria-humana.md) |
-| [Coordinador](coordinador/README.md) | 15 | — | ⬜ Fase 10 | [10](coordinador/10-coordinador.md) |
+| [Coordinador](coordinador/README.md) | 15 | `aonix-coord` | ✅ | [10](coordinador/10-coordinador.md) |
 | [Optimizador](optimizador/README.md) | Fase 6 | `aonix-opt` | ✅ Implementado (MVP) | [15](optimizador/15-reglas.md), [23](optimizador/23-transformaciones.md) |
 | [CLI](cli/README.md) | Interfaz | `aonix-cli` | ✅ Implementada | — |
 

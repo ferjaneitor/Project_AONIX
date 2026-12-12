@@ -1,0 +1,170 @@
+//! Phase 10: whole episodes, from a task to the closed record.
+
+use std::path::PathBuf;
+
+use aonix::agent::{EpisodeTask, LearningLog, Verdict};
+use aonix::circuit_model::{Port, PortIdentifier, PortRole};
+use aonix::coord::{Coordinator, SearchAgent, StreamAgent, catalog_task};
+use aonix::curriculum::{Catalog, Session};
+use aonix::memory::{CircuitKey, MemoryStore, PromotionOutcome};
+use aonix::verify::{ReferenceFunction, Specification};
+
+fn folder(name: &str) -> PathBuf {
+    let path = std::env::temp_dir().join(format!("aonix_coord_{name}_{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&path);
+    path
+}
+
+/// Inputs a0..a3, b0..b3, carry_in; outputs sum0..sum3, carry_out.
+fn four_bit_full_adder() -> EpisodeTask {
+    let port =
+        |name: String, role| Port::new(PortIdentifier::new(name).unwrap(), role, None, None, None);
+    let mut inputs: Vec<Port> = ["a", "b"]
+        .iter()
+        .flat_map(|operand| (0..4).map(move |bit| format!("{operand}{bit}")))
+        .map(|name| port(name, PortRole::Input))
+        .collect();
+    inputs.push(port("carry_in".to_string(), PortRole::Input));
+    let mut outputs: Vec<Port> = (0..4)
+        .map(|bit| port(format!("sum{bit}"), PortRole::Output))
+        .collect();
+    outputs.push(port("carry_out".to_string(), PortRole::Output));
+    fn add(input: &[bool]) -> Vec<bool> {
+        let number = |from: usize| {
+            (0..4)
+                .map(|bit| u32::from(input[from + bit]) << bit)
+                .sum::<u32>()
+        };
+        let total = number(0) + number(4) + u32::from(input[8]);
+        (0..5).map(|bit| (total >> bit) & 1 == 1).collect()
+    }
+    EpisodeTask {
+        id: "four_bit_full_adder".to_string(),
+        level: 8,
+        inputs,
+        outputs,
+        groups: Vec::new(),
+        specification: Specification::ReferenceFunction(ReferenceFunction::new(9, 5, add)),
+        best_gates: None,
+    }
+}
+
+fn inverter() -> EpisodeTask {
+    catalog_task(&Catalog::builtin().unwrap(), "inverter").unwrap()
+}
+
+#[test]
+fn a_search_agent_completes_a_four_bit_adder_episode() {
+    let data = folder("adder");
+    let coordinator = Coordinator::new(&data);
+    let result = coordinator
+        .run(four_bit_full_adder(), &mut SearchAgent::new("search"))
+        .unwrap();
+    assert_eq!(result.verdict, Verdict::Solved);
+    assert!(matches!(
+        result.promotion,
+        Some(PromotionOutcome::InstalledFirst { .. })
+    ));
+    assert!(result.offered_gates.unwrap() <= result.gates);
+
+    let key = CircuitKey::simple("four_bit_full_adder").unwrap();
+    assert!(
+        MemoryStore::open(data.join("memory"))
+            .active(&key)
+            .unwrap()
+            .is_some()
+    );
+    let log = LearningLog::from_toml(&std::fs::read_to_string(&result.log).unwrap()).unwrap();
+    assert!(!log.aftermath.as_ref().unwrap().official_hash.is_empty());
+    log.replay(four_bit_full_adder()).unwrap();
+
+    // The same answer again does not replace the official version.
+    let again = coordinator
+        .run(four_bit_full_adder(), &mut SearchAgent::new("search"))
+        .unwrap();
+    assert!(!matches!(
+        again.promotion,
+        Some(PromotionOutcome::Replaced { .. })
+    ));
+    assert_ne!(again.log, result.log);
+}
+
+#[test]
+fn episodes_at_once_leave_one_official_version_and_every_record() {
+    let data = folder("concurrent");
+    let coordinator = Coordinator::new(&data);
+    let installed = std::thread::scope(|scope| {
+        let episodes: Vec<_> = (0..8)
+            .map(|number| {
+                let coordinator = &coordinator;
+                scope.spawn(move || {
+                    let mut agent = SearchAgent::new(&format!("agent_{}", number % 4));
+                    coordinator.run(inverter(), &mut agent).unwrap()
+                })
+            })
+            .collect();
+        episodes
+            .into_iter()
+            .map(|episode| episode.join().unwrap())
+            .filter(|result| {
+                matches!(
+                    result.promotion,
+                    Some(PromotionOutcome::InstalledFirst { .. })
+                )
+            })
+            .count()
+    });
+    assert_eq!(installed, 1);
+    assert_eq!(
+        std::fs::read_dir(data.join("learning/inverter"))
+            .unwrap()
+            .count(),
+        8
+    );
+    // Two attempts per agent reached its record.
+    let session = Session::open(&data, "agent_0").unwrap();
+    let record = &session.progress().tasks["inverter"];
+    assert_eq!(
+        (record.attempts, record.solved, record.best_gates),
+        (2, true, Some(1))
+    );
+}
+
+#[test]
+fn an_external_agent_is_shown_the_state_and_its_lines_are_taken() {
+    let data = folder("stream");
+    let script = b"signal s0\nnot g0 s0 a\nout y s0\nstop\n";
+    let mut shown = Vec::new();
+    let mut agent = StreamAgent::new("external", &script[..], &mut shown);
+    let result = Coordinator::new(&data).run(inverter(), &mut agent).unwrap();
+    assert_eq!(result.verdict, Verdict::Solved);
+    let shown = String::from_utf8(shown).unwrap();
+    assert!(
+        shown.contains("legal_actions") && shown.contains("\n---\n"),
+        "{shown}"
+    );
+}
+
+#[test]
+fn an_agent_that_only_repeats_mistakes_is_cut_off() {
+    let data = folder("mistakes");
+    let script = "out y nothing\n".repeat(20);
+    let mut agent = StreamAgent::new("stuck", script.as_bytes(), Vec::new());
+    let mut coordinator = Coordinator::new(&data);
+    coordinator.limits.refused_in_a_row = 5;
+    let result = coordinator.run(inverter(), &mut agent).unwrap();
+    assert_eq!(result.verdict, Verdict::Abandoned);
+    let log = LearningLog::from_toml(&std::fs::read_to_string(&result.log).unwrap()).unwrap();
+    assert_eq!(log.steps.len(), 5);
+    assert!(result.promotion.is_none());
+}
+
+#[test]
+fn an_agent_name_cannot_leave_the_data_folder() {
+    let mut agent = StreamAgent::new("../out", &b""[..], Vec::new());
+    assert!(
+        Coordinator::new(folder("name"))
+            .run(inverter(), &mut agent)
+            .is_err()
+    );
+}

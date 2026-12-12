@@ -15,6 +15,7 @@
 //! aonix truth-table  <file.aoncir>            print the full truth table
 //! aonix play         <agent> [--data <folder>] play levels 0-5, one command per line
 //! aonix explain      <file.aoncir> [bits]     say what it computes, or why for one input
+//! aonix run          <task> [--agent search|stdin] [--name <agent>] [--data <folder>]
 //! aonix help                                  show this help
 //! ```
 
@@ -23,7 +24,8 @@ use std::path::Path;
 use std::process::ExitCode;
 
 use aonix::circuit_model::{Bit, Circuit, InputVector};
-use aonix::curriculum::Session;
+use aonix::coord::{Agent, Coordinator, SearchAgent, StreamAgent, catalog_task};
+use aonix::curriculum::{Catalog, Session};
 use aonix::explain::{describe, why};
 use aonix::format::aoncir::{hash_canonical, parse, parse_document, write_document};
 use aonix::memory::{CircuitKey, MemoryStore, PromotionOutcome};
@@ -54,6 +56,7 @@ fn run(args: &[String]) -> Result<(), String> {
         Some("mem") => cmd_mem(args),
         Some("play") => cmd_play(args.get(2..).unwrap_or_default()),
         Some("explain") => cmd_explain(args.get(2), args.get(3)),
+        Some("run") => cmd_run(args.get(2..).unwrap_or_default()),
         Some("help") | Some("--help") | Some("-h") | None => {
             print_usage();
             Ok(())
@@ -283,6 +286,53 @@ fn mem_promote(args: &[String]) -> Result<(), String> {
     Ok(())
 }
 
+/// One episode of the coordinator. `stdin` prints the state and reads one
+/// action per line, so a person or another program can be the agent.
+fn cmd_run(args: &[String]) -> Result<(), String> {
+    const USAGE: &str =
+        "usage: aonix-cli run <task> [--agent search|stdin] [--name <agent>] [--data <folder>]";
+    let (id, mut options) = args.split_first().ok_or(USAGE)?;
+    let (mut kind, mut name, mut data) = ("search", None, "aonix-data");
+    while let [flag, value, rest @ ..] = options {
+        match flag.as_str() {
+            "--agent" => kind = value.as_str(),
+            "--name" => name = Some(value.as_str()),
+            "--data" => data = value.as_str(),
+            _ => return Err(USAGE.into()),
+        }
+        options = rest;
+    }
+    if !options.is_empty() {
+        return Err(USAGE.into());
+    }
+    let catalog = Catalog::builtin().map_err(|error| error.to_string())?;
+    let task = catalog_task(&catalog, id)
+        .ok_or_else(|| format!("there is no task {id:?} to build (see `play`, then `tasks`)"))?;
+    let coordinator = Coordinator::new(data);
+    let mut agent: Box<dyn Agent> = match kind {
+        "search" => Box::new(SearchAgent::new(name.unwrap_or("search"))),
+        "stdin" => Box::new(StreamAgent::new(
+            name.unwrap_or("external"),
+            std::io::stdin().lock(),
+            std::io::stdout(),
+        )),
+        _ => return Err(USAGE.into()),
+    };
+    let result = coordinator
+        .run(task, agent.as_mut())
+        .map_err(|error| error.to_string())?;
+    let verdict = format!("{:?}", result.verdict).to_lowercase();
+    println!(
+        "{verdict}: {} gate(s), reward {:.2}",
+        result.gates, result.reward
+    );
+    if let (Some(gates), Some(outcome)) = (result.offered_gates, &result.promotion) {
+        println!("memory: {gates} gate(s) offered, {outcome:?}");
+    }
+    println!("record: {}", result.log.display());
+    Ok(())
+}
+
 /// Without bits, what the circuit computes; with them, why each output has its
 /// value for that input.
 fn cmd_explain(path: Option<&String>, bits: Option<&String>) -> Result<(), String> {
@@ -373,5 +423,6 @@ fn print_usage() {
     println!("                                                 verify, then promote");
     println!("  play         <agent> [--data <dir>] play levels 0-5 (default folder: aonix-data)");
     println!("  explain      <file.aoncir> [bits]   say what it computes, or why for one input");
+    println!("  run          <task> [--agent search|stdin] [--name <agent>] [--data <dir>]");
     println!("  help                                show this help");
 }

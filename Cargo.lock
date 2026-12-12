@@ -6,6 +6,7 @@ version = 4
 name = "aonix"
 version = "0.1.0"
 dependencies = [
+ "aonix-coord",
  "aonix-core",
  "aonix-curriculum",
  "aonix-eval",
@@ -24,6 +25,21 @@ name = "aonix-cli"
 version = "0.1.0"
 dependencies = [
  "aonix",
+]
+
+[[package]]
+name = "aonix-coord"
+version = "0.1.0"
+dependencies = [
+ "aonix-core",
+ "aonix-curriculum",
+ "aonix-eval",
+ "aonix-memory",
+ "aonix-opt",
+ "aonix-trans-ai",
+ "aonix-validate",
+ "aonix-verify",
+ "thiserror",
 ]
 
 [[package]]

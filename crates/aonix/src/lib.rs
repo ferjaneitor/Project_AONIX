@@ -66,6 +66,11 @@ pub mod agent {
     pub use aonix_trans_ai::*;
 }
 
+/// Whole episodes (layer 15) — see `aonix_coord`.
+pub mod coord {
+    pub use aonix_coord::*;
+}
+
 /// Levels, tasks and the game that plays them (layer 10) — see `aonix_curriculum`.
 pub mod curriculum {
     pub use aonix_curriculum::*;

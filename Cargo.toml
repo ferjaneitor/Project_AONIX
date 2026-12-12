@@ -11,6 +11,7 @@ members = [
     "crates/aonix-curriculum",
     "crates/aonix-trans-human",
     "crates/aonix-trans-ai",
+    "crates/aonix-coord",
     "crates/aonix",
     "crates/aonix-cli",
 ]
@@ -35,4 +36,5 @@ aonix-opt = { path = "crates/aonix-opt" }
 aonix-curriculum = { path = "crates/aonix-curriculum" }
 aonix-trans-human = { path = "crates/aonix-trans-human" }
 aonix-trans-ai = { path = "crates/aonix-trans-ai" }
+aonix-coord = { path = "crates/aonix-coord" }
 aonix = { path = "crates/aonix" }

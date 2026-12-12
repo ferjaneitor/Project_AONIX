@@ -72,6 +72,8 @@ pub struct AgentState {
 pub struct Closed {
     pub log: LearningLog,
     pub circuit: Option<Circuit>,
+    /// The task given to the episode, back for whoever goes on with it.
+    pub task: EpisodeTask,
 }
 
 pub struct AgentEpisode {
@@ -146,7 +148,9 @@ impl AgentEpisode {
                 .unwrap_or_default(),
             reward: self.total,
             legal_actions: self.legal_actions(),
-            queries: vec!["test <bits>".to_string(), "why <bits>".to_string()],
+            queries: ["test <bits>", "why <bits>", "spec <bits>"]
+                .map(String::from)
+                .to_vec(),
         }
     }
 
@@ -203,6 +207,11 @@ impl AgentEpisode {
 
     fn perform(&mut self, verb: &str, arguments: &[&str]) -> (bool, String, f64) {
         match (verb, arguments) {
+            // The specification as a black box (`docs/16` §3): what is expected.
+            ("spec", [bits]) => match self.expected(bits) {
+                Ok(answer) => (true, answer, 0.0),
+                Err(problem) => (false, problem, INVALID_STEP),
+            },
             ("test" | "why", [bits]) => match self.query(verb, bits) {
                 Ok(answer) => (true, answer, 0.0),
                 Err(problem) => (false, problem, INVALID_STEP),
@@ -224,16 +233,24 @@ impl AgentEpisode {
         }
     }
 
+    fn expected(&self, bits: &str) -> Result<String, String> {
+        let inputs = self.task.inputs.len();
+        let input = read_bits(bits, inputs)?;
+        match self.task.specification.expected_output(&input) {
+            Some(output) => Ok(output
+                .iter()
+                .map(|&bit| if bit { '1' } else { '0' })
+                .collect()),
+            None => Err("the specification says nothing about that input".to_string()),
+        }
+    }
+
     fn query(&self, verb: &str, bits: &str) -> Result<String, String> {
         let circuit = self
             .state
             .finalize()
             .map_err(|error| format!("not finished: {error}"))?;
-        let input: Vec<bool> = bits.chars().map(|bit| bit == '1').collect();
-        if input.len() != circuit.input_count() || bits.chars().any(|bit| bit != '0' && bit != '1')
-        {
-            return Err(format!("expected {} bit(s)", circuit.input_count()));
-        }
+        let input = read_bits(bits, circuit.input_count())?;
         if verb == "why" {
             let steps: Vec<String> = (0..circuit.output_count())
                 .flat_map(|output| why(&circuit, &input, output).steps)
@@ -293,11 +310,12 @@ impl AgentEpisode {
             Verdict::Abandoned
         });
         let circuit = self.state.finalize().ok();
+        let task = self.task.id.clone();
         let log = LearningLog {
             format_version: "1.0.0".to_string(),
             aonix_version: env!("CARGO_PKG_VERSION").to_string(),
             agent: self.agent,
-            task: self.task.id,
+            task,
             level: self.task.level,
             verdict,
             circuit_hash: circuit
@@ -307,9 +325,22 @@ impl AgentEpisode {
             reward: self.total,
             circuit: circuit.as_ref().map(aoncir::write).unwrap_or_default(),
             steps: self.steps,
+            aftermath: None,
         };
-        Closed { log, circuit }
+        Closed {
+            log,
+            circuit,
+            task: self.task,
+        }
     }
+}
+
+fn read_bits(bits: &str, count: usize) -> Result<Vec<bool>, String> {
+    let well_formed = bits.len() == count && bits.chars().all(|bit| bit == '0' || bit == '1');
+    if !well_formed {
+        return Err(format!("expected {count} bit(s)"));
+    }
+    Ok(bits.chars().map(|bit| bit == '1').collect())
 }
 
 impl AgentState {
