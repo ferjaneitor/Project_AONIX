@@ -88,7 +88,9 @@ fn every_rewrite_of_a_random_circuit_keeps_its_behaviour() {
         assert!(!again.improved, "case {case}");
     }
     // The circuits are varied enough to reach the rules that add gates.
-    for rule in ["A.1", "A.2", "A.3", "B.1", "C.2", "D.2", "D.4", "E.1"] {
+    for rule in [
+        "A.1", "A.2", "A.3", "B.1", "C.2", "D.2", "D.4", "E.1", "F.1",
+    ] {
         assert!(applied.contains(rule), "{rule} never applied: {applied:?}");
     }
 }

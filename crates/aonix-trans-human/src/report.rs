@@ -82,6 +82,7 @@ fn action(transform: TransformId) -> &'static str {
         TransformId::DeMorganPull => "turned two negations into one (De Morgan)",
         TransformId::FactorAndOutOfOr => "took a shared AND operand out of an OR",
         TransformId::FactorOrOutOfAnd => "took a shared OR operand out of an AND",
+        TransformId::Reassociation => "rebalanced a chain to make it shallower",
     }
 }
 

@@ -6,14 +6,14 @@ use aonix::format::aoncir::parse;
 use aonix::opt::{OptReport, StepOutcome, TransformId, optimize};
 use aonix::simulation::simulate_exhaustive;
 
-/// A circuit over `a`, `b`, `c` from lines `output kind operand [operand]`;
+/// A circuit over `a`, `b`, `c`, `d` from lines `output kind operand [operand]`;
 /// `outputs` names the signal behind `y`, `z`, …
 fn circuit(gates: &[&str], outputs: &[&str]) -> Circuit {
     let mut text = String::from(
         "[format]\nformat_version = \"1.0.0\"\n\
          [meta]\nname = \"law\"\nversion = \"1.0.0\"\nlevel = 1\n",
     );
-    for input in ["a", "b", "c"] {
+    for input in ["a", "b", "c", "d"] {
         text += &format!("[[ports.inputs]]\nname = \"{input}\"\n");
     }
     for port in &["y", "z"][..outputs.len()] {
@@ -96,4 +96,23 @@ fn a_gate_something_else_reads_is_left_in_place() {
     optimized(&shared, 3);
     let negated = circuit(&["m NOT a", "n NOT b", "p AND m n"], &["p", "m"]);
     optimized(&negated, 3);
+}
+
+#[test]
+fn a_chain_is_rebalanced_to_be_shallower() {
+    // ((a AND b) AND c) AND d, three levels, becomes (a AND b) AND (c AND d).
+    for kind in ["AND", "OR"] {
+        let lines = [
+            format!("p {kind} a b"),
+            format!("q {kind} p c"),
+            format!("r {kind} q d"),
+        ];
+        let chain = circuit(&lines.each_ref().map(String::as_str), &["r"]);
+        let report = optimized(&chain, 3);
+        assert!(used(&report, TransformId::Reassociation));
+        assert_eq!(
+            (report.metrics_initial.depth, report.metrics_final.depth),
+            (3, 2)
+        );
+    }
 }

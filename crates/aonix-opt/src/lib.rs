@@ -14,7 +14,7 @@
 //!
 //! Catalog ([`TransformId`]): dead-signal (A.1), redundant gate by truth table
 //! (A.2), double negation (A.3), idempotence (B.1), De Morgan (C.2), factoring
-//! (D.2, D.4) and common subexpressions (E.1). All produce only AND/OR/NOT — the
+//! (D.2, D.4), common subexpressions (E.1) and rebalanced chains (F.1). All produce only AND/OR/NOT — the
 //! prohibited list `docs/23` P.1–P.7 (collapsing into XOR/NAND/NOR/XNOR or an
 //! opaque node, or skipping re-verification) is impossible here: `GateKind`
 //! is a closed enum and re-verification is mandatory.

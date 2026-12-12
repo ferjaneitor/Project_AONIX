@@ -179,8 +179,8 @@ BLOCKS = {
      ("Mapeo a suites", "⬜", "—")],
     [("Pruebas — interno", "docs/subsistemas/pruebas/interno.md")]),
 "docs/subsistemas/optimizador/15-reglas.md": (
-    "Vigente. 8 transformaciones implementadas.",
-    [("Transformaciones legítimas", "🟡", "A.1–A.3, B.1–B.4, C.2, D.2, D.4, E.1, G.1 (ver docs/23)"),
+    "Vigente. 9 transformaciones implementadas.",
+    [("Transformaciones legítimas", "🟡", "A.1–A.3, B.1–B.4, C.2, D.2, D.4, E.1, F.1, G.1 (ver docs/23)"),
      ("Transformaciones prohibidas", "✅", "Imposibles por tipos"),
      ("Garantía de preservación", "🟡", "Contra el original: exhaustiva ≤ 20 entradas; muestreo declarado por encima"),
      ("Pipeline — orden \"eliminaciones primero\"", "⚠️", "El código aplica las reescrituras y al final A.1; cada reescritura poda lo que deja muerto"),
@@ -190,7 +190,7 @@ BLOCKS = {
      ("Optimización temporal", "⬜", "—")],
     [("Optimizador — interno", "docs/subsistemas/optimizador/interno.md")]),
 "docs/subsistemas/optimizador/23-transformaciones.md": (
-    "Vigente como catálogo. 8 reglas cubren 12 de las 25 transformaciones.",
+    "Vigente como catálogo. 9 reglas cubren 13 de las 25 transformaciones.",
     [("A.1 `dead_signal_elimination`", "✅", "—"),
      ("A.3 `double_negation_elimination`", "✅", "—"),
      ("B.1 `idempotence`", "✅", "—"),
@@ -198,7 +198,8 @@ BLOCKS = {
      ("A.2 `redundant_gate_elimination`", "✅", "Por tabla de verdad, hasta 16 entradas"),
      ("B.2–B.4 identidad, aniquilación y absorción; G.1", "✅", "Caen en A.2: la señal que queda ya existía"),
      ("C.2 `de_morgan_pull`, D.2 y D.4 factorización", "✅", "Solo si las compuertas internas no las lee nadie más"),
-     ("B.5, C.1, C.3, D.1, D.3, E.2, F.*, G.2, H.2, I.1", "⬜", "—"),
+     ("F.1 `narrow_to_balanced_tree`", "✅", "Rotando cadenas, de una en una, mientras baje la profundidad total"),
+     ("B.5, C.1, C.3, D.1, D.3, E.2, F.2, F.3, G.2, H.2, I.1", "⬜", "—"),
      ("H.1 `gate_arity_collapse`", "✅", "Deshabilitada, como dice la norma")],
     [("Optimizador — interno", "docs/subsistemas/optimizador/interno.md")]),
 "docs/subsistemas/memoria/05-sistema-de-memorias.md": (

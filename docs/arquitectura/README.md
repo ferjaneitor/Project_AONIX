@@ -29,7 +29,7 @@ arquitectura objetivo está en
 | 13 | Visualización 2D | `aonix-vis`, `aonix-viewer` | Implementada (Vulkan y HTML) |
 | 14 | Experimentación y auditoría | — | Pendiente |
 | 15 | Coordinador central | `aonix-coord` | Implementado |
-| — | Optimizador (fase 6) | `aonix-opt` | Implementado (8 transformaciones) |
+| — | Optimizador (fase 6) | `aonix-opt` | Implementado (9 transformaciones) |
 | — | Facade | `aonix` | Re-exporta todo; aloja los tests de integración |
 | — | Interfaz | `aonix-cli` | Binario `aonix-cli` |
 

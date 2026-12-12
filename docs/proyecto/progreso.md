@@ -112,6 +112,12 @@ encadenada, con verificación exhaustiva y este historial por cada cambio**.
 
 ## Bitácora (entradas, más reciente arriba)
 
+### 2026-12-12 — F.1 y fuzzing del optimizador
+Las cadenas de una misma compuerta se rotan cuando eso baja la profundidad. Un
+test pasa 600 circuitos aleatorios por el optimizador y exige que ninguna
+reescritura cambie el comportamiento y que las nueve reglas se hayan aplicado; el
+fuzzing de agentes incluye ahora tareas con memoria.
+
 ### 2026-12-12 — H-26: endianness y espacios de nombres
 No hacía falta código: solo existe LSB en la posición 0, el parser no admite un
 campo para cambiarlo y no hay espacios de nombres registrados. Fijado con dos

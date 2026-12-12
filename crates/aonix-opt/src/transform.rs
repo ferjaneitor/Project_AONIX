@@ -40,6 +40,8 @@ pub enum TransformId {
     FactorAndOutOfOr,
     /// D.4 — `AND(OR(x, y), OR(x, z)) → OR(x, AND(y, z))`.
     FactorOrOutOfAnd,
+    /// F.1 — `(x·y)·z → x·(y·z)` when `x` is the deepest of the three.
+    Reassociation,
 }
 
 impl TransformId {
@@ -54,6 +56,7 @@ impl TransformId {
             TransformId::DeMorganPull => "C.2",
             TransformId::FactorAndOutOfOr => "D.2",
             TransformId::FactorOrOutOfAnd => "D.4",
+            TransformId::Reassociation => "F.1",
         }
     }
 }
@@ -82,6 +85,7 @@ pub fn mvp_transforms() -> Vec<Box<dyn Transform>> {
         Box::new(Factoring {
             outer: GateKind::And,
         }),
+        Box::new(Reassociation),
         Box::new(DeadSignalElimination),
     ]
 }
@@ -321,35 +325,99 @@ impl Transform for RedundantGateElimination {
     }
 }
 
-/// The two gates feeding `gate`, when nothing else reads them and dropping
-/// their signals loses no tag and no group.
-fn private_operands<'a>(circuit: &'a Circuit, gate: &Gate) -> Option<(&'a Gate, &'a Gate)> {
-    let private = |reference: &SignalReference| {
-        let SignalReference::InternalSignal(signal) = reference else {
-            return None;
-        };
-        let reads = |read: &SignalReference| read == reference;
-        let readers = circuit
-            .gates()
-            .flat_map(|gate| gate.inputs())
-            .filter(|read| reads(read))
-            .count();
-        let assigned = circuit
-            .outputs_in_order()
-            .iter()
-            .filter_map(|port| circuit.output_assignment(&port.identifier))
-            .any(reads);
-        let tagged = circuit
-            .signal(signal)
-            .is_some_and(|declared| declared.semantic_tag.is_some());
-        if readers != 1 || assigned || tagged || is_grouped(circuit, signal) {
-            return None;
-        }
-        circuit.gates().find(|producer| producer.output() == signal)
+/// The gate behind `reference`, when one gate input is all that reads it and
+/// dropping its signal loses no tag and no group.
+fn private_producer<'a>(circuit: &'a Circuit, reference: &SignalReference) -> Option<&'a Gate> {
+    let SignalReference::InternalSignal(signal) = reference else {
+        return None;
     };
+    let reads = |read: &SignalReference| read == reference;
+    let readers = circuit
+        .gates()
+        .flat_map(|gate| gate.inputs())
+        .filter(|read| reads(read))
+        .count();
+    let assigned = circuit
+        .outputs_in_order()
+        .iter()
+        .filter_map(|port| circuit.output_assignment(&port.identifier))
+        .any(reads);
+    let tagged = circuit
+        .signal(signal)
+        .is_some_and(|declared| declared.semantic_tag.is_some());
+    if readers != 1 || assigned || tagged || is_grouped(circuit, signal) {
+        return None;
+    }
+    circuit.gates().find(|producer| producer.output() == signal)
+}
+
+/// The two gates feeding `gate`, both private to it.
+fn private_operands<'a>(circuit: &'a Circuit, gate: &Gate) -> Option<(&'a Gate, &'a Gate)> {
     match gate.inputs() {
-        [first, second] => Some((private(first)?, private(second)?)),
+        [first, second] => Some((
+            private_producer(circuit, first)?,
+            private_producer(circuit, second)?,
+        )),
         _ => None,
+    }
+}
+
+/// F.1: `(x·y)·z` becomes `x·(y·z)` when `x` is deeper than `y` and `z`: the
+/// same gates, one level less under the outer one.
+pub struct Reassociation;
+
+impl Transform for Reassociation {
+    fn id(&self) -> TransformId {
+        TransformId::Reassociation
+    }
+
+    fn apply(&self, circuit: &Circuit, skip: usize) -> Result<Option<Circuit>, OptError> {
+        let netlist = Netlist::new(circuit);
+        let depths: HashMap<&str, usize> = netlist
+            .gate_ids()
+            .iter()
+            .zip(&netlist.levels()[netlist.input_count()..])
+            .map(|(id, &depth)| {
+                let gate = circuit.gate(id).expect("gate of this circuit");
+                (gate.output().as_str(), depth)
+            })
+            .collect();
+        let depth = |reference: &SignalReference| match reference {
+            SignalReference::Port(_) => 0,
+            SignalReference::InternalSignal(signal) => depths[signal.as_str()],
+        };
+        let opportunity = circuit
+            .gates()
+            .filter(|gate| gate.kind() != GateKind::Not)
+            .flat_map(|gate| (0..2).map(move |side| (gate, side)))
+            .filter_map(|(gate, side)| {
+                let inner = private_producer(circuit, &gate.inputs()[side])?;
+                if inner.kind() != gate.kind() {
+                    return None;
+                }
+                let [first, second] = inner.inputs() else {
+                    return None;
+                };
+                let (x, y) = if depth(first) >= depth(second) {
+                    (first, second)
+                } else {
+                    (second, first)
+                };
+                let z = &gate.inputs()[1 - side];
+                (depth(y).max(depth(z)) < depth(x)).then_some((gate, x, y, z))
+            })
+            .nth(skip);
+        let Some((gate, x, y, z)) = opportunity else {
+            return Ok(None);
+        };
+        rewrite(
+            circuit,
+            gate,
+            gate.kind(),
+            &[Some(x), None],
+            (gate.kind(), vec![y.clone(), z.clone()]),
+        )
+        .map(Some)
     }
 }
 

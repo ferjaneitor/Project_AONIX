@@ -3,7 +3,7 @@
 <!-- estado:inicio -->
 > **Estado de implementación** — revisado el 2026-12-11.
 >
-> Vigente como catálogo. 8 reglas cubren 12 de las 25 transformaciones.
+> Vigente como catálogo. 9 reglas cubren 13 de las 25 transformaciones.
 >
 > | Sección o regla | Estado | Nota |
 > |-----------------|--------|------|
@@ -14,7 +14,8 @@
 > | A.2 `redundant_gate_elimination` | ✅ | Por tabla de verdad, hasta 16 entradas |
 > | B.2–B.4 identidad, aniquilación y absorción; G.1 | ✅ | Caen en A.2: la señal que queda ya existía |
 > | C.2 `de_morgan_pull`, D.2 y D.4 factorización | ✅ | Solo si las compuertas internas no las lee nadie más |
-> | B.5, C.1, C.3, D.1, D.3, E.2, F.*, G.2, H.2, I.1 | ⬜ | — |
+> | F.1 `narrow_to_balanced_tree` | ✅ | Rotando cadenas, de una en una, mientras baje la profundidad total |
+> | B.5, C.1, C.3, D.1, D.3, E.2, F.2, F.3, G.2, H.2, I.1 | ⬜ | — |
 > | H.1 `gate_arity_collapse` | ✅ | Deshabilitada, como dice la norma |
 >
 > ✅ implementado · 🟡 parcial · ❌ el código lo incumple · ⬜ sin implementar · ⏸ en pausa · ⚠️ texto desactualizado

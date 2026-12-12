@@ -3,11 +3,11 @@
 <!-- estado:inicio -->
 > **Estado de implementación** — revisado el 2026-12-11.
 >
-> Vigente. 8 transformaciones implementadas.
+> Vigente. 9 transformaciones implementadas.
 >
 > | Sección o regla | Estado | Nota |
 > |-----------------|--------|------|
-> | Transformaciones legítimas | 🟡 | A.1–A.3, B.1–B.4, C.2, D.2, D.4, E.1, G.1 (ver docs/23) |
+> | Transformaciones legítimas | 🟡 | A.1–A.3, B.1–B.4, C.2, D.2, D.4, E.1, F.1, G.1 (ver docs/23) |
 > | Transformaciones prohibidas | ✅ | Imposibles por tipos |
 > | Garantía de preservación | 🟡 | Contra el original: exhaustiva ≤ 20 entradas; muestreo declarado por encima |
 > | Pipeline — orden "eliminaciones primero" | ⚠️ | El código aplica las reescrituras y al final A.1; cada reescritura poda lo que deja muerto |
