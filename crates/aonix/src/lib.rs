@@ -71,6 +71,11 @@ pub mod coord {
     pub use aonix_coord::*;
 }
 
+/// Drawing circuits (layer 13) — see `aonix_vis`.
+pub mod view {
+    pub use aonix_vis::*;
+}
+
 /// Levels, tasks and the game that plays them (layer 10) — see `aonix_curriculum`.
 pub mod curriculum {
     pub use aonix_curriculum::*;

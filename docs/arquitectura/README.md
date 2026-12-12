@@ -26,7 +26,7 @@ arquitectura objetivo está en
 | 10 | Currículo | `aonix-curriculum` | Niveles 0–5 |
 | 11 | Traducción humana | `aonix-trans-human` | Implementada |
 | 12 | Traducción para IA | `aonix-trans-ai` | Implementada |
-| 13 | Visualización 2D | — | Pendiente (Fase 11) |
+| 13 | Visualización 2D | `aonix-vis` | Modelo visual y visor HTML; Vulkan pendiente |
 | 14 | Experimentación y auditoría | — | Pendiente |
 | 15 | Coordinador central | `aonix-coord` | Implementado |
 | — | Optimizador (fase 6) | `aonix-opt` | Implementado (4 transformaciones) |
@@ -50,7 +50,8 @@ Tomado de cada `Cargo.toml`:
 | `aonix-trans-human` | `aonix-core`, `aonix-sim`, `aonix-eval`, `aonix-verify`, `aonix-opt` | — |
 | `aonix-trans-ai` | `aonix-core`, `aonix-sim`, `aonix-validate`, `aonix-verify`, `aonix-eval`, `aonix-trans-human` | `serde`, `toml`, `thiserror` |
 | `aonix-coord` | `aonix-core`, `aonix-validate`, `aonix-verify`, `aonix-eval`, `aonix-opt`, `aonix-memory`, `aonix-curriculum`, `aonix-trans-ai` | `thiserror` |
-| `aonix` (facade) | los 11 anteriores | — |
+| `aonix-vis` | `aonix-core`, `aonix-sim` | — |
+| `aonix` (facade) | los 12 anteriores | — |
 | `aonix-cli` | `aonix` | — |
 
 ```

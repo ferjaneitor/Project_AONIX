@@ -1,8 +1,9 @@
 # Visualización 2D (capa 13)
 
-**Crate previsto:** `aonix-vis`.
-**Estado:** sin implementar (**Fase 11**). Puede empezar en paralelo a otras
-fases una vez estable `aonix-core`.
+**Crate:** `aonix-vis`.
+**Estado:** modelo visual y visor HTML/SVG implementados (Fase 11); el
+renderizador **Vulkan está pendiente**.
+**Cómo funciona:** [interno.md](interno.md).
 
 ## Qué es
 
@@ -21,6 +22,5 @@ navegarlo con fluidez; animar una entrada; 60 FPS con hasta 10³ nodos.
 
 ## Decisiones pendientes
 
-- Backend: `ash`, `wgpu` o `vulkano` (P-01 en [decisiones](../../proyecto/decisiones.md)).
-- Persistencia del layout: la sección `[layout]` del `.aoncir` hoy se acepta y
-  se pierde al reescribir (decisión D-7 de la revisión).
+- Backend Vulkan: `ash`, `wgpu` o `vulkano` (P-01 en [decisiones](../../proyecto/decisiones.md)).
+- Persistencia de disposiciones manuales en la memoria visual.

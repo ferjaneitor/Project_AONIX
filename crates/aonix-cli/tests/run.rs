@@ -58,3 +58,20 @@ fn an_unknown_task_is_reported() {
     let (success, printed) = run(&["nothing"], &folder("unknown"), "");
     assert!(!success && printed.contains("no task"), "{printed}");
 }
+
+#[test]
+fn a_circuit_is_drawn_to_a_page() {
+    let adder = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../aonix/tests/data/one_bit_full_adder.aoncir"
+    );
+    let page = folder("view").with_extension("html");
+    let status = Command::new(env!("CARGO_BIN_EXE_aonix-cli"))
+        .args(["view", adder])
+        .arg(&page)
+        .status()
+        .unwrap();
+    assert!(status.success());
+    assert!(std::fs::read_to_string(&page).unwrap().contains("<svg"));
+    let _ = std::fs::remove_file(&page);
+}

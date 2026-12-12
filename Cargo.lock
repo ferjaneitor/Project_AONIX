@@ -17,6 +17,7 @@ dependencies = [
  "aonix-trans-human",
  "aonix-validate",
  "aonix-verify",
+ "aonix-vis",
  "toml",
 ]
 
@@ -143,6 +144,14 @@ dependencies = [
  "aonix-core",
  "aonix-sim",
  "thiserror",
+]
+
+[[package]]
+name = "aonix-vis"
+version = "0.1.0"
+dependencies = [
+ "aonix-core",
+ "aonix-sim",
 ]
 
 [[package]]

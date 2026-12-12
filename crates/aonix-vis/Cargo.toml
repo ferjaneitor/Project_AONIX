@@ -1,0 +1,13 @@
+[package]
+name = "aonix-vis"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[lib]
+name = "aonix_vis"
+path = "src/lib.rs"
+
+[dependencies]
+aonix-core.workspace = true
+aonix-sim.workspace = true

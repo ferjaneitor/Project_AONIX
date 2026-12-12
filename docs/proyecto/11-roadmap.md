@@ -12,7 +12,8 @@
 > | Fase 8 | ✅ | `aonix-trans-human` |
 > | Fase 9 | ✅ | `aonix-trans-ai` |
 > | Fase 10 | ✅ | `aonix-coord` |
-> | Fases 11–14 | ⬜ | La 11 es la siguiente |
+> | Fase 11 | 🟡 | Modelo visual y visor HTML; sin Vulkan |
+> | Fases 12–14 | ⬜ | La 12 es la siguiente |
 >
 > ✅ implementado · 🟡 parcial · ❌ el código lo incumple · ⬜ sin implementar · ⏸ en pausa · ⚠️ texto desactualizado
 >

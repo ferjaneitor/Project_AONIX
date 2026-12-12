@@ -20,6 +20,7 @@ aonix-curriculum.workspace = true
 aonix-trans-human.workspace = true
 aonix-trans-ai.workspace = true
 aonix-coord.workspace = true
+aonix-vis.workspace = true
 
 [dev-dependencies]
 toml.workspace = true

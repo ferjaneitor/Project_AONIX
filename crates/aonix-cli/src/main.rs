@@ -16,6 +16,7 @@
 //! aonix play         <agent> [--data <folder>] play levels 0-5, one command per line
 //! aonix explain      <file.aoncir> [bits]     say what it computes, or why for one input
 //! aonix run          <task> [--agent search|stdin] [--name <agent>] [--data <folder>]
+//! aonix view         <file.aoncir> <page.html> [--compare <other.aoncir>]
 //! aonix help                                  show this help
 //! ```
 
@@ -57,6 +58,7 @@ fn run(args: &[String]) -> Result<(), String> {
         Some("play") => cmd_play(args.get(2..).unwrap_or_default()),
         Some("explain") => cmd_explain(args.get(2), args.get(3)),
         Some("run") => cmd_run(args.get(2..).unwrap_or_default()),
+        Some("view") => cmd_view(args.get(2..).unwrap_or_default()),
         Some("help") | Some("--help") | Some("-h") | None => {
             print_usage();
             Ok(())
@@ -333,6 +335,29 @@ fn cmd_run(args: &[String]) -> Result<(), String> {
     Ok(())
 }
 
+/// Writes the interactive drawing of a circuit, or of two versions.
+fn cmd_view(args: &[String]) -> Result<(), String> {
+    const USAGE: &str =
+        "usage: aonix-cli view <file.aoncir> <page.html> [--compare <other.aoncir>]";
+    let (file, page, other) = match args {
+        [file, page] => (file, page, None),
+        [file, page, flag, other] if flag == "--compare" => (file, page, Some(other)),
+        _ => return Err(USAGE.into()),
+    };
+    let circuit = load(Some(file))?;
+    let title = Path::new(file)
+        .file_stem()
+        .map(|name| name.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    let html = match other {
+        Some(other) => aonix::view::comparison_page(&title, &circuit, &load(Some(other))?),
+        None => aonix::view::page(&title, &circuit),
+    };
+    std::fs::write(page, html).map_err(|error| format!("cannot write {page}: {error}"))?;
+    println!("written: {page} (open it in a browser)");
+    Ok(())
+}
+
 /// Without bits, what the circuit computes; with them, why each output has its
 /// value for that input.
 fn cmd_explain(path: Option<&String>, bits: Option<&String>) -> Result<(), String> {
@@ -424,5 +449,6 @@ fn print_usage() {
     println!("  play         <agent> [--data <dir>] play levels 0-5 (default folder: aonix-data)");
     println!("  explain      <file.aoncir> [bits]   say what it computes, or why for one input");
     println!("  run          <task> [--agent search|stdin] [--name <agent>] [--data <dir>]");
+    println!("  view         <file.aoncir> <page.html> [--compare <other.aoncir>]");
     println!("  help                                show this help");
 }

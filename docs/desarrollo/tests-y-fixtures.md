@@ -1,6 +1,6 @@
 # Tests y fixtures
 
-Total: **336 tests** = 132 unitarios (dentro de cada crate) + 201 de
+Total: **343 tests** = 132 unitarios (dentro de cada crate) + 208 de
 integración (en `crates/aonix/tests/` y `crates/aonix-cli/tests/`) + 3 doctests, más 3 marcados `#[ignore]`
 (2 mediciones de rendimiento y la regeneración de la referencia).
 
@@ -15,7 +15,7 @@ integración (en `crates/aonix/tests/` y `crates/aonix-cli/tests/`) + 3 doctests
 | `aonix-memory` | 8 (+1 doctest) | `store.rs` (directorios temporales) |
 | `aonix-verify` | 8 (+1 doctest) | `spec.rs`, `generators.rs` (`verify.rs` y `suite.rs` se prueban en integración) |
 | `aonix-opt` | 4 | `optimize.rs` |
-| `aonix`, `aonix-cli`, `aonix-curriculum`, `aonix-trans-human`, `aonix-trans-ai`, `aonix-coord` | 0 | Se prueban en integración |
+| `aonix`, `aonix-cli`, `aonix-curriculum`, `aonix-trans-human`, `aonix-trans-ai`, `aonix-coord`, `aonix-vis` | 0 | Se prueban en integración |
 
 ## Tests de integración (`crates/aonix/tests/`)
 
@@ -46,7 +46,8 @@ integración (en `crates/aonix/tests/` y `crates/aonix-cli/tests/`) + 3 doctests
 | `aonix-cli/tests/play.rs` | 3 | El binario jugado por `stdin` y `explain` |
 | `agent.rs` | 6 | La lista legal coincide con el validador; estado sin respuesta; la correctitud domina; el registro se reproduce y no se sobrescribe |
 | `coordinator.rs` | 5 | Sumador de 4 bits con el agente de búsqueda; 8 episodios a la vez; agente por flujos; corte por rechazos |
-| `aonix-cli/tests/run.rs` | 3 | El binario como coordinador |
+| `aonix-cli/tests/run.rs` | 4 | El binario como coordinador y como visor |
+| `visual.rs` | 6 | Un nodo por compuerta y puerto, disposición determinista sin solapes, valores y conos, página autocontenida |
 | `explain.rs` | 6 | Las descripciones coinciden con el simulador y las causas citadas bastan, en circuitos aleatorios |
 | `phase6_optimizer.rs` | 3 | Redundante → canónico; CSE; solo AND/OR/NOT |
 

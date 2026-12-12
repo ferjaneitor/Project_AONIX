@@ -3,7 +3,7 @@
 <!-- estado:inicio -->
 > **Estado de implementación** — revisado el 2026-12-11.
 >
-> Vigente como diseño. Nada implementado (Fase 11). Backend pendiente (P-01).
+> Parcial: modelo visual y visor HTML. El renderizador Vulkan está pendiente (P-01).
 >
 > | Sección o regla | Estado | Nota |
 > |-----------------|--------|------|

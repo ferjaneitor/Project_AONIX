@@ -10,13 +10,13 @@
 
 ## Estado actual (resumen)
 
-- **Fase del roadmap:** Fases 1–10 **implementadas** (niveles 0–5 jugables con
+- **Fase del roadmap:** Fases 1–10 **implementadas** y la 11 en parte (niveles 0–5 jugables con
   `aonix-cli play`; explicaciones con `aonix-cli explain`). La [revisión estructural](../revision/2026-12/00-README.md)
-  (etapas 0–7) está aplicada. **Siguiente: Fase 11 (visualización 2D).** Falta ver
+  (etapas 0–7) está aplicada. **Siguiente: Fase 12 (niveles avanzados).** Falta ver
   el CI en verde: todavía no se ha ejecutado.
-- **Estructura:** **workspace Cargo multi-crate** (13 crates).
+- **Estructura:** **workspace Cargo multi-crate** (14 crates).
 - **Salud (2026-12-11, `rustc 1.89`):** `cargo build`, `cargo test --workspace`
-  (**336 tests** en verde, 3 ignorados), `cargo clippy -D warnings` y
+  (**343 tests** en verde, 3 ignorados), `cargo clippy -D warnings` y
   `cargo doc -D warnings` limpios.
 - **Reglas absolutas:** R2 (solo AND/OR/NOT) blindada por tipos, en el tipo de
   compuerta y en su aridad. R1 (2D) aún no tiene representación geométrica que
@@ -26,7 +26,7 @@
 
 ```bash
 cargo build --workspace
-cargo test  --workspace            # 336 tests, 0 fallos
+cargo test  --workspace            # 343 tests, 0 fallos
 cargo clippy --workspace --all-targets -- -D warnings   # 0 warnings
 RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps   # 0 warnings
 # CLI:
@@ -77,7 +77,7 @@ facade `aonix` mantiene estables las rutas `aonix::circuit_model`, `aonix::forma
 | 8 | Traducción humana | ✅ completa y verificada |
 | 9 | Traducción para IA | ✅ completa y verificada |
 | 10 | Coordinador central | ✅ completa y verificada |
-| 11 | Visualización 2D Vulkan | ⬜ pendiente (decisión: backend; requiere GPU) |
+| 11 | Visualización 2D Vulkan | 🟡 modelo visual y visor HTML; **Vulkan pendiente** (decisión P-01) |
 | 12 | Niveles avanzados / ALU | ⬜ pendiente |
 | 13 | Temporalidad / CPU mínima | ⬜ pendiente |
 | 14 | Robustecimiento y benchmarks | ⬜ continua |
@@ -111,6 +111,12 @@ encadenada, con verificación exhaustiva y este historial por cada cambio**.
 ---
 
 ## Bitácora (entradas, más reciente arriba)
+
+### 2026-12-12 — Fase 11: visualización (sin Vulkan)
+- Crate `aonix-vis`: modelo visual de docs/09, conos, camino crítico, comparación
+  y un visor HTML/SVG que no calcula nada (los valores salen del simulador).
+- `aonix-cli view`. Comprobado en el navegador con el sumador de 1 bit.
+- **No hecho:** el renderizador Vulkan y la meta de 60 FPS.
 
 ### 2026-12-12 — Fase 10: coordinador central
 - Crate `aonix-coord`: episodio completo (acciones, verificación, optimización,
@@ -402,7 +408,8 @@ encadenada, con verificación exhaustiva y este historial por cada cambio**.
 
 ## Siguiente paso concreto
 
-**Fase 11 — Visualización 2D:** disposición por capas, conos, animación de una
-entrada y comparación antes/después ([roadmap](11-roadmap.md)).
+**Fase 12 — Niveles avanzados (6–10):** buses, aritmética, flags y ALU mínima
+([roadmap](11-roadmap.md)).
 
-Sigue pendiente abrir el pull request para ver el CI en verde.
+Pendiente de decisión: backend de Vulkan (P-01). Sigue sin verse el CI: falta el
+pull request.

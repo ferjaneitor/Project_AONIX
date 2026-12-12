@@ -57,6 +57,7 @@ decisiones de la revisión de 2026-12 (D-1 … D-9) están detalladas en
 | T-47 | 2026-12-12 | La «búsqueda exhaustiva pequeña» de la norma es la síntesis de un BDD reducido sobre la tabla completa, probando varios órdenes | Enumerar circuitos de 52 compuertas es inviable | `aonix-coord/src/agent.rs` |
 | T-48 | 2026-12-12 | La especificación es consultable como caja negra (`spec <bits>`) | docs/16 §3 lo permite; un agente externo lo necesita con más de 6 entradas | `aonix-trans-ai` |
 | T-49 | 2026-12-12 | El coordinador no impone niveles cerrados; solo apunta intentos | Un nivel solo se abre cumpliendo sus condiciones | `coordinator.rs` |
+| T-50 | 2026-12-12 | El primer visor es HTML/SVG sobre el modelo visual; Vulkan queda pendiente | Elegir backend (P-01) y traer sus dependencias es decisión del usuario; el modelo es independiente del backend | `aonix-vis` |
 
 ### Registro de cambios a la norma (docs/25)
 

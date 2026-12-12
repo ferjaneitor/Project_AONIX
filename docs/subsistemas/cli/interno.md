@@ -27,10 +27,11 @@ parseo de argumentos).
 | `mem_promote` | `parse_document` + `certify` (spec = circuito de referencia) + `MemoryStore::promote` |
 | `cmd_explain` | `explain::describe` o `explain::why` |
 | `cmd_run` | `coord::Coordinator` con `SearchAgent` o `StreamAgent` |
+| `cmd_view` | `view::page` o `view::comparison_page` |
 | `cmd_play` | `curriculum::Session`: lee líneas de `stdin`, imprime cada respuesta y cierra al acabar la entrada; el indicador `>` solo sale en una terminal |
 
 ## Tests
 
-`crates/aonix-cli/tests/play.rs` (3) y `run.rs` (3) lanzan el binario. Los
+`crates/aonix-cli/tests/play.rs` (3) y `run.rs` (4) lanzan el binario. Los
 demás subcomandos no tienen test propio; las funciones que llaman están cubiertas
 por los tests de cada crate.
