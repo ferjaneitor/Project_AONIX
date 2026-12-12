@@ -469,7 +469,7 @@ un commit que solo formatee, antes de la Etapa 1. **Comprobado.**
 El 2026-12-12, `every_task_can_be_solved_at_its_best_known_size_and_all_levels_pass`
 falló una vez al ejecutar todo el workspace. El mensaje se perdió por un filtro
 de la salida. No ha vuelto a fallar en 25 ejecuciones seguidas, 120 simultáneas
-ni 5 del workspace. No hay carpetas temporales compartidas. **Sospecha sin
+ni 13 del workspace completo. No hay carpetas temporales compartidas. **Sospecha sin
 comprobar:** el `rename` sobre un archivo que Windows tiene abierto un instante.
 Si reaparece: guardar la salida completa antes de tocar nada.
 
