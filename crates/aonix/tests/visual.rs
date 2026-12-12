@@ -145,3 +145,29 @@ fn a_title_cannot_inject_markup() {
     let html = page("<script>alert(1)</script>", &ripple_carry_adder(1));
     assert!(!html.contains("<script>alert(1)"));
 }
+
+/// A wire drawn across a gate reads as a connection that does not exist.
+#[test]
+fn no_wire_runs_through_a_node() {
+    for seed in 0..200 {
+        let model = layout(&random_circuit(seed));
+        for edge in &model.edges {
+            for pair in edge.path.windows(2) {
+                let ((x1, y1), (x2, y2)) = (pair[0], pair[1]);
+                for (at, node) in model.nodes.iter().enumerate() {
+                    if at == edge.from || at == edge.to {
+                        continue;
+                    }
+                    let across = x1.max(x2) > node.x - 30.0 && x1.min(x2) < node.x + 30.0;
+                    let level = y1.max(y2) > node.y - 18.0 && y1.min(y2) < node.y + 18.0;
+                    assert!(
+                        !(across && level),
+                        "seed {seed}: the wire of {} crosses {}",
+                        edge.signal,
+                        node.id
+                    );
+                }
+            }
+        }
+    }
+}

@@ -13,6 +13,7 @@ members = [
     "crates/aonix-trans-ai",
     "crates/aonix-coord",
     "crates/aonix-vis",
+    "crates/aonix-viewer",
     "crates/aonix",
     "crates/aonix-cli",
 ]

@@ -3,18 +3,58 @@
 Fase 11. Norma: [09](09-visualizacion-vulkan.md), sección «Modelo visual 2D
 formal». Diseñado el 2026-12-12.
 
-## Qué hay y qué falta
+## Dos consumidores del mismo modelo
 
-| | Estado |
-|---|--------|
-| Modelo visual (nodos, aristas, capas, conos, camino crítico, comparación) | ✅ |
-| Visor HTML + SVG autocontenido | ✅ |
-| Renderizador **Vulkan** y la meta de 60 FPS | ⬜ pendiente |
+| | Para qué |
+|---|----------|
+| Visor **Vulkan** (`aonix-viewer`) | La visualización que pide la norma: ventana interactiva |
+| Página HTML + SVG (`aonix-cli view`) | Compartir un circuito sin instalar nada |
 
-La norma fija el modelo visual como independiente del backend. El backend
-(`ash`, `wgpu` o `vulkano`, P-01) sigue sin decidir y traería decenas de
-dependencias: el visor HTML es un primer consumidor del mismo modelo, no un
-sustituto de Vulkan.
+`wgpu` con solo el backend **Vulkan** y `winit` para la ventana (P-01, decidido
+el 2026-12-12). `aonix-viewer` es un crate aparte para que nada más dependa de
+ellos.
+
+## Visor Vulkan
+
+| Pieza | Dónde | Qué hace |
+|-------|-------|----------|
+| Escena | `aonix-vis::scene` | El modelo y su estado → triángulos con color, en el orden de capas de la norma (aristas, nodos, decoraciones, simulación, comparación, selección, panel) |
+| Letra | `aonix-vis::font` | Mapa de bits de 5×7: la GPU no sabe escribir y no hace falta otra dependencia |
+| Interacción | `aonix-vis::interaction` | Cámara, qué hay bajo el cursor, cambiar una entrada, cono, animación |
+| GPU | `aonix-viewer` | Un *pipeline* de triángulos, la ventana y la captura a PNG |
+
+Todo lo que decide qué se ve está en `aonix-vis` y **se prueba sin GPU**; el
+crate del visor solo sube vértices y traduce eventos.
+
+```powershell
+cargo run --release -q -p aonix-viewer -- crates/aonix-viewer/demo/four_bit_full_adder.aoncir
+```
+
+| Acción | Cómo |
+|--------|------|
+| Acercar / desplazar | rueda / arrastrar |
+| Encuadrar | `F` |
+| Cambiar una entrada | clic en ella, o su número (`1`…`9`) |
+| Animar la propagación | espacio |
+| Cono de una salida | clic en la salida |
+| Detalle de un nodo | clic en él (barra inferior) |
+| Salir | `Esc` |
+
+Opciones: `--compare <otro.aoncir>` (antes y después, con lo que desaparece y lo
+nuevo marcados), `--input 0101…`, `--screenshot <archivo.png>` (dibuja sin
+ventana), `--bench <cuadros>` (mide sin ventana) y `--frames <n>` (abre la
+ventana, dibuja `n` cuadros y sale).
+
+**Estilo:** formas clásicas de AND, OR y NOT; paleta distinguible con
+daltonismo (Okabe-Ito); el color de una señal dice si vale 1, 0 o no está
+evaluada. La geometría se recalcula solo cuando cambia algo; mover la cámara es
+una matriz. Con el zoom muy lejano no se dibujan los nombres.
+
+### Lo que la norma pide y no está
+
+Trazar un camino entre una entrada y una salida, reproducir la trayectoria de un
+`.aonclg`, guardar disposiciones a mano, enrutado con «puentes» en los cruces y
+los modos de memoria y currículo.
 
 ## Piezas (`aonix-vis`)
 
@@ -40,7 +80,7 @@ nodo para cada entrada (hasta 10 entradas; con más, para las entradas todo-cero
 todo-uno, un solo uno y un solo cero). En el navegador solo se mira: elegir la
 entrada, animar por niveles, resaltar un cono, acercar y desplazar.
 
-## Uso
+## La página HTML
 
 ```powershell
 cargo run -q -p aonix-cli -- view crates/aonix/tests/data/one_bit_full_adder.aoncir sumador.html

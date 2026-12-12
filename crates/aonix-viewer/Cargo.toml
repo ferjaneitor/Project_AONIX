@@ -1,0 +1,15 @@
+[package]
+name = "aonix-viewer"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "aonix-viewer"
+path = "src/main.rs"
+
+[dependencies]
+aonix.workspace = true
+# Vulkan only, as docs/09 asks; WGSL shaders, no external shader compiler.
+wgpu = { version = "31.0.1", default-features = false, features = ["std", "vulkan", "wgsl"] }
+winit = "0.30"

@@ -62,11 +62,15 @@ impl VisualModel {
     /// The nodes the output port `output` depends on, itself included; empty if
     /// there is no such port.
     pub fn cone(&self, output: &str) -> Vec<usize> {
-        let start = self
-            .nodes
+        self.nodes
             .iter()
-            .position(|node| node.kind == NodeKind::Output && node.id == output);
-        let mut pending: Vec<usize> = start.into_iter().collect();
+            .position(|node| node.kind == NodeKind::Output && node.id == output)
+            .map_or_else(Vec::new, |at| self.cone_of(at))
+    }
+
+    /// The nodes that node `at` depends on, itself included.
+    pub fn cone_of(&self, at: usize) -> Vec<usize> {
+        let mut pending = vec![at];
         let mut inside = BTreeSet::new();
         while let Some(node) = pending.pop() {
             if inside.insert(node) {
@@ -163,12 +167,28 @@ pub fn layout(circuit: &Circuit) -> VisualModel {
             let start = (nodes[from].x + NODE_WIDTH / 2.0, nodes[from].y);
             let end = (nodes[to].x - NODE_WIDTH / 2.0, nodes[to].y + offset);
             // Different sources turn at different places, to keep them apart.
-            let turn = end.0 - 14.0 - (row[from] as usize % 6) as f64 * 8.0;
+            let turn = end.0 - 14.0 - (from % 8) as f64 * 6.0;
+            let path = if nodes[to].column == nodes[from].column + 1 {
+                vec![start, (turn, start.1), (turn, end.1), end]
+            } else {
+                // A longer wire would cross the nodes of its row: it goes
+                // along the free strip under that row instead.
+                let down = start.0 + 8.0 + (from % 5) as f64 * 5.0;
+                let strip = nodes[from].y + 34.0 + (from % 4) as f64 * 2.0;
+                vec![
+                    start,
+                    (down, start.1),
+                    (down, strip),
+                    (turn, strip),
+                    (turn, end.1),
+                    end,
+                ]
+            };
             edges.push(Edge {
                 from,
                 to,
                 signal: signal_of(from).to_string(),
-                path: vec![start, (turn, start.1), (turn, end.1), end],
+                path,
             });
         }
     }
