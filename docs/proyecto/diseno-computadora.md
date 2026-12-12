@@ -1,7 +1,7 @@
 # Diseño — Una computadora desde cero
 
-Estado: **propuesta, pendiente de aprobación** (2026-12-12). Sustituye, cuando
-se apruebe, a los niveles 13 en adelante de [06](../subsistemas/curriculo/06-sistema-curricular.md).
+Estado: **aprobado** (2026-12-12); plan: [entrega 1](plan-computadora-entrega-1.md). Sustituye, cuando
+se implemente, a los niveles 13 en adelante de [06](../subsistemas/curriculo/06-sistema-curricular.md).
 
 En este documento, lo marcado **(usuario)** lo decidió el usuario; lo marcado
 **(Claude)** es una propuesta que el usuario no corrigió y puede revisarse.
