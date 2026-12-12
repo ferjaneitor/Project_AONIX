@@ -54,9 +54,12 @@ desaparecer al fusionarse con otra que no lleva la etiqueta.
 
 `behaviourally_equivalent(a, b) -> (bool, Option<contraejemplo>)`:
 - Interfaz distinta (número de entradas o salidas) → no equivalentes.
-- `n ≤ 16` entradas: las `2^n` combinaciones, simulando ambos circuitos.
-- `n > 16`: 4 096 vectores generados con un SplitMix64 inline de semilla fija
-  `0x1234_5678_9ABC_DEF0`.
+- Compila una `Netlist` de cada circuito y compara sus salidas bloque a bloque
+  (64 vectores por pasada); el contraejemplo es el primer vector que difiere.
+- Hasta `MAX_EXHAUSTIVE_INPUT_BITS` (20) entradas: todas las combinaciones.
+- Más de 20: 4 096 vectores de `SplitMix64` con semilla fija
+  `0x1234_5678_9ABC_DEF0`. Están por debajo de los mínimos de docs/07 y el
+  informe no dice que fueron muestreados (H-10, Etapa 5).
 
 ## 4. Bucle (`optimize_with`)
 

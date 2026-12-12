@@ -1,0 +1,60 @@
+== bus_passthrough_two_bit
+Metrics { gate_count_total: 2, and_count: 0, or_count: 0, not_count: 2, signal_count: 2, depth: 1, dead_signals: 0, max_fan_in: 1, max_fan_out: 1, shared_signal_count: 0, aggregate_cost: 3 }
+00 11
+10 01
+01 10
+11 00
+== inverter
+Metrics { gate_count_total: 1, and_count: 0, or_count: 0, not_count: 1, signal_count: 1, depth: 1, dead_signals: 0, max_fan_in: 1, max_fan_out: 1, shared_signal_count: 0, aggregate_cost: 2 }
+0 1
+1 0
+== inverter_with_opaque_sections
+Metrics { gate_count_total: 1, and_count: 0, or_count: 0, not_count: 1, signal_count: 1, depth: 1, dead_signals: 0, max_fan_in: 1, max_fan_out: 1, shared_signal_count: 0, aggregate_cost: 2 }
+0 1
+1 0
+== multiplexer_2_to_1
+Metrics { gate_count_total: 4, and_count: 2, or_count: 1, not_count: 1, signal_count: 4, depth: 3, dead_signals: 0, max_fan_in: 2, max_fan_out: 2, shared_signal_count: 0, aggregate_cost: 7 }
+000 0
+100 1
+010 0
+110 1
+001 0
+101 0
+011 1
+111 1
+== one_bit_full_adder
+Metrics { gate_count_total: 13, and_count: 6, or_count: 3, not_count: 4, signal_count: 13, depth: 6, dead_signals: 0, max_fan_in: 2, max_fan_out: 3, shared_signal_count: 1, aggregate_cost: 19 }
+000 00
+100 10
+010 10
+110 01
+001 10
+101 01
+011 01
+111 11
+== one_bit_full_adder_redundant
+Metrics { gate_count_total: 14, and_count: 6, or_count: 3, not_count: 5, signal_count: 14, depth: 6, dead_signals: 1, max_fan_in: 2, max_fan_out: 4, shared_signal_count: 1, aggregate_cost: 30 }
+000 00
+100 10
+010 10
+110 01
+001 10
+101 01
+011 01
+111 11
+== pass_through
+Metrics { gate_count_total: 0, and_count: 0, or_count: 0, not_count: 0, signal_count: 0, depth: 0, dead_signals: 0, max_fan_in: 0, max_fan_out: 1, shared_signal_count: 0, aggregate_cost: 0 }
+0 0
+1 1
+== two_input_and
+Metrics { gate_count_total: 1, and_count: 1, or_count: 0, not_count: 0, signal_count: 1, depth: 1, dead_signals: 0, max_fan_in: 2, max_fan_out: 1, shared_signal_count: 0, aggregate_cost: 2 }
+00 0
+10 0
+01 0
+11 1
+== two_input_or
+Metrics { gate_count_total: 1, and_count: 0, or_count: 1, not_count: 0, signal_count: 1, depth: 1, dead_signals: 0, max_fan_in: 2, max_fan_out: 1, shared_signal_count: 0, aggregate_cost: 2 }
+00 0
+10 1
+01 1
+11 1

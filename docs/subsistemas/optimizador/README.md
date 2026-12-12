@@ -28,7 +28,7 @@ compuertas distintas de AND/OR/NOT.
 | Subexpresiones comunes (E.1) | ✅ |
 | De Morgan, absorción, reasociación, reducción de profundidad, resto del catálogo | ⬜ |
 | Iteración a punto fijo | ✅ |
-| Re-verificación en cada paso | ✅ exhaustiva ≤ 16 entradas; muestreo por encima — H-10 |
+| Re-verificación en cada paso | ✅ exhaustiva ≤ 20 entradas; muestreo por encima — H-10 |
 | Registro de transformaciones | ✅ en memoria (`OptReport.log`); no se persiste |
 | Conservar grupos semánticos | ✅ |
 | Conservar etiquetas de señales sin grupo (docs/24 §U.3) | 🟡 |

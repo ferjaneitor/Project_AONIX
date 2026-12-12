@@ -17,7 +17,7 @@
 //! (CLI, tests and future crates) regardless of how the implementation crates
 //! evolve.
 
-pub use aonix_core::{circuit_model, format};
+pub use aonix_core::{circuit_model, format, netlist};
 pub use aonix_sim::simulation;
 
 /// Action validator (layer 4) — see `aonix_validate`.

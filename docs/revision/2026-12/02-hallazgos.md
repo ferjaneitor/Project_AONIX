@@ -26,12 +26,12 @@ código).
 | H-07 | S2 | Leído | Grupos semánticos validados solo desde TOML | ✅ Etapa 1 |
 | H-08 | S2 | Comprobado | Una tabla de verdad parcial da PASA | Etapa 4 |
 | H-09 | S2 | Leído | La especificación no es serializable | Etapa 4 |
-| H-10 | S2 | Leído | Equivalencia del optimizador muestreada sobre 16 entradas, por debajo de docs/07 | Etapa 5 |
+| H-10 | S2 | Leído | Equivalencia del optimizador muestreada sobre 16 entradas, por debajo de docs/07 | Etapa 5 (límite 20 desde la Etapa 2) |
 | H-11 | S2 | Leído | Ranking por defecto distinto de la norma | Etapa 4 (D-5) |
-| H-12 | S3 | Leído | Lógica de grafo implementada cinco veces | Etapa 2 |
-| H-13 | S3 | Comprobado | Rendimiento: 11,8 s para 20 entradas | Etapa 2 |
-| H-14 | S3 | Comprobado | Recursión sin límite | Etapa 2 (el builder ✅ Etapa 1) |
-| H-15 | S3 | Leído | Constantes y PRNG duplicados | Etapa 2 |
+| H-12 | S3 | Leído | Lógica de grafo implementada cinco veces | ✅ Etapa 2 en simulador y evaluador; quedan optimizador (Etapa 5) y validador |
+| H-13 | S3 | Comprobado | Rendimiento: 11,8 s para 20 entradas | ✅ Etapa 2 |
+| H-14 | S3 | Comprobado | Recursión sin límite | Validador (builder ✅ Etapa 1, evaluador ✅ Etapa 2) |
+| H-15 | S3 | Leído | Constantes y PRNG duplicados | ✅ Etapa 2 |
 | H-16 | S3 | Comprobado | El hash depende de los nombres internos | Etapa 6 (D-2) |
 | H-17 | S3 | Leído | El optimizador se atasca con la primera oportunidad | Etapa 5 |
 | H-18 | S3 | Leído | Memoria sin bloqueo, temporal fijo, sin fsync | Etapa 6 |
@@ -181,6 +181,9 @@ probabilística. Además 4 096 vectores **incumplen** los mínimos de `docs/07`
 (§Umbrales: 5 000 para 17–20 bits, 10 000 para 21–24, 20 000 para 25–32,
 50 000 + dirigidas por encima). **Leído.**
 
+**En parte (Etapa 2):** la comprobación es exhaustiva hasta 20 entradas. Por
+encima sigue muestreando 4 096 vectores sin declararlo.
+
 ### H-11. El ranking por defecto contradice la norma
 `compare.rs:32`: `GateCount, Depth, DeadSignals, Reuse`.
 `docs/13` §28 y `docs/19`: `gate_count, depth, dead_signals, fan_out_max, …`.
@@ -205,6 +208,11 @@ por separado, todos con `BTreeMap<&str|String, …>`:
 
 Cada copia es una oportunidad de divergencia (H-02 aparece en cuatro de ellas).
 
+**Resuelto en parte (Etapa 2):** simulador, evaluador, verificador y
+equivalencia usan `Netlist`. Quedan las copias de `aonix-opt/src/rewrite.rs`
+(Etapa 5) y `aonix-validate/src/state.rs`; la del builder es necesaria, porque
+se ejecuta antes de que exista un `Circuit`.
+
 ### H-13. Rendimiento: el simulador no escala a lo que promete el roadmap
 `simulate` (`evaluation.rs:54`) recalcula el orden topológico y construye
 mapas de `String` **por cada vector**. `simulate_exhaustive` con 20 entradas =
@@ -227,6 +235,9 @@ mapas; cuánto mejora se medirá en la Etapa 2 con estas mismas pruebas.
 Desde la Etapa 0 la medición está en el repo (`performance_baseline.rs`):
 0,67 s (16 entradas), 13,8 s (20 entradas), `optimize` de 16 entradas 2,8 s.
 
+**Resuelto (Etapa 2):** 16 entradas 8 ms (antes 0,65 s); 20 entradas 0,13 s
+(antes 13,6 s); `optimize` de 16 entradas 2 ms (antes 2,8 s).
+
 ### H-14. Recursión sin límite
 DFS de ciclos (`circuit.rs:352`), `gate_level` (`metrics.rs:154`) y
 `BuildState::reaches` son recursivos: un circuito con una cadena de decenas de
@@ -235,12 +246,16 @@ miles de compuertas (escala CPU, Fase 13) desbordaría la pila. **Leído.**
 **Resuelto en parte (Etapa 1):** la detección de ciclos es iterativa (con
 50 000 compuertas encadenadas desbordaba la pila). Quedan `gate_level`
 (evaluador, Etapa 2) y `BuildState::reaches` (validador).
+`gate_level` se eliminó en la Etapa 2; queda solo la del validador.
 
 ### H-15. Constantes y PRNG duplicados
 - Límite exhaustivo: `20` en `aonix-sim`, `20` en `aonix-test`
   (`generators.rs:8`), `16` en `aonix-opt`.
 - SplitMix64: en `aonix-test/src/prng.rs` y copiado inline en
   `aonix-opt/src/equivalence.rs`.
+
+**Resuelto (Etapa 2):** un límite (`MAX_EXHAUSTIVE_INPUT_BITS`) y un
+`SplitMix64`, ambos en `aonix-sim`.
 
 ### H-16. El hash depende de los nombres internos
 Decisión documentada en `hash.rs`, pero con efectos que no lo están: dos

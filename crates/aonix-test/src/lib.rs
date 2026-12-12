@@ -15,10 +15,9 @@
 //! [`SuiteReport`]. The runner chooses *which* inputs to check; the verifier
 //! remains the sole authority on whether they pass.
 
-pub mod prng;
 pub mod generators;
 pub mod suite;
 
 pub use generators::{edge_cases, exhaustive, random, EXHAUSTIVE_LIMIT};
-pub use prng::SplitMix64;
+pub use aonix_sim::{prng, SplitMix64};
 pub use suite::{run_suite, RegressionSuite, SuiteConfig, SuiteReport};

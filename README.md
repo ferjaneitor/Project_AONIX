@@ -68,7 +68,7 @@ Punto de entrada: [docs/README.md](docs/README.md). Estado del desarrollo: [docs
 
 El registro de avance vivo está en [docs/proyecto/progreso.md](docs/proyecto/progreso.md); las fases siguientes, en [docs/proyecto/11-roadmap.md](docs/proyecto/11-roadmap.md).
 
-Verificación (con `rustc 1.89`): `cargo test --workspace` (246 tests en verde, más 2 mediciones de rendimiento marcadas como ignoradas), `cargo clippy --workspace --all-targets -- -D warnings` y `cargo doc`, sin warnings.
+Verificación (con `rustc 1.89`): `cargo test --workspace` (252 tests en verde, más 2 mediciones de rendimiento marcadas como ignoradas), `cargo clippy --workspace --all-targets -- -D warnings` y `cargo doc`, sin warnings.
 
 ## Stack
 

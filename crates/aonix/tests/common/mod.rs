@@ -6,6 +6,7 @@ use aonix::circuit_model::{
     PortRole, SemanticGroup, SemanticGroupIdentifier, SemanticGroupKind, SemanticGroupMember,
     SemanticTag, Signal, SignalIdentifier, SignalReference,
 };
+use aonix::testing::SplitMix64;
 
 /// Ripple-carry adder of `bits` bits built only from AND/OR/NOT, 13 gates per
 /// bit, mirroring `data/one_bit_full_adder.aoncir`.
@@ -162,4 +163,49 @@ fn add_gate(
         .add_gate(Gate::new(id, kind, inputs, signal.clone()).unwrap())
         .unwrap();
     SignalReference::InternalSignal(signal)
+}
+
+/// Random acyclic circuit: 1 to 9 inputs, up to 39 gates, 1 to 4 outputs. Gate
+/// ids are random so that their order says nothing about the topology.
+pub fn random_circuit(seed: u64) -> Circuit {
+    let mut rng = SplitMix64::new(seed);
+    let mut below = |limit: usize| (rng.next_u64() % limit as u64) as usize;
+    let mut builder = CircuitBuilder::new();
+    let mut sources = Vec::new();
+    for index in 0..1 + below(9) {
+        let name = format!("input_{index}");
+        builder
+            .add_input_port(plain_port(&name, PortRole::Input, None))
+            .unwrap();
+        sources.push(port_reference(&name));
+    }
+    for index in 0..below(40) {
+        let kind = [GateKind::And, GateKind::Or, GateKind::Not][below(3)];
+        let inputs = match kind {
+            GateKind::Not => vec![sources[below(sources.len())].clone()],
+            _ => vec![
+                sources[below(sources.len())].clone(),
+                sources[below(sources.len())].clone(),
+            ],
+        };
+        let signal = SignalIdentifier::new(format!("signal_{index}")).unwrap();
+        builder
+            .add_signal(Signal::new(signal.clone(), None, None))
+            .unwrap();
+        let id = format!("g_{}_{index}", below(1_000_000));
+        let id = GateIdentifier::new(id).unwrap();
+        builder
+            .add_gate(Gate::new(id, kind, inputs, signal.clone()).unwrap())
+            .unwrap();
+        sources.push(SignalReference::InternalSignal(signal));
+    }
+    for index in 0..1 + below(4) {
+        let name = format!("output_{index}");
+        builder
+            .add_output_port(plain_port(&name, PortRole::Output, None))
+            .unwrap();
+        let source = sources[below(sources.len())].clone();
+        builder.assign_output(port_id(&name), source).unwrap();
+    }
+    builder.finish().expect("random circuit is valid")
 }

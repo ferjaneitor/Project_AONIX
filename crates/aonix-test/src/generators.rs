@@ -1,11 +1,10 @@
 //! Input-vector generators for the test suites.
 
-use crate::prng::SplitMix64;
+use aonix_sim::SplitMix64;
 
-/// Above this input width, exhaustive enumeration is refused (2ⁿ too large);
-/// suites fall back to random + edge + regression. Mirrors the verifier and
-/// `docs/07` (≤ ~2²⁰ feasible).
-pub const EXHAUSTIVE_LIMIT: usize = 20;
+/// Above this input width, suites fall back to random + edge + regression.
+/// It is the simulator's limit, the only one in the workspace.
+pub use aonix_sim::simulation::MAX_EXHAUSTIVE_INPUT_BITS as EXHAUSTIVE_LIMIT;
 
 /// Every one of the 2ⁿ input combinations, ascending, LSB-first (index 0 is
 /// the least-significant bit).

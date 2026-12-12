@@ -44,14 +44,14 @@ Tomado de cada `Cargo.toml`:
 | `aonix-validate` | `aonix-core` | `thiserror` |
 | `aonix-eval` | `aonix-core` | — |
 | `aonix-verify` | `aonix-core`, `aonix-sim` | `thiserror` |
-| `aonix-test` | `aonix-core`, `aonix-verify` | — |
+| `aonix-test` | `aonix-core`, `aonix-sim`, `aonix-verify` | — |
 | `aonix-memory` | `aonix-core`, `aonix-eval` | `thiserror` |
 | `aonix-opt` | `aonix-core`, `aonix-sim`, `aonix-eval` | `thiserror` |
 | `aonix` (facade) | los 8 anteriores | — |
 | `aonix-cli` | `aonix` | — |
 
 ```
-aonix-core ◄── aonix-sim ◄── aonix-verify ◄── aonix-test
+aonix-core ◄── aonix-sim ◄── aonix-verify ◄── aonix-test ──► aonix-sim
     ▲  ▲  ▲          ▲
     │  │  │          └──────────── aonix-opt ──► aonix-eval
     │  │  └── aonix-eval ◄── aonix-memory
@@ -70,7 +70,8 @@ Versiones de las dependencias externas: `[workspace.dependencies]` del
      ▼
  Circuit (inmutable, sin meta)       CircuitBuilder::finish(): unicidad,
      │                               referencias, productores, grupos, DAG
-     ├──► simulate / simulate_exhaustive        (aonix-sim)
+     ├──► Netlist::new (compilado una vez)      (aonix-core)
+     ├──► simulate / simulate_exhaustive        (aonix-sim, 64 vectores a la vez)
      ├──► verify / run_suite                    (aonix-verify, aonix-test)
      ├──► evaluate / compare                    (aonix-eval)
      ├──► optimize                              (aonix-opt)

@@ -194,3 +194,29 @@ Las variantes se alinean con el nivel de rechazo L3 de
   50 000 compuertas, todos los fixtures válidos se simulan.
 - Integración: `crates/aonix/tests/semantic_groups_model.rs` (9),
   `parse_valid.rs` (13), `parse_invalid.rs` (13), `roundtrip.rs` (15).
+
+## 11. `Netlist` — el circuito compilado (`netlist.rs`)
+
+Forma de solo lectura con índices densos sobre la que trabajan el simulador, el
+evaluador, el verificador y la equivalencia del optimizador. Se crea con
+`Netlist::new(&circuit)`; no puede fallar, porque un `Circuit` ya es acíclico y
+toda señal leída tiene un productor.
+
+Nodo `i < input_count` = puerto de entrada `i`; nodo `input_count + g` = salida
+de la compuerta `g`.
+
+| Método | Contenido |
+|--------|-----------|
+| `gates()` | `NetlistGate { kind, a, b }` en orden topológico (`b = a` en NOT) |
+| `gate_ids()` | Identificador de cada compuerta, en el mismo orden |
+| `outputs()` | Nodo que alimenta cada puerto de salida |
+| `levels()` | Profundidad: entradas 0; compuerta = 1 + máximo de sus operandos |
+| `fan_out()` | Cuántas entradas de compuerta y puertos de salida leen cada nodo |
+| `live()` | Si el nodo llega a algún puerto de salida |
+| `input_count()`, `node_count()` | Tamaños |
+
+El orden es el de Kahn con la cola de listas ordenada por identificador, así que
+depende solo del circuito. No hay recursión: la compilación hace una pasada
+hacia delante (niveles) y una hacia atrás (vivos).
+
+Tests: 4 en `netlist.rs`.

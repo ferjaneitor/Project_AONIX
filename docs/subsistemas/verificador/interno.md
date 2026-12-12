@@ -39,7 +39,9 @@ declarado.
    - **Función:** si hay más de 20 entradas → `NotExhaustivelyVerifiable`;
      si no, recorre las `2^n` combinaciones (LSB-first) y compara con la
      función.
-3. Cada caso llama a `aonix_sim::simulate`; un error de simulación →
+3. Las tablas (y `verify_inputs`) pasan todos sus casos a `simulate_batch` de
+   una vez; la función de referencia compila una `Netlist` y recorre
+   `exhaustive_blocks` sin guardar la tabla completa. Un error de simulación →
    `VerifyError::Simulation`.
 
 ## 3. `verify_inputs(circuit, spec, inputs)`

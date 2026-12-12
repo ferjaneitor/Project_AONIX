@@ -71,6 +71,7 @@ name = "aonix-test"
 version = "0.1.0"
 dependencies = [
  "aonix-core",
+ "aonix-sim",
  "aonix-verify",
 ]
 

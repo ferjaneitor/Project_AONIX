@@ -1,7 +1,10 @@
 //! Exhaustive verification of a [`Circuit`] against a [`Specification`].
 
 use aonix_core::circuit_model::{Bit, Circuit, InputVector};
-use aonix_sim::simulation::{simulate, MAX_EXHAUSTIVE_INPUT_BITS};
+use aonix_core::netlist::Netlist;
+use aonix_sim::simulation::{
+    eval_block, exhaustive_blocks, lane_bits, simulate_batch, MAX_EXHAUSTIVE_INPUT_BITS,
+};
 
 use crate::report::{Decision, FailingCase, VerificationReport, VerifyError};
 use crate::spec::{ReferenceFunction, Specification, TruthTable};
@@ -42,25 +45,11 @@ pub fn verify_inputs(
     inputs: &[Vec<bool>],
 ) -> Result<VerificationReport, VerifyError> {
     check_arity(circuit, spec.input_arity(), spec.output_arity())?;
-
-    let mut failing_cases = Vec::new();
-    let mut cases_evaluated = 0usize;
-    for input in inputs {
-        let Some(expected) = spec.expected_output(input) else {
-            continue;
-        };
-        let produced = run_case(circuit, input)?;
-        cases_evaluated += 1;
-        if produced != expected {
-            failing_cases.push(FailingCase {
-                input: input.clone(),
-                expected,
-                produced,
-            });
-        }
-    }
-
-    Ok(finish(cases_evaluated, failing_cases))
+    let cases = inputs
+        .iter()
+        .filter_map(|input| Some((input.clone(), spec.expected_output(input)?)))
+        .collect();
+    run_cases(circuit, cases)
 }
 
 fn verify_truth_table(
@@ -68,21 +57,36 @@ fn verify_truth_table(
     table: &TruthTable,
 ) -> Result<VerificationReport, VerifyError> {
     check_arity(circuit, table.input_arity(), table.output_arity())?;
+    let cases = table
+        .rows()
+        .map(|(input, expected)| (input.clone(), expected.clone()))
+        .collect();
+    run_cases(circuit, cases)
+}
 
-    let mut failing_cases = Vec::new();
-    let mut cases_evaluated = 0usize;
-    for (input, expected) in table.rows() {
-        let produced = run_case(circuit, input)?;
-        cases_evaluated += 1;
-        if &produced != expected {
-            failing_cases.push(FailingCase {
-                input: input.clone(),
-                expected: expected.clone(),
+/// Simulates every `(input, expected output)` pair and reports the mismatches.
+fn run_cases(
+    circuit: &Circuit,
+    cases: Vec<(Vec<bool>, Vec<bool>)>,
+) -> Result<VerificationReport, VerifyError> {
+    let vectors: Vec<InputVector> = cases
+        .iter()
+        .map(|(input, _)| InputVector::new(input.iter().map(|&bit| Bit(bit)).collect()))
+        .collect();
+    let outputs = simulate_batch(circuit, &vectors).map_err(VerifyError::Simulation)?;
+    let cases_evaluated = cases.len();
+    let failing_cases = cases
+        .into_iter()
+        .zip(outputs)
+        .filter_map(|((input, expected), output)| {
+            let produced: Vec<bool> = output.as_slice().iter().map(|bit| bit.is_one()).collect();
+            (produced != expected).then_some(FailingCase {
+                input,
+                expected,
                 produced,
-            });
-        }
-    }
-
+            })
+        })
+        .collect();
     Ok(finish(cases_evaluated, failing_cases))
 }
 
@@ -91,7 +95,6 @@ fn verify_reference_function(
     function: &ReferenceFunction,
 ) -> Result<VerificationReport, VerifyError> {
     check_arity(circuit, function.input_arity(), function.output_arity())?;
-
     let input_count = circuit.input_count();
     if input_count > MAX_EXHAUSTIVE_INPUT_BITS {
         return Err(VerifyError::NotExhaustivelyVerifiable {
@@ -100,24 +103,24 @@ fn verify_reference_function(
         });
     }
 
-    let total: u64 = 1u64 << input_count;
+    let netlist = Netlist::new(circuit);
     let mut failing_cases = Vec::new();
-    for combination in 0..total {
-        let input: Vec<bool> = (0..input_count)
-            .map(|index| ((combination >> index) & 1) == 1)
-            .collect();
-        let expected = function.evaluate(&input);
-        let produced = run_case(circuit, &input)?;
-        if produced != expected {
-            failing_cases.push(FailingCase {
-                input,
-                expected,
-                produced,
-            });
+    for (words, lanes) in exhaustive_blocks(input_count) {
+        let outputs = eval_block(&netlist, &words);
+        for lane in 0..lanes {
+            let input: Vec<bool> = lane_bits(&words, lane).collect();
+            let expected = function.evaluate(&input);
+            let produced: Vec<bool> = lane_bits(&outputs, lane).collect();
+            if produced != expected {
+                failing_cases.push(FailingCase {
+                    input,
+                    expected,
+                    produced,
+                });
+            }
         }
     }
-
-    Ok(finish(total as usize, failing_cases))
+    Ok(finish(1 << input_count, failing_cases))
 }
 
 fn check_arity(circuit: &Circuit, input_arity: usize, output_arity: usize) -> Result<(), VerifyError> {
@@ -134,12 +137,6 @@ fn check_arity(circuit: &Circuit, input_arity: usize, output_arity: usize) -> Re
         });
     }
     Ok(())
-}
-
-fn run_case(circuit: &Circuit, input: &[bool]) -> Result<Vec<bool>, VerifyError> {
-    let vector = InputVector::new(input.iter().map(|&bit| Bit(bit)).collect());
-    let output = simulate(circuit, &vector).map_err(VerifyError::Simulation)?;
-    Ok(output.as_slice().iter().map(|bit| bit.is_one()).collect())
 }
 
 fn finish(cases_evaluated: usize, failing_cases: Vec<FailingCase>) -> VerificationReport {

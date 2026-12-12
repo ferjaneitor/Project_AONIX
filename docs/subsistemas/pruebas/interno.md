@@ -4,15 +4,14 @@ Código: `crates/aonix-test/src/`
 
 | Archivo | Contenido |
 |---------|-----------|
-| `prng.rs` | `SplitMix64` |
-| `generators.rs` | `exhaustive`, `random`, `edge_cases`, `EXHAUSTIVE_LIMIT = 20` |
+| `generators.rs` | `exhaustive`, `random`, `edge_cases`, `EXHAUSTIVE_LIMIT` (= el límite del simulador, 20) |
 | `suite.rs` | `SuiteConfig`, `SuiteReport`, `run_suite`, `RegressionSuite` |
 
 ## 1. PRNG
 
 `SplitMix64::new(seed)`, `next_u64()`, `next_bool()` (bit bajo de
-`next_u64`). Determinista y sin dependencias. Hay una copia en
-`aonix-opt/src/equivalence.rs` (H-15).
+`next_u64`). Determinista y sin dependencias. Vive en `aonix-sim` (lo usa
+también el optimizador) y este crate lo re-exporta.
 
 ## 2. Generadores
 

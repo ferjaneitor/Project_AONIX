@@ -65,6 +65,10 @@ recorre sobre todos los fixtures válidos); los fixtures nuevos se rechazan.
 
 ## Etapa 2 — `Netlist` y simulación bit-paralela (L) · H-12, H-13, H-15
 
+**Estado (2026-12-11):** completa. La equivalencia del optimizador ya usa los
+bloques (parte del punto 4 de la Etapa 5) y su límite subió a 20. Mejora
+medida: ~100× en tabla exhaustiva, ~1000× en `optimize`.
+
 1. Test dorado antes de tocar nada: guardar la tabla de verdad de cada fixture
    válido con el simulador actual.
 2. `aonix-core::netlist`: construcción desde `&Circuit`, orden topológico,

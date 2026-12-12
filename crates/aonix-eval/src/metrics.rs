@@ -1,8 +1,7 @@
 //! Structural metrics of a [`Circuit`] and how they are computed.
 
-use std::collections::{BTreeMap, BTreeSet};
-
-use aonix_core::circuit_model::{Circuit, Gate, GateKind, SignalReference};
+use aonix_core::circuit_model::{Circuit, GateKind};
+use aonix_core::netlist::Netlist;
 
 /// Configurable weights for the aggregate cost. All "lower is better".
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -82,50 +81,22 @@ pub fn evaluate_with_weights(circuit: &Circuit, weights: &CostWeights) -> Metric
     }
     let gate_count_total = and_count + or_count + not_count;
 
-    // signal name -> producing gate.
-    let mut producer: BTreeMap<&str, &Gate> = BTreeMap::new();
-    for gate in circuit.gates() {
-        producer.insert(gate.output().as_str(), gate);
-    }
-
-    // Memoised gate levels for the depth (critical path).
-    let mut levels: BTreeMap<&str, usize> = BTreeMap::new();
-    for gate in circuit.gates() {
-        gate_level(gate, &producer, &mut levels);
-    }
-    let mut depth = 0;
-    for port in circuit.outputs_in_order() {
-        if let Some(SignalReference::InternalSignal(signal)) =
-            circuit.output_assignment(&port.identifier)
-            && let Some(&level) = levels.get(signal.as_str())
-        {
-            depth = depth.max(level);
-        }
-    }
-
-    // Dead signals: declared signals not reachable backward from any output.
-    let reachable = reachable_signals(circuit, &producer);
-    let dead_signals = circuit
-        .signals()
-        .filter(|signal| !reachable.contains(signal.identifier.as_str()))
-        .count();
-
-    // Fan-out per referenceable name (gate inputs + output assignments).
-    let mut fan_out: BTreeMap<&str, usize> = BTreeMap::new();
-    for gate in circuit.gates() {
-        for input in gate.inputs() {
-            *fan_out.entry(reference_name(input)).or_insert(0) += 1;
-        }
-    }
-    for port in circuit.outputs_in_order() {
-        if let Some(source) = circuit.output_assignment(&port.identifier) {
-            *fan_out.entry(reference_name(source)).or_insert(0) += 1;
-        }
-    }
-    let max_fan_out = fan_out.values().copied().max().unwrap_or(0);
-    let shared_signal_count = circuit
-        .signals()
-        .filter(|signal| fan_out.get(signal.identifier.as_str()).copied().unwrap_or(0) >= 2)
+    // Everything about the shape of the graph comes from the compiled form.
+    let netlist = Netlist::new(circuit);
+    let inputs = netlist.input_count();
+    let depth = netlist
+        .outputs()
+        .iter()
+        .map(|&node| netlist.levels()[node])
+        .max()
+        .unwrap_or(0);
+    // Each live gate node is one signal that reaches an output.
+    let live_signals = netlist.live()[inputs..].iter().filter(|&&live| live).count();
+    let dead_signals = circuit.signal_count() - live_signals;
+    let max_fan_out = netlist.fan_out().iter().copied().max().unwrap_or(0);
+    let shared_signal_count = netlist.fan_out()[inputs..]
+        .iter()
+        .filter(|&&readers| readers >= 2)
         .count();
 
     let max_fan_in = circuit.gates().map(|gate| gate.inputs().len()).max().unwrap_or(0);
@@ -147,62 +118,6 @@ pub fn evaluate_with_weights(circuit: &Circuit, weights: &CostWeights) -> Metric
         max_fan_out,
         shared_signal_count,
         aggregate_cost,
-    }
-}
-
-fn gate_level<'a>(
-    gate: &'a Gate,
-    producer: &BTreeMap<&'a str, &'a Gate>,
-    levels: &mut BTreeMap<&'a str, usize>,
-) -> usize {
-    if let Some(&level) = levels.get(gate.output().as_str()) {
-        return level;
-    }
-    let mut max_input_level = 0;
-    for input in gate.inputs() {
-        if let SignalReference::InternalSignal(signal) = input
-            && let Some(producing) = producer.get(signal.as_str())
-        {
-            max_input_level = max_input_level.max(gate_level(producing, producer, levels));
-        }
-    }
-    let level = 1 + max_input_level;
-    levels.insert(gate.output().as_str(), level);
-    level
-}
-
-fn reachable_signals<'a>(
-    circuit: &'a Circuit,
-    producer: &BTreeMap<&'a str, &'a Gate>,
-) -> BTreeSet<&'a str> {
-    let mut reachable: BTreeSet<&str> = BTreeSet::new();
-    let mut stack: Vec<&str> = Vec::new();
-    for port in circuit.outputs_in_order() {
-        if let Some(SignalReference::InternalSignal(signal)) =
-            circuit.output_assignment(&port.identifier)
-            && reachable.insert(signal.as_str())
-        {
-            stack.push(signal.as_str());
-        }
-    }
-    while let Some(signal) = stack.pop() {
-        if let Some(gate) = producer.get(signal) {
-            for input in gate.inputs() {
-                if let SignalReference::InternalSignal(source) = input
-                    && reachable.insert(source.as_str())
-                {
-                    stack.push(source.as_str());
-                }
-            }
-        }
-    }
-    reachable
-}
-
-fn reference_name(reference: &SignalReference) -> &str {
-    match reference {
-        SignalReference::Port(port) => port.as_str(),
-        SignalReference::InternalSignal(signal) => signal.as_str(),
     }
 }
 

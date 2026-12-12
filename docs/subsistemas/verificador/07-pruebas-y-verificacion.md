@@ -12,7 +12,7 @@
 > | Casos límite | 🟡 | Solo los universales; por familia no (docs/22) |
 > | Regresión automática | 🟡 | Solo dentro del proceso; no se persiste |
 > | Propiedades, modular, incremental, por señal semántica, temporal | ⬜ | — |
-> | Umbrales de cobertura aleatoria | ❌ | El optimizador usa 4 096 vectores por encima de 16 entradas, menos de lo exigido (H-10) |
+> | Umbrales de cobertura aleatoria | ❌ | El optimizador usa 4 096 vectores por encima de 20 entradas, menos de lo exigido (H-10) |
 > | Composición de la decisión final | ⬜ | Necesita tareas (suites requeridas, propiedades, regresión contra oficial) |
 > | Matriz por nivel | ⬜ | Necesita currículo |
 >

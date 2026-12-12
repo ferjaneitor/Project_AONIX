@@ -34,10 +34,13 @@ normativo propio.
 | `simulate` | `(&Circuit, &InputVector) -> AonixResult<OutputVector>` |
 | `simulate_batch` | `(&Circuit, &[InputVector]) -> AonixResult<Vec<OutputVector>>` |
 | `simulate_exhaustive` | `(&Circuit) -> AonixResult<Vec<(InputVector, OutputVector)>>` |
-| `compute_topological_order` | `(&Circuit) -> AonixResult<Vec<GateIdentifier>>` |
+| `eval_block` | `(&Netlist, &[u64]) -> Vec<u64>` (64 vectores a la vez) |
+| `exhaustive_blocks` | `(n) -> impl Iterator<Item = (Vec<u64>, usize)>` |
+| `lane_bits` | `(&[u64], carril) -> impl Iterator<Item = bool>` |
 | `MAX_EXHAUSTIVE_INPUT_BITS` | `20` |
 
 ## Problemas conocidos
 
-H-12, H-13, H-15 en [hallazgos](../../revision/2026-12/02-hallazgos.md):
-recalcula el orden topológico en cada vector y usa mapas de `String`.
+H-13 y H-15 se resolvieron en la Etapa 2; de H-12 quedan copias de lógica de
+grafo en el optimizador y el validador. Ver
+[hallazgos](../../revision/2026-12/02-hallazgos.md).

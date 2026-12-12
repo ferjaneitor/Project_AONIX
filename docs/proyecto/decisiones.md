@@ -29,6 +29,9 @@ decisiones de la revisión de 2026-12 (D-1 … D-9) están detalladas en
 | T-19 | 2026-12-11 | Contradicciones de la norma resueltas según D-11 (circuitos sin compuertas, borrado de señales y compuertas, campos de puerto opcionales, límite exhaustivo 20, decisiones ya tomadas) | Que la norma diga una sola cosa | docs/03, 05, 08, 11, 17, 21 |
 | T-20 | 2026-12-11 | Las reglas de grupos semánticos viven en el **modelo** (`CircuitBuilder::finish`); el documento TOML solo comprueba C1/C2 | Un circuito construido sin pasar por el parser tenía grupos sin validar | `circuit_model/semantic_group.rs` |
 | T-21 | 2026-12-11 | El optimizador no borra la compuerta de una señal agrupada | El grupo nombraría una señal sin valor | `aonix-opt` |
+| T-22 | 2026-12-11 | La forma compilada (`Netlist`) vive en `aonix-core` y es la base de simulador, evaluador, verificador y equivalencia | Una sola implementación de orden, niveles y alcance | `aonix-core/src/netlist.rs` |
+| T-23 | 2026-12-11 | Un solo límite exhaustivo (**20**, también para el optimizador) y un solo PRNG, en `aonix-sim` | Había tres límites y dos copias del generador | `aonix-sim` |
+| T-24 | 2026-12-11 | Se elimina `compute_topological_order` de la API; el orden se obtiene de `Netlist::gate_ids()` | No tenía usuarios fuera del simulador | `aonix-sim` |
 
 ### Registro de cambios a la norma (docs/25)
 

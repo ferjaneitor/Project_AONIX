@@ -16,7 +16,7 @@
   (30 hallazgos; 3 de los 4 críticos resueltos en la Etapa 1).
 - **Estructura:** **workspace Cargo multi-crate** (10 crates).
 - **Salud (2026-12-11, `rustc 1.89`):** `cargo build`, `cargo test --workspace`
-  (**246 tests** en verde, 2 mediciones ignoradas), `cargo clippy -D warnings` y
+  (**252 tests** en verde, 3 ignorados), `cargo clippy -D warnings` y
   `cargo doc -D warnings` limpios.
 - **Reglas absolutas:** R2 (solo AND/OR/NOT) blindada por tipos, en el tipo de
   compuerta y en su aridad. R1 (2D) aún no tiene representación geométrica que
@@ -26,7 +26,7 @@
 
 ```bash
 cargo build --workspace
-cargo test  --workspace            # 246 tests, 0 fallos
+cargo test  --workspace            # 252 tests, 0 fallos
 cargo clippy --workspace --all-targets -- -D warnings   # 0 warnings
 RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps   # 0 warnings
 # CLI:
@@ -112,6 +112,22 @@ encadenada, con verificación exhaustiva y este historial por cada cambio**.
 ---
 
 ## Bitácora (entradas, más reciente arriba)
+
+### 2026-12-11 — Etapa 2: simulador compilado y bit-paralelo
+- `aonix-core::netlist::Netlist`: orden topológico, niveles, fan-out y vivos,
+  calculados una vez y sin recursión.
+- El simulador evalúa **64 vectores por pasada** (`eval_block`); verificador y
+  equivalencia del optimizador trabajan sobre bloques; el evaluador lee la
+  `Netlist`. Se borró `topological_order.rs` (`compute_topological_order` no
+  tenía usuarios externos).
+- Un solo límite exhaustivo (20; el optimizador usaba 16) y un solo
+  `SplitMix64`, en `aonix-sim`.
+- Mismos resultados: tablas y métricas de los fixtures grabadas antes del
+  cambio; 300 circuitos aleatorios contra un evaluador ingenuo; métricas
+  idénticas al código anterior en 2 000 circuitos aleatorios.
+- Rendimiento (`performance_baseline.rs`): tabla de 16 entradas 0,65 s → 8 ms;
+  de 20 entradas 13,6 s → 0,13 s (~100×); `optimize` de 16 entradas
+  2,8 s → 2 ms.
 
 ### 2026-12-11 — Etapa 1: núcleo hermético
 - `Gate` con campos privados; `Gate::new` es la única forma de crearla (H-04).

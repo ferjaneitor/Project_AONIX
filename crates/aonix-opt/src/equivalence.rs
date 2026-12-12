@@ -1,72 +1,110 @@
-//! Differential behavioural equivalence — the verification guarantee.
-//!
-//! Implements the `docs/15` invariant directly: two circuits are equivalent
-//! iff they produce the same output on every input. Exhaustive when the input
-//! space is feasible; otherwise a deterministic seeded sample (a transformed
-//! circuit is never accepted on the strength of an unchecked equivalence).
+//! Behavioural equivalence of two circuits, 64 vectors at a time.
 
-use aonix_core::circuit_model::{Bit, Circuit, InputVector};
-use aonix_sim::simulation::simulate;
+use aonix_core::circuit_model::Circuit;
+use aonix_core::netlist::Netlist;
+use aonix_sim::SplitMix64;
+use aonix_sim::simulation::{MAX_EXHAUSTIVE_INPUT_BITS, eval_block, exhaustive_blocks, lane_bits};
 
-use crate::error::OptError;
+/// Vectors tried when there are too many inputs to try them all.
+// shortcut: below the minimums of docs/07 past 20 inputs, and not reported as
+// sampled; finding H-10, to be closed with the optimizer stage.
+const RANDOM_SAMPLES: usize = 4096;
 
-/// Exhaustive comparison is used up to this input width.
-const MAX_EXHAUSTIVE_INPUT_BITS: usize = 16;
-/// Random samples used above the exhaustive threshold.
-const RANDOM_SAMPLES: u64 = 4096;
-
-/// Returns `(equivalent, counterexample)`: whether `a` and `b` are
-/// behaviourally equivalent and, if not, one input on which they differ.
-pub(crate) fn behaviourally_equivalent(
-    a: &Circuit,
-    b: &Circuit,
-) -> Result<(bool, Option<Vec<bool>>), OptError> {
+/// Whether `a` and `b` give the same outputs, with a differing input if not.
+/// Exhaustive up to [`MAX_EXHAUSTIVE_INPUT_BITS`] inputs, sampled beyond.
+pub(crate) fn behaviourally_equivalent(a: &Circuit, b: &Circuit) -> (bool, Option<Vec<bool>>) {
     if a.input_count() != b.input_count() || a.output_count() != b.output_count() {
-        return Ok((false, None));
+        return (false, None);
     }
-    let bits = a.input_count();
-
-    if bits <= MAX_EXHAUSTIVE_INPUT_BITS {
-        let total: u64 = 1u64 << bits;
-        for combination in 0..total {
-            let input: Vec<bool> = (0..bits).map(|index| (combination >> index) & 1 == 1).collect();
-            if !agree(a, b, &input)? {
-                return Ok((false, Some(input)));
-            }
-        }
-        return Ok((true, None));
-    }
-
-    // Deterministic seeded fallback for very wide circuits.
-    let mut state: u64 = 0x1234_5678_9ABC_DEF0;
-    for _ in 0..RANDOM_SAMPLES {
-        let mut input = Vec::with_capacity(bits);
-        let mut produced = 0;
-        while produced < bits {
-            state = state.wrapping_add(0x9E37_79B9_7F4A_7C15);
-            let mut z = state;
-            z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
-            z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
-            let mut word = z ^ (z >> 31);
-            for _ in 0..64 {
-                if produced == bits {
-                    break;
-                }
-                input.push(word & 1 == 1);
-                word >>= 1;
-                produced += 1;
-            }
-        }
-        if !agree(a, b, &input)? {
-            return Ok((false, Some(input)));
-        }
-    }
-    Ok((true, None))
+    let inputs = a.input_count();
+    let (a, b) = (Netlist::new(a), Netlist::new(b));
+    let counterexample = if inputs <= MAX_EXHAUSTIVE_INPUT_BITS {
+        exhaustive_blocks(inputs).find_map(|(words, _)| difference(&a, &b, &words))
+    } else {
+        let mut rng = SplitMix64::new(0x1234_5678_9ABC_DEF0);
+        (0..RANDOM_SAMPLES / 64).find_map(|_| {
+            let words: Vec<u64> = (0..inputs).map(|_| rng.next_u64()).collect();
+            difference(&a, &b, &words)
+        })
+    };
+    (counterexample.is_none(), counterexample)
 }
 
-fn agree(a: &Circuit, b: &Circuit, input: &[bool]) -> Result<bool, OptError> {
-    let vector = InputVector::new(input.iter().map(|&bit| Bit(bit)).collect());
-    let output_a = simulate(a, &vector)?;
-    let output_b = simulate(b, &vector)?;
-    Ok(output_a.as_slice() == output_b.as_slice())
+/// The first vector of the block on which the two netlists disagree.
+fn difference(a: &Netlist, b: &Netlist, words: &[u64]) -> Option<Vec<bool>> {
+    let differing = eval_block(a, words)
+        .iter()
+        .zip(eval_block(b, words))
+        .fold(0, |lanes, (&x, y)| lanes | (x ^ y));
+    (differing != 0).then(|| lane_bits(words, differing.trailing_zeros() as usize).collect())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use aonix_core::circuit_model::{
+        CircuitBuilder, Gate, GateIdentifier, GateKind, Port, PortIdentifier, PortRole, Signal,
+        SignalIdentifier, SignalReference,
+    };
+
+    /// `kind` chained over `inputs` ports; with `veto`, AND-ed with `NOT input_0`.
+    fn chain(inputs: usize, kind: GateKind, veto: bool) -> Circuit {
+        fn add(
+            builder: &mut CircuitBuilder,
+            name: &str,
+            kind: GateKind,
+            operands: Vec<SignalReference>,
+        ) -> SignalReference {
+            let signal = SignalIdentifier::new(name).unwrap();
+            builder
+                .add_signal(Signal::new(signal.clone(), None, None))
+                .unwrap();
+            let id = GateIdentifier::new(format!("g_{name}")).unwrap();
+            builder
+                .add_gate(Gate::new(id, kind, operands, signal.clone()).unwrap())
+                .unwrap();
+            SignalReference::InternalSignal(signal)
+        }
+        let port = |name: &str| PortIdentifier::new(name).unwrap();
+        let input = |index: usize| SignalReference::Port(port(&format!("input_{index}")));
+
+        let mut builder = CircuitBuilder::new();
+        for index in 0..inputs {
+            let id = port(&format!("input_{index}"));
+            builder
+                .add_input_port(Port::new(id, PortRole::Input, None, None, None))
+                .unwrap();
+        }
+        builder
+            .add_output_port(Port::new(port("out"), PortRole::Output, None, None, None))
+            .unwrap();
+        let mut last = input(0);
+        for index in 1..inputs {
+            let name = format!("link_{index}");
+            last = add(&mut builder, &name, kind, vec![last, input(index)]);
+        }
+        if veto {
+            let off = add(&mut builder, "off", GateKind::Not, vec![input(0)]);
+            last = add(&mut builder, "vetoed", GateKind::And, vec![last, off]);
+        }
+        builder.assign_output(port("out"), last).unwrap();
+        builder.finish().unwrap()
+    }
+
+    #[test]
+    fn finds_the_only_differing_combination() {
+        let and = chain(8, GateKind::And, false);
+        let never = chain(8, GateKind::And, true);
+        let (equivalent, counterexample) = behaviourally_equivalent(&and, &never);
+        assert!(!equivalent);
+        assert_eq!(counterexample, Some(vec![true; 8]));
+    }
+
+    #[test]
+    fn compares_by_sampling_beyond_the_exhaustive_limit() {
+        let and = chain(21, GateKind::And, false);
+        assert!(behaviourally_equivalent(&and, &and).0);
+        let or = chain(21, GateKind::Or, false);
+        assert!(!behaviourally_equivalent(&and, &or).0);
+    }
 }

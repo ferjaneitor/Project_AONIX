@@ -1,21 +1,21 @@
 # Tests y fixtures
 
-Total: **246 tests** = 130 unitarios (dentro de cada crate) + 115 de
-integración (en `crates/aonix/tests/`) + 1 doctest, más 2 mediciones de
-rendimiento marcadas `#[ignore]`.
+Total: **252 tests** = 131 unitarios (dentro de cada crate) + 120 de
+integración (en `crates/aonix/tests/`) + 1 doctest, más 3 marcados `#[ignore]`
+(2 mediciones de rendimiento y la regeneración de la referencia).
 
 ## Tests unitarios por crate
 
 | Crate | Tests | Ubicación |
 |-------|-------|-----------|
-| `aonix-core` | 83 (+1 doctest) | `#[cfg(test)] mod tests` en cada archivo de `circuit_model/` y `format/aoncir/` |
+| `aonix-core` | 87 (+1 doctest) | `#[cfg(test)] mod tests` en cada archivo de `circuit_model/` y `format/aoncir/` |
 | `aonix-validate` | 12 | `action.rs`, `state.rs` |
 | `aonix-eval` | 8 | `metrics.rs`, `compare.rs` |
-| `aonix-sim` | 7 | `evaluation.rs`, `topological_order.rs` |
+| `aonix-sim` | 4 | `evaluation.rs`, `prng.rs` |
 | `aonix-memory` | 6 | `store.rs` (directorios temporales) |
-| `aonix-verify` | 5 | `spec.rs` (`verify.rs` no tiene tests propios) |
-| `aonix-test` | 5 | `generators.rs`, `prng.rs` (`suite.rs` se prueba en integración) |
-| `aonix-opt` | 4 | `optimize.rs` |
+| `aonix-verify` | 5 | `spec.rs` (`verify.rs` se prueba en integración) |
+| `aonix-test` | 3 | `generators.rs` (`suite.rs` se prueba en integración) |
+| `aonix-opt` | 6 | `optimize.rs`, `equivalence.rs` |
 | `aonix`, `aonix-cli` | 0 | — |
 
 ## Tests de integración (`crates/aonix/tests/`)
@@ -23,6 +23,8 @@ rendimiento marcadas `#[ignore]`.
 | Archivo | Tests | Qué prueba |
 |---------|-------|------------|
 | `hermetic_core.rs` | 8 | Todo circuito construido se puede simular; grupos coherentes y conservados; cadenas largas |
+| `differential.rs` | 4 | 300 circuitos aleatorios contra un evaluador ingenuo; el verificador informa los fallos en orden |
+| `golden.rs` | 1 (+1 ignorado) | Tabla de verdad y métricas de cada fixture, iguales a las grabadas en `data/golden.txt` |
 | `adders.rs` | 3 | Sumadores generados de 1, 4 y 8 bits: ida y vuelta por texto y aritmética correcta |
 | `performance_baseline.rs` | 2 (ignorados) | Tiempos de la tabla exhaustiva y del optimizador (H-13) |
 | `parse_valid.rs` | 13 | Cada fixture válido se carga con la estructura esperada |
@@ -51,6 +53,10 @@ tests de la CLI; sin concurrencia en memoria.
 | `ripple_carry_adder(bits)` | Sumador con acarreo en cadena, 13 compuertas por bit, con grupos `operand_a`, `operand_b` y `sum` |
 | `adder_reference::<N>` | La suma aritmética con la que se verifica ese sumador |
 | `gate_chain(inputs, double_negation)` | Cadena OR/AND de `inputs - 1` compuertas, con un `NOT(NOT x)` opcional |
+| `random_circuit(seed)` | Circuito acíclico aleatorio: 1–9 entradas, hasta 39 compuertas, 1–4 salidas |
+
+`data/golden.txt` solo se regenera cuando cambia un fixture:
+`cargo test -p aonix --test golden -- --ignored`.
 
 ## Fixtures válidos (`crates/aonix/tests/data/`)
 

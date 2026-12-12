@@ -89,7 +89,7 @@ pub fn optimize_with(
             let hash_after = hash_canonical(&candidate);
 
             // Verification guarantee: differential equivalence to the ORIGINAL.
-            let (equivalent, counterexample) = behaviourally_equivalent(original, &candidate)?;
+            let (equivalent, counterexample) = behaviourally_equivalent(original, &candidate);
             let outcome = if !equivalent {
                 StepOutcome::RejectedRegression { counterexample }
             } else if is_strictly_better(&metrics_after, &metrics_before, ranking) {

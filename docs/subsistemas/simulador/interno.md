@@ -1,74 +1,81 @@
 # Simulador — funcionamiento interno
 
-Código: `crates/aonix-sim/src/simulation/`
+Código: `crates/aonix-sim/src/`
 
 | Archivo | Contenido |
 |---------|-----------|
-| `topological_order.rs` | `compute_topological_order` (Kahn determinista) |
-| `evaluation.rs` | `simulate`, `simulate_batch`, `simulate_exhaustive`, evaluación de compuertas |
+| `simulation/evaluation.rs` | `eval_block`, `exhaustive_blocks`, `lane_bits`, `simulate`, `simulate_batch`, `simulate_exhaustive`, `MAX_EXHAUSTIVE_INPUT_BITS` |
+| `prng.rs` | `SplitMix64`, el único generador aleatorio del workspace |
 
-## 1. Orden topológico
+El grafo compilado sobre el que trabaja, `Netlist`, está en `aonix-core`
+(ver [modelo-circuito/interno.md](../modelo-circuito/interno.md) §11).
 
-`compute_topological_order(circuit)`:
+## 1. La idea: 64 vectores a la vez
 
-1. Mapa productor: `señal → compuerta que la produce` (un `Circuit` nunca tiene
-   dos productores para una señal).
-2. Conjunto de aristas únicas `(productora, consumidora)` en un `BTreeSet`
-   (deduplica `AND(s, s)`).
-3. Grado de entrada de cada compuerta.
-4. Cola de listas = `BTreeSet<&GateIdentifier>`: siempre se extrae la menor
-   lexicográficamente → orden **determinista**.
-5. Si no se vacían todas las compuertas → `CycleDetected` (defensivo; el
-   builder ya rechaza ciclos).
+Cada nodo del circuito es un `u64`; el bit `k` (el **carril** `k`) es su valor en
+el vector número `k`. AND, OR y NOT son `&`, `|` y `!` sobre la palabra entera,
+así que un recorrido de las compuertas calcula 64 vectores.
 
-## 2. `simulate(circuit, input)`
+## 2. `eval_block(netlist, inputs) -> Vec<u64>`
 
-1. `input.len()` debe ser `circuit.input_count()` → si no,
-   `InputVectorLengthMismatch`.
-2. Carga `BTreeMap<PortIdentifier, Bit>` con el valor de cada puerto de entrada
-   (índice `i` ↔ puerto `i` en orden declarado).
-3. **Calcula el orden topológico** (en cada llamada).
-4. Recorre las compuertas en ese orden; resuelve sus entradas (puerto o señal
-   ya calculada) y guarda el resultado en `BTreeMap<SignalIdentifier, Bit>`.
-5. Para cada puerto de salida, en orden, resuelve su fuente.
-
-Evaluación (`evaluate_primitive_gate`), `match` exhaustivo sobre `GateKind`:
+- `inputs[i]` es la palabra del puerto de entrada `i`; debe haber una por puerto
+  (si no, pánico: es un error del programa, no de los datos).
+- Recorre `netlist.gates()` en orden topológico y añade una palabra por nodo:
 
 | Kind | Resultado |
 |------|-----------|
-| `Not` | `!inputs[0]` |
-| `And` | `inputs[0] && inputs[1]` |
-| `Or` | `inputs[0] \|\| inputs[1]` |
+| `And` | `a & b` |
+| `Or` | `a \| b` |
+| `Not` | `!a` |
 
-Confía en que la aridad es correcta (no comprueba longitudes).
+- Devuelve una palabra por puerto de salida.
 
-Errores defensivos, inalcanzables con un `Circuit` construido:
-`UnassignedOutputPort`, `UndefinedIdentifier`, `CycleDetected`.
+El `match` sobre `GateKind` es exhaustivo: no puede evaluarse otra primitiva.
 
-## 3. `simulate_batch(circuit, inputs)`
+## 3. `exhaustive_blocks(n)` y `lane_bits(words, lane)`
 
-`inputs.iter().map(simulate).collect()`. El primer error aborta todo el lote.
+`exhaustive_blocks(n)` recorre las `2^n` combinaciones en orden ascendente, de
+64 en 64. Cada elemento es `(palabras de entrada, carriles válidos)`.
 
-## 4. `simulate_exhaustive(circuit)`
+- La entrada `i` toma el bit `i` del número de combinación (**LSB-first**).
+- Para las entradas 0–5 la palabra es un patrón fijo (`0xAAAA…`, `0xCCCC…`, …);
+  para las demás es toda ceros o toda unos según el bloque.
+- Con menos de 6 entradas hay un solo bloque y las combinaciones se repiten
+  dentro de él; solo cuentan los primeros `2^n` carriles.
 
-- Si `input_count > 20` → `ExhaustiveInputTooLarge`.
-- Para `combinación` en `0 .. 2^n`: el puerto `i` recibe el bit `i` del
-  contador (**LSB-first**). Llama a `simulate` en cada combinación.
-- Devuelve las `2^n` filas en orden ascendente del contador.
+`lane_bits(words, k)` devuelve el bit `k` de cada palabra: la forma de
+desempaquetar un vector.
 
-Ejemplo (2 entradas `a`, `b`): el orden de filas es `a b` = `00, 10, 01, 11`
-(así lo imprime `aonix-cli truth-table`).
+## 4. Las tres funciones de uso
+
+| Función | Qué hace |
+|---------|----------|
+| `simulate(c, v)` | `simulate_batch` con un solo vector |
+| `simulate_batch(c, vs)` | Comprueba **todas** las longitudes (`InputVectorLengthMismatch` sin simular nada), compila una `Netlist`, empaqueta de 64 en 64 y desempaqueta |
+| `simulate_exhaustive(c)` | Si `n > 20` → `ExhaustiveInputTooLarge`; compila una vez y recorre `exhaustive_blocks` |
+
+`simulate` compila el circuito en cada llamada. Para muchos vectores hay que
+usar `simulate_batch`, o `eval_block` sobre una `Netlist` propia como hacen el
+verificador y el optimizador.
 
 ## 5. Coste
 
-Por vector: un orden topológico completo (`O(G log G)` con mapas de cadenas) más
-la evaluación. La tabla de verdad de 20 entradas hace ~1 millón de ordenaciones.
-Medido el 2026-12-11 (`--release`, cadena OR/AND): tabla de 16 entradas
-0,67 s; tabla de 20 entradas 13,8 s (`performance_baseline.rs`, H-13).
+Medido con `performance_baseline.rs` (`--release`, cadena OR/AND):
+
+| Tabla exhaustiva | Antes (Etapa 1) | Ahora (Etapa 2) |
+|------------------|-----------------|-----------------|
+| 16 entradas | 0,65 s | 8 ms |
+| 20 entradas | 13,6 s | 0,13 s |
+
+Casi todo el tiempo que queda es crear el millón de `InputVector` /
+`OutputVector` que devuelve la tabla, no evaluar compuertas.
 
 ## 6. Tests
 
-- Unitarios: 7 en `aonix-sim`.
-- Integración: `crates/aonix/tests/simulate.rs` (12), `simulate_batch.rs` (5).
-  Los fixtures en archivo tienen ≤ 3 entradas; `adders.rs` simula sumadores de
-  9 y 17 entradas.
+- Unitarios: 2 en `evaluation.rs` (cada primitiva en sus carriles; los bloques
+  enumeran todas las combinaciones) y 2 en `prng.rs`.
+- Integración: `simulate.rs` (12), `simulate_batch.rs` (5), `adders.rs`.
+- `differential.rs`: 300 circuitos aleatorios contra un evaluador ingenuo
+  independiente (tabla completa, lotes de 130 vectores y vector único).
+- `golden.rs`: tabla de verdad y métricas de cada fixture válido, grabadas con
+  el simulador anterior.

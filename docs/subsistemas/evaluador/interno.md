@@ -24,9 +24,9 @@ Código: `crates/aonix-eval/src/`
 
 `CostWeights::default()` = `{ gate: 1, depth: 1, dead_signal: 10, fan_out: 0 }`.
 
-Implementación: mapa `nombre de señal → compuerta productora`; niveles con
-memoización **recursiva** (`gate_level`); alcance con pila explícita. Todo con
-mapas de `&str`.
+Implementación: compila una `Netlist` y lee de ella niveles, fan-out y nodos
+vivos; no tiene recorridos propios ni recursión. Los conteos por tipo salen del
+circuito.
 
 ## 2. Comparación
 
