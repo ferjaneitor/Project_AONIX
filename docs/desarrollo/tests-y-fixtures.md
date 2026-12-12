@@ -1,6 +1,6 @@
 # Tests y fixtures
 
-Total: **377 tests** = 137 unitarios (dentro de cada crate) + 237 de
+Total: **396 tests** = 138 unitarios (dentro de cada crate) + 255 de
 integración (en `crates/aonix/tests/` y `crates/aonix-cli/tests/`) + 3 doctests, más 6 marcados `#[ignore]`
 (4 mediciones de rendimiento, la regeneración de la referencia y el test de GPU).
 
@@ -17,7 +17,7 @@ integración (en `crates/aonix/tests/` y `crates/aonix-cli/tests/`) + 3 doctests
 | `aonix-opt` | 4 | `optimize.rs` |
 | `aonix`, `aonix-cli`, `aonix-curriculum`, `aonix-trans-human`, `aonix-trans-ai`, `aonix-coord` | 0 | Se prueban en integración |
 
-`aonix-vis` tiene 1 test unitario (la letra) y `aonix-viewer` 4 (PNG, opciones,
+`aonix-vis` tiene 2 tests unitarios (la letra) y `aonix-viewer` 4 (PNG, opciones,
 circuito de ejemplo) más 1 que necesita GPU:
 `cargo test -p aonix-viewer -- --ignored`.
 
@@ -48,21 +48,24 @@ circuito de ejemplo) más 1 que necesita GPU:
 | `recertification.rs` | 3 | Criterios originales: sumador de 4 bits por acciones y en memoria; de 8 bits con todas las suites y regresión en disco |
 | `curriculum.rs` | 22 | Catálogo; las 71 tareas resueltas y los catorce niveles superados; avance, errores, progreso, memoria, explicaciones, tareas anchas y secuenciales |
 | `aonix-cli/tests/play.rs` | 3 | El binario jugado por `stdin` y `explain` |
-| `agent.rs` | 6 | La lista legal coincide con el validador; estado sin respuesta; la correctitud domina; el registro se reproduce y no se sobrescribe |
-| `coordinator.rs` | 7 | Sumador de 4 bits con el agente de búsqueda; 8 episodios a la vez; agente por flujos; corte por rechazos; tarea de 33 entradas; fallo de la memoria |
-| `aonix-cli/tests/run.rs` | 7 | El binario como coordinador, visor y simulador secuencial; errores que no destruyen nada |
+| `agent.rs` | 10 | La lista legal coincide con el validador y con lo que describe el estado; estado sin respuesta y sin crecer al cuadrado; la correctitud domina; el registro se reproduce; tareas con memoria |
+| `coordinator.rs` | 9 | Sumador de 4 bits con el agente de búsqueda; 8 episodios a la vez; agente por flujos; corte por rechazos; tarea de 33 entradas; fallo de la memoria; los niveles 11–13 |
+| `aonix-cli/tests/run.rs` | 8 | El binario como coordinador, visor y simulador secuencial; errores que no destruyen nada |
 | `temporal.rs` | 6 | Latch en el tiempo, oscilador, cables inválidos, verificación por secuencias, `[temporal]` y la CPU de ejemplo |
 | `visual.rs` | 7 | Un nodo por compuerta y puerto, disposición determinista sin solapes ni cables sobre nodos, valores, conos, página |
 | `fuzz_parser.rs` | 4 | Archivos dañados y órdenes aleatorias: nunca un fallo; los registros se reproducen |
-| `tag_levels.rs` | 3 | Etiquetas según el nivel, un solo reloj |
-| `viewer.rs` | 6 | El visor sin ventana: triángulos, colores por valor, cámara, clics, animación y comparación |
+| `tag_levels.rs` | 5 | Etiquetas según el nivel, un solo reloj, endianness única y sin espacios de nombres |
+| `viewer.rs` | 8 | El visor sin ventana: triángulos, colores por valor, cámara, clics, animación, comparación, caminos y reproducción |
+| `optimizer_laws.rs` | 5 | Cada ley del optimizador en su circuito mínimo |
+| `fuzz_optimizer.rs` | 1 | 600 circuitos aleatorios: ninguna reescritura cambia el comportamiento y las nueve se aplican |
+| `held_files.rs` | 1 | Guardar con el archivo abierto por otro programa (solo Windows) |
 | `explain.rs` | 6 | Las descripciones coinciden con el simulador y las causas citadas bastan, en circuitos aleatorios |
 | `phase6_optimizer.rs` | 3 | Redundante → canónico; CSE; solo AND/OR/NOT |
 
 Cobertura que **falta** (ver [hallazgos](../revision/2026-12/02-hallazgos.md)):
 con más de 6 entradas solo hay los sumadores generados (9 y 17 entradas) y las
-cadenas de medición; sin tests de propiedad sobre circuitos aleatorios; sin
-tests de los subcomandos de la CLI salvo `play`.
+cadenas de medición; la CLI prueba `play`, `run`, `view`, `simulate` y
+`explain`, no `validate`, `hash`, `canon`, `truth-table` ni `mem`.
 
 ## Circuitos generados (`crates/aonix/tests/common/mod.rs`)
 

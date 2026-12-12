@@ -48,27 +48,39 @@ Reglas absolutas (nunca se relajan):
 
 | | |
 |---|---|
-| Rama | `master` |
-| Último commit al generar | `93d59a7` (documentación, hecho por el usuario), subido a `origin` |
-| CI | **Verde** en `93d59a7` y en `29a1d9c` (formato, tests, clippy, doc; Windows, Rust 1.89.0) |
-| Tests | 377 en verde, 6 omitidos a propósito |
-| Roadmap | Fases 0–13 hechas; Fase 14 (robustez, continua) con una primera tanda |
-| Revisión estructural | Etapas 0–7 aplicadas; quedan 4 hallazgos abiertos (§5) |
+| Rama de trabajo | `relevo-sesion`: contiene todo |
+| `master` | `0c529e2` (hecho por el usuario), subido a `origin`; **no tiene** lo de las ramas de abajo |
+| CI | **Verde** en `0c529e2`. Solo corre en `master` y en PRs: las ramas se han verificado en local con los cuatro comandos de §6 |
+| Tests | 396 en verde, 6 omitidos a propósito |
+| Roadmap | Fases 0–13 hechas; Fase 14 (robustez, continua) |
 
-**Sin commit al generar este archivo** (compruébalo con `git status`):
+**Ramas sin fusionar, apiladas** (cada una contiene las anteriores), todas
+subidas. Sin PR ni merge porque el usuario no lo ha pedido:
 
-- `handsoff.md` y `CLAUDE.md` (nuevos).
-- `tools/status_blocks.py` y `tools/counts.py` (nuevos en el repo; antes vivían
-  en una carpeta temporal de la sesión).
-- Correcciones de documentación que había quedado atrás: bloques de estado,
-  `docs/README.md`, `docs/desarrollo/README.md`, `docs/arquitectura/README.md`.
+| Rama | Qué trae |
+|------|----------|
+| `h32-acciones-compactas` | H-32: el estado de la IA describe las jugadas |
+| `agentes-temporales` | Niveles 11–13 para agentes y coordinador |
+| `h31-archivos-abiertos` | Guardar no falla con el archivo abierto por otro |
+| `optimizador-transformaciones` | A.2, C.2, D.2, D.4 |
+| `visor-caminos` | Caminos entrada→salida y reproducción de `.aonclg` |
+| `h26-etiquetas` | Endianness y namespaces, fijados con tests |
+| `fase-14-optimizador` | Fuzzing del optimizador y de tareas con memoria |
+| `optimizador-profundidad` | F.1 |
+| `optimizador-escala` | Coste cuadrático corregido |
+| `relevo-sesion` | Conteos, README y este archivo |
 
-**Ramas.** Las de cada fase (`etapa-*`, `etapas-5-a-7`, `fase-*`) siguen en local
-y en `origin`; **todas están contenidas en `master`** y se pueden borrar si el
-usuario quiere. `origin/claude/stupefied-ishizaka-f35394` es trabajo antiguo (mayo
-de 2026, cimientos de la Fase 1) que **no** está en `master`: no tocar sin
-preguntar. Quedan referencias locales `refs/snapshots/etapa-5` y `etapa-6`,
-ya inútiles.
+Para llevarlo todo a `master`:
+
+```powershell
+git switch master; git merge --ff-only relevo-sesion; git push
+```
+
+Las ramas antiguas (`etapa-*`, `etapas-5-a-7`, `fase-7` … `fase-13`,
+`fase-14-robustez`) están contenidas en `master` y se pueden borrar si el usuario
+quiere. `origin/claude/stupefied-ishizaka-f35394` es trabajo antiguo (mayo de
+2026) que **no** está en `master`: no tocar sin preguntar. Quedan referencias
+locales `refs/snapshots/etapa-5` y `etapa-6`, ya inútiles.
 
 ## 4. Qué está hecho
 
@@ -79,49 +91,47 @@ ya inútiles.
 | 3 | Evaluador (métricas y ranking) | `aonix-eval` | |
 | 4 | Memoria canónica e histórica | `aonix-memory` | `aonix-cli mem …` |
 | 5 | Suites de prueba y regresión guardada | `aonix-verify` | |
-| 6 | Optimizador (4 transformaciones) | `aonix-opt` | |
+| 6 | Optimizador (9 reglas, 13 transformaciones del catálogo) | `aonix-opt` | |
 | 7 | Currículo y partida | `aonix-curriculum` | `aonix-cli play yo` |
 | 8 | Explicaciones | `aonix-trans-human` | `aonix-cli explain <archivo> [bits]` |
-| 9 | Interfaz para IA y registro `.aonclg` | `aonix-trans-ai` | |
-| 10 | Coordinador | `aonix-coord` | `aonix-cli run func2_6` |
-| 11 | Visor Vulkan y página HTML | `aonix-vis`, `aonix-viewer` | `aonix-viewer <archivo>`, `aonix-cli view` |
+| 9 | Interfaz para IA (jugadas descritas, tareas con memoria) y registro `.aonclg` | `aonix-trans-ai` | |
+| 10 | Coordinador | `aonix-coord` | `aonix-cli run func2_6`; `run sr_latch --agent stdin` |
+| 11 | Visor Vulkan (caminos, reproducción) y página HTML | `aonix-vis`, `aonix-viewer` | `aonix-viewer <archivo o .aonclg>`, `aonix-cli view` |
 | 12 | Niveles 6–10 (buses, aritmética, flags, ALU) | en el currículo | `play`, `tasks` |
 | 13 | Tiempo: latches, flip-flops, memoria, CPU mínima | en el currículo y el simulador | `aonix-cli simulate <cpu> 01 11 00 10` |
 | 14 | *Fuzzing*, cadenas largas, etiquetas por nivel | varios | |
 
 ## 5. Qué falta para continuar
 
-No hay nada a medias: el código compila, los tests pasan y el CI está en verde.
-Lo que sigue es lo pendiente, ordenado.
+No hay nada a medias: el código compila y los tests pasan.
 
 ### 5.1 Decisiones que solo puede tomar el usuario
 
 | Tema | Detalle |
 |------|---------|
+| Fusionar las ramas | Ver §3 |
+| Revisar lo decidido sin consultarle | T-62 a T-67. La que más pesa: **T-62 cambia la interfaz de la IA** (`new_gate` y `open_outputs` en vez de una lista) |
 | Licencia (P-02) | Necesaria antes de publicar |
 | Versionado del propio AONIX (P-04) | semver o calendario |
-| Idioma de los mensajes | Hoy la CLI, el juego y las explicaciones hablan **inglés** (decisión T-40, tomada sin consultarle); los nombres de las tareas, español |
+| Idioma de los mensajes | Hoy la CLI, el juego y las explicaciones hablan **inglés** (T-40, sin consultarle); los nombres de las tareas, español |
 | Tests por crate (D-6) | Hoy casi todos están en `crates/aonix/tests/` |
-| Lista de acciones compacta (H-32) | Cambia la interfaz de la IA |
 
 ### 5.2 Problemas abiertos conocidos
 
-| Id | Problema | Por dónde empezar | Hecho cuando |
-|----|----------|-------------------|--------------|
-| H-31 | La partida completa falló **una vez** en los tests y no se ha podido repetir | Si reaparece, guardar la salida entera antes de tocar nada. Sospecha **sin comprobar**: `rename` sobre un archivo que Windows tiene abierto (`progress.rs`, `store.rs`) | Se reproduce, se entiende y tiene test |
-| H-32 | La lista de acciones legales crece con el cuadrado (200 compuertas ≈ 40 000; 5 000 ≈ 25 millones) | `aonix-validate/src/state.rs` (`legal_actions`), `aonix-trans-ai/src/episode.rs` | El estado de un sumador de 16 bits es manejable y el test de fuerza bruta de `agent.rs` sigue valiendo |
-| H-26 (resto) | Falta comprobar coherencia de *endianness* entre grupos, canal de avisos y espacios de nombres | [24](docs/formatos/aoncir/24-etiquetas-semanticas.md), `format/aoncir/parse.rs` | Cada regla con fixture y test |
-| H-22 / D-6 | Tests de integración concentrados en la fachada | Mover solo al tocar un crate | — |
+| Id | Problema | Estado |
+|----|----------|--------|
+| H-31 | La partida completa falló **una vez** | Mecanismo probable provocado y corregido (T-64); no demostrado que fuera aquel. Si reaparece, guardar la salida entera antes de tocar nada |
+| H-26 (resto) | Avisos de coherencia familia → etiqueta (U.2) | El circuito no declara familia: habría que decidir de dónde sale |
+| H-22 / D-6 | Tests de integración concentrados en la fachada | Mover solo al tocar un crate |
 
 ### 5.3 Lo que la norma pide y todavía no existe
 
-- **Optimizador:** 4 de 25 transformaciones ([23](docs/subsistemas/optimizador/23-transformaciones.md)).
-- **IA:** las tareas temporales (niveles 11–13) no se ofrecen a agentes ni al
-  coordinador (`EpisodeTask` es combinacional); faltan los modos de estudio; un
-  programa externo solo puede conectarse por `stdin`.
-- **Visor:** trazar un camino entrada→salida, reproducir un `.aonclg`,
-  disposiciones a mano, «puentes» en cruces, modos de memoria y currículo, otras
-  disposiciones (por fuerzas, por buses), nivel de detalle para 10⁵ nodos.
+- **Optimizador:** faltan 12 de 25 ([23](docs/subsistemas/optimizador/23-transformaciones.md)):
+  B.5, C.1, C.3, D.1, D.3, E.2, F.2, F.3, G.2, H.2, I.1 (H.1 está deshabilitada a
+  propósito). A.2 solo mira hasta 16 entradas.
+- **IA:** modos de estudio; un programa externo solo puede conectarse por `stdin`.
+- **Visor:** disposiciones a mano, «puentes» en cruces, modos de memoria y
+  currículo, otras disposiciones, nivel de detalle para 10⁵ nodos.
 - **Verificación:** propiedades, casos límite por familia
   ([22](docs/subsistemas/pruebas/22-casos-limite.md)), señales semánticas.
 - **Memorias:** la norma define 10 ([05](docs/subsistemas/memoria/05-sistema-de-memorias.md));
@@ -135,10 +145,10 @@ Lo que sigue es lo pendiente, ordenado.
 
 ### 5.4 Por dónde seguiría (recomendación, no decidido)
 
-1. Tareas temporales para agentes y coordinador, junto con H-32: es lo que más
-   acerca el objetivo de entrenar modelos.
-2. Más transformaciones del optimizador.
-3. Lo que falta del visor.
+1. Fusionar en `master` y ver el CI.
+2. Versión y hash por tarea en el `.aonclg`: sin eso, un cambio del catálogo deja
+   registros que ya no se reproducen y no se sabe por qué.
+3. Modos de estudio para agentes.
 
 ## 6. Entorno y comandos
 
@@ -177,6 +187,8 @@ cargo run -q -p aonix-cli -- explain crates/aonix/tests/data/one_bit_full_adder.
 cargo run -q -p aonix-cli -- run func2_6
 cargo run -q -p aonix-cli -- view crates/aonix/tests/data/one_bit_full_adder.aoncir target/sumador.html
 cargo run -q -p aonix-cli -- simulate crates/aonix/tests/data/temporal/minimal_cpu.aoncir 01 11 00 10
+cargo run -q -p aonix-cli -- run half_adder --data target/prueba
+cargo run --release -q -p aonix-viewer -- target/prueba/learning/half_adder/search-1.aonclg
 cargo run --release -q -p aonix-viewer -- crates/aonix-viewer/demo/four_bit_full_adder.aoncir
 ```
 
@@ -195,13 +207,13 @@ superior.** `aonix` es la fachada que lo reexporta todo y aloja los tests.
 | `aonix-core` | `circuit_model/`, `netlist.rs`, `format/aoncir/` | `Circuit`, `CircuitBuilder`, `Netlist` (forma compilada: `cone`, niveles, *fan-out*), `parse_document`, `write_document`, `CircuitDocument`, `Temporal`, `hash_canonical`, `hash_form` |
 | `aonix-sim` | `simulation/evaluation.rs`, `temporal.rs`, `prng.rs` | `eval_block`, `eval_nodes`, `simulate`, `Sequential`, `SplitMix64`; límite exhaustivo 20 entradas |
 | `aonix-validate` | `action.rs`, `state.rs` | `Action`, `parse_action`, `BuildState` (`validate`, `apply`, `legal_actions`, `finalize`) |
-| `aonix-verify` | `spec.rs`, `verify.rs`, `suite.rs`, `sequence.rs` | `Specification`, `verify`, `check` (muestrea por encima de 20), `certify` → `Verified`, `compare_behaviour`, `verify_sequence` |
+| `aonix-verify` | `spec.rs`, `verify.rs`, `suite.rs`, `sequence.rs` | `Specification`, `verify`, `check` (muestrea por encima de 20), `certify` → `Verified`, `compare_behaviour`, `verify_sequence`, `replace_file` |
 | `aonix-eval` | `metrics.rs`, `compare.rs` | `evaluate`; ranking: compuertas, profundidad, señales muertas, *fan-out* |
 | `aonix-memory` | `store.rs` | `MemoryStore::promote` (exige `Verified`, con bloqueo por clave) |
-| `aonix-opt` | `transform.rs`, `optimize.rs` | A.1, A.3, B.1, E.1 |
+| `aonix-opt` | `transform.rs`, `optimize.rs` | A.1–A.3, B.1, C.2, D.2, D.4, E.1, F.1 |
 | `aonix-curriculum` | `catalog/`, `catalog.rs`, `session.rs`, `episode.rs`, `quiz.rs`, `progress.rs`, `reference.rs`, `machine.rs`, `sequential.rs` | `Catalog`, `Session::handle(línea)`, `Progress` |
 | `aonix-trans-human` | `behaviour.rs`, `why.rs`, `report.rs` | `describe`, `why`, `explain_*` |
-| `aonix-trans-ai` | `episode.rs`, `log.rs` | `AgentEpisode`, `AgentState`, `LearningLog::replay` |
+| `aonix-trans-ai` | `episode.rs`, `log.rs` | `AgentEpisode`, `EpisodeTask.goal` (`Goal`), `AgentState`, `NewGate`, `LearningLog::replay` |
 | `aonix-coord` | `agent.rs`, `coordinator.rs` | `Agent`, `SearchAgent` (sintetiza un BDD), `StreamAgent`, `Coordinator::run` |
 | `aonix-vis` | `model.rs`, `scene.rs`, `font.rs`, `interaction.rs`, `render.rs` | `layout`, `tessellate`, `Viewer`, `page` (**sin GPU**) |
 | `aonix-viewer` | `main.rs`, `gpu.rs`, `window.rs`, `headless.rs`, `png.rs` | `wgpu` solo Vulkan + `winit` |
@@ -273,6 +285,7 @@ Todos en `crates/aonix/tests/` (la CLI en `crates/aonix-cli/tests/`). Por tema:
 | Núcleo y simulación | `hermetic_core`, `differential`, `simulate*`, `golden`, `adders`, `temporal` |
 | Verificar, medir, optimizar, memoria | `certification`, `phase2`–`phase6_*`, `optimizer_fidelity`, `recertification` |
 | Capas altas | `curriculum`, `explain`, `agent`, `coordinator`, `visual`, `viewer` |
+| Robustez | `fuzz_parser`, `fuzz_optimizer`, `optimizer_laws`, `held_files` |
 
 - `tests/data/solutions_6_10.txt` y `solutions_11_13.txt` resuelven cada tarea
   como lo teclearía una persona: **si cambias el catálogo, cambian con él**.
@@ -285,7 +298,7 @@ Todos en `crates/aonix/tests/` (la CLI en `crates/aonix-cli/tests/`). Por tema:
 | Quiero saber… | Archivo |
 |---------------|---------|
 | Estado y bitácora | [docs/proyecto/progreso.md](docs/proyecto/progreso.md) |
-| Decisiones (la última es T-61) | [docs/proyecto/decisiones.md](docs/proyecto/decisiones.md) |
+| Decisiones (la última es T-67) | [docs/proyecto/decisiones.md](docs/proyecto/decisiones.md) |
 | Hallazgos (el último es H-32) | [docs/revision/2026-12/02-hallazgos.md](docs/revision/2026-12/02-hallazgos.md) |
 | Fases | [docs/proyecto/11-roadmap.md](docs/proyecto/11-roadmap.md) |
 | Cómo funciona una parte | `docs/subsistemas/<parte>/interno.md` (temporal: [temporal.md](docs/subsistemas/simulador/temporal.md)) |
@@ -313,6 +326,7 @@ Todos en `crates/aonix/tests/` (la CLI en `crates/aonix-cli/tests/`). Por tema:
   `cargo clean`.
 - Las rutas tienen espacios (`C:\Visual Studio\…`): entrecomillar.
 - El visor se mide y se usa en `--release`.
+- Las ramas no disparan el CI: antes de fusionar, los cuatro comandos de §6.
 - Probar el visor con ratón y teclado requiere pedir permiso de control sobre
   `aonix-viewer.exe` (no figura en el menú de inicio; pide por ese nombre).
 

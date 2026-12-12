@@ -12,11 +12,12 @@
 
 - **Fase del roadmap:** Fases 1–13 **implementadas** y la primera tanda de la 14
   (niveles 0–13 jugables con `aonix-cli play`; visor Vulkan `aonix-viewer`). La
-  [revisión estructural](../revision/2026-12/00-README.md) está aplicada. Todo
-  está en `master` y el CI está en verde desde el 2026-12-12.
+  [revisión estructural](../revision/2026-12/00-README.md) está aplicada. El CI
+  de `master` está en verde; el trabajo posterior está en ramas sin fusionar
+  (ver [handsoff](../../handsoff.md) §3).
 - **Estructura:** **workspace Cargo multi-crate** (15 crates).
-- **Salud (2026-12-11, `rustc 1.89`):** `cargo build`, `cargo test --workspace`
-  (**377 tests** en verde, 3 ignorados), `cargo clippy -D warnings` y
+- **Salud (2026-12-12, `rustc 1.89`):** `cargo build`, `cargo test --workspace`
+  (**396 tests** en verde, 6 ignorados), `cargo clippy -D warnings` y
   `cargo doc -D warnings` limpios.
 - **Reglas absolutas:** R2 (solo AND/OR/NOT) blindada por tipos, en el tipo de
   compuerta y en su aridad. R1 (2D) aún no tiene representación geométrica que
@@ -26,7 +27,7 @@
 
 ```bash
 cargo build --workspace
-cargo test  --workspace            # 377 tests, 0 fallos
+cargo test  --workspace            # 396 tests, 0 fallos
 cargo clippy --workspace --all-targets -- -D warnings   # 0 warnings
 RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps   # 0 warnings
 # CLI:
@@ -496,7 +497,6 @@ de 30 kB.
 
 ## Siguiente paso concreto
 
-**Fase 14 — Robustecimiento:** rendimiento, *fuzzing* del parser, regresión y
-pendientes de la revisión ([roadmap](11-roadmap.md)).
-
-El CI pasa en `master`.
+Fusionar en `master` la rama `relevo-sesion`, que contiene las demás, y ver el
+CI. Después, lo que queda de la
+[hoja de ruta](11-roadmap.md) y la lista de [handsoff](../../handsoff.md) §5.
