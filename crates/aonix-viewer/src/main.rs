@@ -5,6 +5,7 @@ mod block;
 mod gpu;
 mod headless;
 mod png;
+mod shader;
 mod window;
 
 use std::path::Path;

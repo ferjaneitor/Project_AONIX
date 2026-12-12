@@ -28,7 +28,6 @@ cargo run -q -p aonix-cli -- help
 | `play` | `<agente> [--data <carpeta>]` | Partida de los niveles 0–5, una orden por línea (carpeta por defecto `aonix-data`) |
 | `explain` | `<file.aoncir> [bits]` | Sin bits, un párrafo con lo que calcula; con bits, por qué cada salida vale lo que vale |
 | `run` | `<tarea> [--agent search\|stdin] [--name <agente>] [--data <carpeta>]` | Un episodio del coordinador; con `stdin` imprime el estado y lee una acción por línea |
-| `view` | `<file.aoncir> <pagina.html> [--compare <otro.aoncir>]` | Escribe el visor interactivo de un circuito, o dos versiones lado a lado |
 | `help`, `--help`, `-h` | — | Ayuda |
 
 Ejemplo:

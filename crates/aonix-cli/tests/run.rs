@@ -60,23 +60,6 @@ fn an_unknown_task_is_reported() {
 }
 
 #[test]
-fn a_circuit_is_drawn_to_a_page() {
-    let adder = concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../aonix/tests/data/one_bit_full_adder.aoncir"
-    );
-    let page = folder("view").with_extension("html");
-    let status = Command::new(env!("CARGO_BIN_EXE_aonix-cli"))
-        .args(["view", adder])
-        .arg(&page)
-        .status()
-        .unwrap();
-    assert!(status.success());
-    assert!(std::fs::read_to_string(&page).unwrap().contains("<svg"));
-    let _ = std::fs::remove_file(&page);
-}
-
-#[test]
 fn a_sequential_file_is_simulated_step_by_step() {
     let cpu = concat!(
         env!("CARGO_MANIFEST_DIR"),
@@ -95,29 +78,6 @@ fn a_sequential_file_is_simulated_step_by_step() {
         last.starts_with("4: acc0=1 acc1=0 acc2=1 acc3=0 pc0=1 pc1=0"),
         "{printed}"
     );
-}
-
-#[test]
-fn a_drawing_never_overwrites_a_circuit() {
-    let adder = folder("overwrite").with_extension("aoncir");
-    std::fs::copy(
-        concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../aonix/tests/data/one_bit_full_adder.aoncir"
-        ),
-        &adder,
-    )
-    .unwrap();
-    let before = std::fs::read(&adder).unwrap();
-    let output = Command::new(env!("CARGO_BIN_EXE_aonix-cli"))
-        .arg("view")
-        .arg(&adder)
-        .arg(&adder)
-        .output()
-        .unwrap();
-    assert!(!output.status.success());
-    assert_eq!(std::fs::read(&adder).unwrap(), before);
-    let _ = std::fs::remove_file(&adder);
 }
 
 #[test]

@@ -12,7 +12,7 @@
 > | Fase 8 | ✅ | `aonix-trans-human` |
 > | Fase 9 | ✅ | `aonix-trans-ai` |
 > | Fase 10 | ✅ | `aonix-coord` |
-> | Fase 11 | ✅ | Visor Vulkan (`aonix-viewer`) y página HTML |
+> | Fase 11 | ✅ | Visor Vulkan (`aonix-viewer`) |
 > | Fase 12 | ✅ | Niveles 6–10 |
 > | Fase 13 | ✅ | Cables de realimentación y niveles 11–13 |
 > | Fase 14 | 🟡 | Primera tanda: fuzzing, cadenas largas, etiquetas |

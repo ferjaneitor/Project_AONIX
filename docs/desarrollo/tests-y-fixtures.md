@@ -1,6 +1,6 @@
 # Tests y fixtures
 
-Total: **396 tests** = 138 unitarios (dentro de cada crate) + 255 de
+Total: **399 tests** = 139 unitarios (dentro de cada crate) + 257 de
 integración (en `crates/aonix/tests/` y `crates/aonix-cli/tests/`) + 3 doctests, más 6 marcados `#[ignore]`
 (4 mediciones de rendimiento, la regeneración de la referencia y el test de GPU).
 
@@ -17,7 +17,7 @@ integración (en `crates/aonix/tests/` y `crates/aonix-cli/tests/`) + 3 doctests
 | `aonix-opt` | 4 | `optimize.rs` |
 | `aonix`, `aonix-cli`, `aonix-curriculum`, `aonix-trans-human`, `aonix-trans-ai`, `aonix-coord` | 0 | Se prueban en integración |
 
-`aonix-vis` tiene 2 tests unitarios (la letra) y `aonix-viewer` 4 (PNG, opciones,
+`aonix-vis` tiene 2 tests unitarios (la letra) y `aonix-viewer` 5 (PNG, opciones, shader,
 circuito de ejemplo) más 1 que necesita GPU:
 `cargo test -p aonix-viewer -- --ignored`.
 
@@ -49,10 +49,11 @@ circuito de ejemplo) más 1 que necesita GPU:
 | `curriculum.rs` | 22 | Catálogo; las 71 tareas resueltas y los catorce niveles superados; avance, errores, progreso, memoria, explicaciones, tareas anchas y secuenciales |
 | `aonix-cli/tests/play.rs` | 3 | El binario jugado por `stdin` y `explain` |
 | `agent.rs` | 10 | La lista legal coincide con el validador y con lo que describe el estado; estado sin respuesta y sin crecer al cuadrado; la correctitud domina; el registro se reproduce; tareas con memoria |
-| `coordinator.rs` | 9 | Sumador de 4 bits con el agente de búsqueda; 8 episodios a la vez; agente por flujos; corte por rechazos; tarea de 33 entradas; fallo de la memoria; los niveles 11–13 |
-| `aonix-cli/tests/run.rs` | 8 | El binario como coordinador, visor y simulador secuencial; errores que no destruyen nada |
+| `coordinator.rs` | 10 | Sumador de 4 bits con el agente de búsqueda; 8 episodios a la vez; agente por flujos; corte por rechazos; tarea de 33 entradas; fallo de la memoria; los niveles 11–13 |
+| `protocol.rs` | 4 | El contrato con el proyecto de la IA: una respuesta por línea, episodios seguidos, abandono y errores |
+| `aonix-cli/tests/run.rs` | 7 | El binario como coordinador, `serve` y simulador secuencial; errores que no destruyen nada |
 | `temporal.rs` | 6 | Latch en el tiempo, oscilador, cables inválidos, verificación por secuencias, `[temporal]` y la CPU de ejemplo |
-| `visual.rs` | 7 | Un nodo por compuerta y puerto, disposición determinista sin solapes ni cables sobre nodos, valores, conos, página |
+| `visual.rs` | 5 | Un nodo por compuerta y puerto, disposición determinista sin solapes ni cables sobre nodos, valores, conos, camino crítico |
 | `fuzz_parser.rs` | 4 | Archivos dañados y órdenes aleatorias: nunca un fallo; los registros se reproducen |
 | `tag_levels.rs` | 5 | Etiquetas según el nivel, un solo reloj, endianness única y sin espacios de nombres |
 | `viewer.rs` | 8 | El visor sin ventana: triángulos, colores por valor, cámara, clics, animación, comparación, caminos y reproducción |
@@ -64,7 +65,7 @@ circuito de ejemplo) más 1 que necesita GPU:
 
 Cobertura que **falta** (ver [hallazgos](../revision/2026-12/02-hallazgos.md)):
 con más de 6 entradas solo hay los sumadores generados (9 y 17 entradas) y las
-cadenas de medición; la CLI prueba `play`, `run`, `view`, `simulate` y
+cadenas de medición; la CLI prueba `play`, `run`, `serve`, `simulate` y
 `explain`, no `validate`, `hash`, `canon`, `truth-table` ni `mem`.
 
 ## Circuitos generados (`crates/aonix/tests/common/mod.rs`)

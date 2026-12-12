@@ -8,7 +8,7 @@ use std::collections::BTreeSet;
 use aonix::circuit_model::InputVector;
 use aonix::netlist::Netlist;
 use aonix::simulation::simulate;
-use aonix::view::{NodeKind, comparison_page, layout, page, shown_inputs, svg, values};
+use aonix::view::{NodeKind, layout, values};
 use common::{random_circuit, ripple_carry_adder};
 
 #[test]
@@ -100,50 +100,10 @@ fn values_and_cones_are_those_of_the_circuit() {
 }
 
 #[test]
-fn the_drawing_and_the_page_hold_only_and_or_not() {
-    let adder = ripple_carry_adder(4);
-    let model = layout(&adder);
-    let drawing = svg(&model);
-    assert_eq!(drawing.matches("class=\"node ").count(), model.nodes.len());
-    let gates = ["node and", "node or", "node not"]
-        .iter()
-        .map(|kind| drawing.matches(kind).count())
-        .sum::<usize>();
-    assert_eq!(gates, adder.gate_count());
+fn the_deepest_path_is_marked_critical() {
+    let model = layout(&ripple_carry_adder(4));
     assert!(model.nodes.iter().any(|node| node.critical));
-
-    let html = page("four_bit_full_adder", &adder);
-    assert!(html.starts_with("<!DOCTYPE html>") && html.contains("</svg>"));
-    // Nine inputs: every row is there, computed by the simulator.
-    assert_eq!(shown_inputs(9).len(), 512);
-    assert!(shown_inputs(17).len() < 40);
-    assert!(
-        !html.contains("http://cdn") && !html.contains("https://"),
-        "self-contained"
-    );
-}
-
-#[test]
-fn a_comparison_marks_what_disappeared() {
-    let redundant = {
-        let path = format!(
-            "{}/tests/data/one_bit_full_adder_redundant.aoncir",
-            env!("CARGO_MANIFEST_DIR")
-        );
-        aonix::format::aoncir::parse(&std::fs::read_to_string(path).unwrap()).unwrap()
-    };
-    let optimized = aonix::opt::optimize(&redundant).unwrap().circuit;
-    let html = comparison_page("adder", &redundant, &optimized);
-    assert!(
-        html.contains("removed") && html.matches("<svg").count() == 2,
-        "{html}"
-    );
-}
-
-#[test]
-fn a_title_cannot_inject_markup() {
-    let html = page("<script>alert(1)</script>", &ripple_carry_adder(1));
-    assert!(!html.contains("<script>alert(1)"));
+    assert!(model.nodes.iter().any(|node| !node.critical));
 }
 
 /// A wire drawn across a gate reads as a connection that does not exist.

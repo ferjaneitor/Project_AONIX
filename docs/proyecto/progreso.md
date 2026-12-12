@@ -17,7 +17,7 @@
   (ver [handsoff](../../handsoff.md) §3).
 - **Estructura:** **workspace Cargo multi-crate** (15 crates).
 - **Salud (2026-12-12, `rustc 1.89`):** `cargo build`, `cargo test --workspace`
-  (**396 tests** en verde, 6 ignorados), `cargo clippy -D warnings` y
+  (**399 tests** en verde, 6 ignorados), `cargo clippy -D warnings` y
   `cargo doc -D warnings` limpios.
 - **Reglas absolutas:** R2 (solo AND/OR/NOT) blindada por tipos, en el tipo de
   compuerta y en su aridad. R1 (2D) aún no tiene representación geométrica que
@@ -27,7 +27,7 @@
 
 ```bash
 cargo build --workspace
-cargo test  --workspace            # 396 tests, 0 fallos
+cargo test  --workspace            # 399 tests, 0 fallos
 cargo clippy --workspace --all-targets -- -D warnings   # 0 warnings
 RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps   # 0 warnings
 # CLI:
@@ -113,10 +113,17 @@ encadenada, con verificación exhaustiva y este historial por cada cambio**.
 
 ## Bitácora (entradas, más reciente arriba)
 
+### 2026-12-12 — Solo Rust
+Se quitan los dos scripts de `tools/` (Python), la página HTML de `aonix-cli
+view` con su JavaScript y el texto WGSL del visor: los *shaders* se construyen
+como estructuras de `naga` y un test los valida sin GPU (T-69). Comprobado
+dibujando en la GPU, a PNG y en la ventana. Los bloques de estado de los
+documentos se editan ahora a mano.
+
 ### 2026-12-12 — La IA va aparte: protocolo `serve`
 `aonix-cli serve` atiende a otro programa en JSON por líneas, muchos episodios
-por proceso, con lista de tareas y versión del protocolo (T-68). El cliente
-Python del documento se ha ejecutado tal cual; 6 procesos sobre la misma carpeta
+por proceso, con lista de tareas y versión del protocolo (T-68). El cliente de
+ejemplo se ha ejecutado contra el binario; 6 procesos sobre la misma carpeta
 dejaron 600 registros de 600. De paso, el número del registro ya no se busca
 probando desde 1.
 

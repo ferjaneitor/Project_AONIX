@@ -10,6 +10,6 @@ path = "src/main.rs"
 
 [dependencies]
 aonix.workspace = true
-# Vulkan only, as docs/09 asks; WGSL shaders, no external shader compiler.
-wgpu = { version = "31.0.1", default-features = false, features = ["std", "vulkan", "wgsl"] }
+# Vulkan only, as docs/09 asks. The shaders are built in Rust (`naga-ir`).
+wgpu = { version = "31.0.1", default-features = false, features = ["std", "vulkan", "naga-ir"] }
 winit = "0.30"

@@ -1,7 +1,7 @@
 # Visualización 2D (capa 13)
 
-**Crates:** `aonix-vis` (modelo, escena, interacción, HTML) y `aonix-viewer` (GPU).
-**Estado:** implementada (Fase 11): visor Vulkan y página HTML.
+**Crates:** `aonix-vis` (modelo, escena, interacción) y `aonix-viewer` (GPU).
+**Estado:** implementada (Fase 11): visor Vulkan.
 **Cómo funciona:** [interno.md](interno.md).
 
 ## Qué es

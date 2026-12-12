@@ -27,7 +27,6 @@ parseo de argumentos).
 | `mem_promote` | `parse_document` + `certify` (spec = circuito de referencia) + `MemoryStore::promote` |
 | `cmd_explain` | `explain::describe` o `explain::why` |
 | `cmd_run` | `coord::Coordinator` con `SearchAgent` o `StreamAgent` |
-| `cmd_view` | `view::page` o `view::comparison_page` |
 | `cmd_play` | `curriculum::Session`: lee líneas de `stdin`, imprime cada respuesta y cierra al acabar la entrada; el indicador `>` solo sale en una terminal |
 
 ## Tests

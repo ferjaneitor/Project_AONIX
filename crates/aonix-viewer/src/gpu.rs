@@ -2,30 +2,16 @@
 //! triangles, in world units through the camera and in screen units for the
 //! panel. Vulkan only (`docs/09`).
 
+use std::borrow::Cow;
+
 use aonix::view::{BACKGROUND, Vertex};
 
 use crate::block::block_on;
+use crate::shader;
 
 /// Smooths the edges of the shapes.
 const SAMPLES: u32 = 4;
 const STRIDE: u64 = 24;
-
-const SHADER: &str = "
-struct Camera { scale: vec2<f32>, offset: vec2<f32> }
-@group(0) @binding(0) var<uniform> camera: Camera;
-struct Out { @builtin(position) position: vec4<f32>, @location(0) color: vec4<f32> }
-@vertex
-fn vertex(@location(0) position: vec2<f32>, @location(1) color: vec4<f32>) -> Out {
-    var out: Out;
-    out.position = vec4<f32>(position * camera.scale + camera.offset, 0.0, 1.0);
-    out.color = color;
-    return out;
-}
-@fragment
-fn fragment(in: Out) -> @location(0) vec4<f32> {
-    return in.color;
-}
-";
 
 pub fn instance() -> wgpu::Instance {
     let mut descriptor = wgpu::InstanceDescriptor::new_without_display_handle();
@@ -77,7 +63,7 @@ impl Gpu {
 
         let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
             label: None,
-            source: wgpu::ShaderSource::Wgsl(SHADER.into()),
+            source: wgpu::ShaderSource::Naga(Cow::Owned(shader::module())),
         });
         let layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
             label: None,

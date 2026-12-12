@@ -12,6 +12,8 @@ Reglas que sigue el código actual. Un cambio que las rompa debe justificarse en
 2. Nunca introducir constantes lógicas como `SignalReference`.
 3. Ningún módulo declara "correcto" un circuito salvo `aonix-verify`.
 4. Ningún módulo de capa inferior depende de uno de capa superior.
+5. **Solo Rust** (T-69): ningún otro lenguaje en el repositorio, tampoco dentro
+   de cadenas. Los *shaders* se construyen como estructuras de `naga`.
 
 ## Determinismo
 

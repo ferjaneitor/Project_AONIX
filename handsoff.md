@@ -38,6 +38,9 @@ Reglas absolutas (nunca se relajan):
 ## 2. Cómo trabaja el usuario (importante)
 
 - Escribe en **español**; responde en español.
+- **Solo Rust** en el proyecto (decidido por el usuario, T-69): nada de Python,
+  JavaScript, HTML, lenguajes de *shaders* ni scripts en otro lenguaje, tampoco
+  embebidos en cadenas. TOML, el YAML del CI y Markdown sí valen.
 - **Documentar en `.md` antes y junto con el código.** Quiere todo claro.
 - **No hacer commit ni push sin que lo pida.** Suele hacerlos él mismo, a veces
   desde la app mientras todavía se está trabajando: mira `git log` antes de
@@ -52,10 +55,10 @@ Reglas absolutas (nunca se relajan):
 
 | | |
 |---|---|
-| Rama de trabajo | `protocolo-ia`: contiene todo |
+| Rama de trabajo | `solo-rust`: contiene todo |
 | `master` | `0c529e2` (hecho por el usuario), subido a `origin`; **no tiene** lo de las ramas de abajo |
 | CI | **Verde** en `0c529e2`. Solo corre en `master` y en PRs: las ramas se han verificado en local con los cuatro comandos de §6 |
-| Tests | 396 en verde, 6 omitidos a propósito |
+| Tests | 399 en verde, 6 omitidos a propósito |
 | Roadmap | Fases 0–13 hechas; Fase 14 (robustez, continua) |
 
 **Ramas sin fusionar, apiladas** (cada una contiene las anteriores), todas
@@ -74,11 +77,12 @@ subidas. Sin PR ni merge porque el usuario no lo ha pedido:
 | `optimizador-escala` | Coste cuadrático corregido |
 | `relevo-sesion` | Conteos, README y relevo |
 | `protocolo-ia` | `aonix-cli serve`: el contrato con el proyecto de la IA |
+| `solo-rust` | Fuera Python, la página HTML y el WGSL |
 
 Para llevarlo todo a `master`:
 
 ```powershell
-git switch master; git merge --ff-only protocolo-ia; git push
+git switch master; git merge --ff-only solo-rust; git push
 ```
 
 Las ramas antiguas (`etapa-*`, `etapas-5-a-7`, `fase-7` … `fase-13`,
@@ -102,7 +106,7 @@ locales `refs/snapshots/etapa-5` y `etapa-6`, ya inútiles.
 | 9 | Interfaz para IA (jugadas descritas, tareas con memoria) y registro `.aonclg` | `aonix-trans-ai` | |
 | 10 | Coordinador | `aonix-coord` | `aonix-cli run func2_6`; `run sr_latch --agent stdin` |
 | — | Protocolo para la IA de otro proyecto | `aonix-coord` (`protocol.rs`) | `aonix-cli serve` |
-| 11 | Visor Vulkan (caminos, reproducción) y página HTML | `aonix-vis`, `aonix-viewer` | `aonix-viewer <archivo o .aonclg>`, `aonix-cli view` |
+| 11 | Visor Vulkan (caminos, reproducción) | `aonix-vis`, `aonix-viewer` | `aonix-viewer <archivo o .aonclg>` |
 | 12 | Niveles 6–10 (buses, aritmética, flags, ALU) | en el currículo | `play`, `tasks` |
 | 13 | Tiempo: latches, flip-flops, memoria, CPU mínima | en el currículo y el simulador | `aonix-cli simulate <cpu> 01 11 00 10` |
 | 14 | *Fuzzing*, cadenas largas, etiquetas por nivel | varios | |
@@ -116,7 +120,7 @@ No hay nada a medias: el código compila y los tests pasan.
 | Tema | Detalle |
 |------|---------|
 | Fusionar las ramas | Ver §3 |
-| Revisar lo decidido sin consultarle | T-62 a T-67. La que más pesa: **T-62 cambia la interfaz de la IA** (`new_gate` y `open_outputs` en vez de una lista) |
+| Revisar lo decidido sin consultarle | T-62 a T-68. La que más pesa: **T-62 cambia la interfaz de la IA** (`new_gate` y `open_outputs` en vez de una lista) |
 | Licencia (P-02) | Necesaria antes de publicar |
 | Versionado del propio AONIX (P-04) | semver o calendario |
 | Idioma de los mensajes | Hoy la CLI, el juego y las explicaciones hablan **inglés** (T-40, sin consultarle); los nombres de las tareas, español |
@@ -160,7 +164,7 @@ No hay nada a medias: el código compila y los tests pasan.
 ## 6. Entorno y comandos
 
 - Windows 11; PowerShell y Git Bash. Rust **1.89.0** (mínimo declarado; el CI usa
-  exactamente ese). Python 3.13 para `tools/`.
+  exactamente ese). No hace falta ningún otro lenguaje.
 - Remoto: `https://github.com/ferjaneitor/Project_AONIX` (**público**). `gh` no
   está instalado.
 - GPU: NVIDIA RTX 4050 y AMD integrada, ambas con Vulkan.
@@ -192,7 +196,6 @@ cargo run -q -p aonix-cli -- help
 cargo run -q -p aonix-cli -- play yo
 cargo run -q -p aonix-cli -- explain crates/aonix/tests/data/one_bit_full_adder.aoncir
 cargo run -q -p aonix-cli -- run func2_6
-cargo run -q -p aonix-cli -- view crates/aonix/tests/data/one_bit_full_adder.aoncir target/sumador.html
 cargo run -q -p aonix-cli -- simulate crates/aonix/tests/data/temporal/minimal_cpu.aoncir 01 11 00 10
 cargo run -q -p aonix-cli -- run half_adder --data target/prueba
 cargo run --release -q -p aonix-viewer -- target/prueba/learning/half_adder/search-1.aonclg
@@ -222,8 +225,8 @@ superior.** `aonix` es la fachada que lo reexporta todo y aloja los tests.
 | `aonix-trans-human` | `behaviour.rs`, `why.rs`, `report.rs` | `describe`, `why`, `explain_*` |
 | `aonix-trans-ai` | `episode.rs`, `log.rs` | `AgentEpisode`, `EpisodeTask.goal` (`Goal`), `AgentState`, `NewGate`, `LearningLog::replay` |
 | `aonix-coord` | `agent.rs`, `coordinator.rs` | `Agent`, `SearchAgent` (sintetiza un BDD), `StreamAgent`, `Coordinator::run` |
-| `aonix-vis` | `model.rs`, `scene.rs`, `font.rs`, `interaction.rs`, `render.rs` | `layout`, `tessellate`, `Viewer`, `page` (**sin GPU**) |
-| `aonix-viewer` | `main.rs`, `gpu.rs`, `window.rs`, `headless.rs`, `png.rs` | `wgpu` solo Vulkan + `winit` |
+| `aonix-vis` | `model.rs`, `scene.rs`, `font.rs`, `interaction.rs` | `layout`, `tessellate`, `Viewer` (**sin GPU**) |
+| `aonix-viewer` | `main.rs`, `gpu.rs`, `shader.rs`, `window.rs`, `headless.rs`, `png.rs` | `wgpu` solo Vulkan + `winit` |
 | `aonix-cli` | `main.rs` | Solo pasa argumentos y líneas a las bibliotecas |
 
 ## 8. Ideas e invariantes que no hay que romper
@@ -307,7 +310,7 @@ Todos en `crates/aonix/tests/` (la CLI en `crates/aonix-cli/tests/`). Por tema:
 | Quiero saber… | Archivo |
 |---------------|---------|
 | Estado y bitácora | [docs/proyecto/progreso.md](docs/proyecto/progreso.md) |
-| Decisiones (la última es T-68) | [docs/proyecto/decisiones.md](docs/proyecto/decisiones.md) |
+| Decisiones (la última es T-69) | [docs/proyecto/decisiones.md](docs/proyecto/decisiones.md) |
 | Hallazgos (el último es H-32) | [docs/revision/2026-12/02-hallazgos.md](docs/revision/2026-12/02-hallazgos.md) |
 | Fases | [docs/proyecto/11-roadmap.md](docs/proyecto/11-roadmap.md) |
 | Cómo funciona una parte | `docs/subsistemas/<parte>/interno.md` (temporal: [temporal.md](docs/subsistemas/simulador/temporal.md)) |
@@ -320,17 +323,15 @@ Todos en `crates/aonix/tests/` (la CLI en `crates/aonix-cli/tests/`). Por tema:
 2. Entrada en la bitácora de `progreso.md` (y su tabla de fases si aplica).
 3. Fila en `decisiones.md` si se decidió algo; si cambia la norma, también en su
    «Registro de cambios a la norma».
-4. Bloques de estado: editar `BLOCKS` en `tools/status_blocks.py` y ejecutar
-   `python tools/status_blocks.py` (no editar a mano entre los marcadores).
-5. Conteos de tests: `python tools/counts.py TOTAL UNITARIOS INTEGRACION DOCTESTS`
-   y la tabla de [tests-y-fixtures](docs/desarrollo/tests-y-fixtures.md).
+4. Bloques de estado de los documentos: se editan a mano, entre sus marcadores.
+5. Conteos de tests: la tabla de [tests-y-fixtures](docs/desarrollo/tests-y-fixtures.md),
+   `README.md`, `docs/desarrollo/README.md` y `progreso.md`.
 
 ## Trampas conocidas
 
 - Muchos archivos están en **CRLF**. Si editas con scripts, normaliza y conserva
   el final de línea.
 - `rustfmt` reordena líneas e imports: relee antes de sustituir texto exacto.
-- En Python bajo Windows, imprimir emojis falla sin `PYTHONIOENCODING=utf-8`.
 - `cargo doc` puede fallar por caché tras añadir un módulo a la fachada:
   `cargo clean`.
 - Las rutas tienen espacios (`C:\Visual Studio\…`): entrecomillar.

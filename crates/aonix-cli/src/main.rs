@@ -17,7 +17,6 @@
 //! aonix explain      <file.aoncir> [bits]     say what it computes, or why for one input
 //! aonix run          <task> [--agent search|stdin] [--name <agent>] [--data <folder>]
 //! aonix serve        [--data <folder>]      JSON lines for a program in another project
-//! aonix view         <file.aoncir> <page.html> [--compare <other.aoncir>]
 //! aonix help                                  show this help
 //! ```
 
@@ -61,7 +60,6 @@ fn run(args: &[String]) -> Result<(), String> {
         Some("explain") => cmd_explain(args.get(2), args.get(3)),
         Some("run") => cmd_run(args.get(2..).unwrap_or_default()),
         Some("serve") => cmd_serve(args.get(2..).unwrap_or_default()),
-        Some("view") => cmd_view(args.get(2..).unwrap_or_default()),
         Some("help") | Some("--help") | Some("-h") | None => {
             print_usage();
             Ok(())
@@ -393,33 +391,6 @@ fn cmd_serve(args: &[String]) -> Result<(), String> {
     .map_err(|error| error.to_string())
 }
 
-/// Writes the interactive drawing of a circuit, or of two versions.
-fn cmd_view(args: &[String]) -> Result<(), String> {
-    const USAGE: &str =
-        "usage: aonix-cli view <file.aoncir> <page.html> [--compare <other.aoncir>]";
-    let (file, page, other) = match args {
-        [file, page] => (file, page, None),
-        [file, page, flag, other] if flag == "--compare" => (file, page, Some(other)),
-        _ => return Err(USAGE.into()),
-    };
-    // The page replaces whatever is there: never let that be a circuit.
-    if !page.ends_with(".html") {
-        return Err(format!("the page must end in .html, not {page}"));
-    }
-    let circuit = load(Some(file))?;
-    let title = Path::new(file)
-        .file_stem()
-        .map(|name| name.to_string_lossy().into_owned())
-        .unwrap_or_default();
-    let html = match other {
-        Some(other) => aonix::view::comparison_page(&title, &circuit, &load(Some(other))?),
-        None => aonix::view::page(&title, &circuit),
-    };
-    std::fs::write(page, html).map_err(|error| format!("cannot write {page}: {error}"))?;
-    println!("written: {page} (open it in a browser)");
-    Ok(())
-}
-
 /// Without bits, what the circuit computes; with them, why each output has its
 /// value for that input.
 fn cmd_explain(path: Option<&String>, bits: Option<&String>) -> Result<(), String> {
@@ -516,6 +487,5 @@ fn print_usage() {
     println!("  explain      <file.aoncir> [bits]   say what it computes, or why for one input");
     println!("  run          <task> [--agent search|stdin] [--name <agent>] [--data <dir>]");
     println!("  serve        [--data <dir>]         JSON lines for a program in another project");
-    println!("  view         <file.aoncir> <page.html> [--compare <other.aoncir>]");
     println!("  help                                show this help");
 }
