@@ -3,7 +3,7 @@
 <!-- estado:inicio -->
 > **Estado de implementación** — revisado el 2026-12-11.
 >
-> Vigente como diseño. `Task` no existe. De las cinco formas de `Specification`, el código tiene dos y de forma distinta.
+> Parcial: `Task` existe para los niveles 0–5. De las cinco formas de `Specification`, el código tiene tres.
 >
 > | Sección o regla | Estado | Nota |
 > |-----------------|--------|------|
@@ -11,7 +11,10 @@
 > | `ReferenceFunction { impl: software_function_id }` | 🟡 | Implementada como puntero a función, no por id (H-09) |
 > | `ReferenceCircuit` | ✅ | Guarda el circuito, no su hash |
 > | `PropertyList`, `TemporalSpec` | ⬜ | Fases posteriores |
-> | `Task`, `SuccessCriteria`, `FailureCriteria`, `AgentVisibilitySet` | ⬜ | Fase 7 |
+> | `Task` | 🟡 | Id, nombre, puertos, grupos, tabla y mínimo; sin etiquetas, límites ni hash |
+> | `SuccessCriteria`, `FailureCriteria` | 🟡 | Fijos por nivel, no por tarea |
+> | `AgentVisibilitySet` | ⬜ | Fase 9 |
+> | Un campo desconocido invalida la tarea | ✅ | — |
 >
 > ✅ implementado · 🟡 parcial · ❌ el código lo incumple · ⬜ sin implementar · ⏸ en pausa · ⚠️ texto desactualizado
 >

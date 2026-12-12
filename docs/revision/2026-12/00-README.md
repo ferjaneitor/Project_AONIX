@@ -17,7 +17,7 @@ Queda abierto:
 | Copias y recursión de grafo en el validador de acciones | H-12, H-14 |
 | Lista explícita de acciones legales | H-19, Fase 9 |
 | Reglas de etiquetas por nivel y categoría 8 | H-26, Fases 12–13 |
-| Formato de archivo para tablas y funciones por id | H-09, Fase 7 |
+| Funciones de referencia por id | H-09 |
 | Código anterior sin formatear con `rustfmt` | H-29 |
 | Tests de integración por crate; reglas de `docs/21 §gates` | D-6, D-12 |
 

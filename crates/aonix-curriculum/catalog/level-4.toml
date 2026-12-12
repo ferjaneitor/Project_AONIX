@@ -1,0 +1,47 @@
+[level]
+id = 4
+name = "Multi-salida"
+version = "1.0.0"
+required = 5
+max_invalid_percent = 15
+sharing_required = 3
+
+[[task]]
+id = "half_adder"
+name = "Half adder"
+inputs = [{ name = "a", tag = "operand_bit" }, { name = "b", tag = "operand_bit" }]
+outputs = [{ name = "sum", tag = "sum_bit" }, { name = "carry", tag = "carry" }]
+truth = { sum = "0110", carry = "0001" }
+best_gates = 4
+
+[[task]]
+id = "comparator_1bit"
+name = "Comparador de 1 bit"
+inputs = [{ name = "a", tag = "operand_bit" }, { name = "b", tag = "operand_bit" }]
+outputs = [{ name = "eq", tag = "comparison" }, { name = "gt", tag = "comparison" }, { name = "lt", tag = "comparison" }]
+truth = { eq = "1001", gt = "0010", lt = "0100" }
+best_gates = 6
+
+[[task]]
+id = "decoder_2_to_4"
+name = "Decodificador 2 a 4"
+inputs = [{ name = "s0", tag = "select" }, { name = "s1", tag = "select" }]
+outputs = [{ name = "y0", tag = "select_output" }, { name = "y1", tag = "select_output" }, { name = "y2", tag = "select_output" }, { name = "y3", tag = "select_output" }]
+truth = { y0 = "1000", y1 = "0010", y2 = "0100", y3 = "0001" }
+best_gates = 6
+
+[[task]]
+id = "mux_2_to_1"
+name = "Multiplexor 2 a 1"
+inputs = [{ name = "d0", tag = "data_bit" }, { name = "d1", tag = "data_bit" }, { name = "s", tag = "select" }]
+outputs = [{ name = "y", tag = "data_bit" }]
+truth = { y = "00011011" }
+best_gates = 4
+
+[[task]]
+id = "demux_1_to_2"
+name = "Demultiplexor 1 a 2"
+inputs = [{ name = "d", tag = "data_bit" }, { name = "s", tag = "select" }]
+outputs = [{ name = "y0", tag = "data_bit" }, { name = "y1", tag = "data_bit" }]
+truth = { y0 = "0010", y1 = "0001" }
+best_gates = 3

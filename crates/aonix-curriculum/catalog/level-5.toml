@@ -1,0 +1,58 @@
+[level]
+id = 5
+name = "Circuitos nombrados canónicos"
+version = "1.0.0"
+required = 6
+max_invalid_percent = 12
+gate_factor_percent = 130
+
+[[task]]
+id = "multiplexer_2_to_1"
+name = "Multiplexor 2 a 1"
+inputs = [{ name = "d0", tag = "data_bit" }, { name = "d1", tag = "data_bit" }, { name = "s", tag = "select" }]
+outputs = [{ name = "y", tag = "data_bit" }]
+truth = { y = "00011011" }
+best_gates = 4
+
+[[task]]
+id = "multiplexer_4_to_1"
+name = "Multiplexor 4 a 1"
+inputs = [{ name = "d0", tag = "data_bit" }, { name = "d1", tag = "data_bit" }, { name = "d2", tag = "data_bit" }, { name = "d3", tag = "data_bit" }, { name = "s0", tag = "select", group = "select_bus", bit = 0 }, { name = "s1", tag = "select", group = "select_bus", bit = 1 }]
+outputs = [{ name = "y", tag = "data_bit" }]
+groups = [{ id = "select_bus", kind = "select_bus" }]
+truth = { y = "0000000101000101001000110110011110001001110011011010101111101111" }
+best_gates = 11
+
+[[task]]
+id = "demultiplexer_1_to_2"
+name = "Demultiplexor 1 a 2"
+inputs = [{ name = "d", tag = "data_bit" }, { name = "s", tag = "select" }]
+outputs = [{ name = "y0", tag = "data_bit" }, { name = "y1", tag = "data_bit" }]
+truth = { y0 = "0010", y1 = "0001" }
+best_gates = 3
+
+[[task]]
+id = "one_bit_full_adder"
+name = "Sumador completo de 1 bit"
+inputs = [{ name = "a", tag = "operand_bit" }, { name = "b", tag = "operand_bit" }, { name = "cin", tag = "carry" }]
+outputs = [{ name = "sum", tag = "sum_bit" }, { name = "cout", tag = "carry" }]
+truth = { sum = "01101001", cout = "00010111" }
+best_gates = 9
+
+[[task]]
+id = "comparator_2bit"
+name = "Comparador de 2 bits"
+inputs = [{ name = "a0", tag = "operand_bit", group = "operand_a", bit = 0 }, { name = "a1", tag = "operand_bit", group = "operand_a", bit = 1 }, { name = "b0", tag = "operand_bit", group = "operand_b", bit = 0 }, { name = "b1", tag = "operand_bit", group = "operand_b", bit = 1 }]
+outputs = [{ name = "eq", tag = "comparison" }, { name = "gt", tag = "comparison" }, { name = "lt", tag = "comparison" }]
+groups = [{ id = "operand_a", kind = "operand" }, { id = "operand_b", kind = "operand" }]
+truth = { eq = "1000010000100001", gt = "0000101010001110", lt = "0111000101010000" }
+best_gates = 13
+
+[[task]]
+id = "decoder_3_to_8"
+name = "Decodificador 3 a 8"
+inputs = [{ name = "s0", tag = "select", group = "select_bus", bit = 0 }, { name = "s1", tag = "select", group = "select_bus", bit = 1 }, { name = "s2", tag = "select", group = "select_bus", bit = 2 }]
+outputs = [{ name = "y0", tag = "select_output" }, { name = "y1", tag = "select_output" }, { name = "y2", tag = "select_output" }, { name = "y3", tag = "select_output" }, { name = "y4", tag = "select_output" }, { name = "y5", tag = "select_output" }, { name = "y6", tag = "select_output" }, { name = "y7", tag = "select_output" }]
+groups = [{ id = "select_bus", kind = "select_bus" }]
+truth = { y0 = "10000000", y1 = "00001000", y2 = "00100000", y3 = "00000010", y4 = "01000000", y5 = "00000100", y6 = "00010000", y7 = "00000001" }
+best_gates = 15

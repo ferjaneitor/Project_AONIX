@@ -8,6 +8,7 @@ members = [
     "crates/aonix-eval",
     "crates/aonix-memory",
     "crates/aonix-opt",
+    "crates/aonix-curriculum",
     "crates/aonix",
     "crates/aonix-cli",
 ]
@@ -29,4 +30,5 @@ aonix-verify = { path = "crates/aonix-verify" }
 aonix-eval = { path = "crates/aonix-eval" }
 aonix-memory = { path = "crates/aonix-memory" }
 aonix-opt = { path = "crates/aonix-opt" }
+aonix-curriculum = { path = "crates/aonix-curriculum" }
 aonix = { path = "crates/aonix" }

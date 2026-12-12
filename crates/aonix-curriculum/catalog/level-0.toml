@@ -1,0 +1,28 @@
+[level]
+id = 0
+name = "Mundo formal"
+version = "1.0.0"
+required = 4
+
+[[task]]
+id = "world_identify_gate_types"
+name = "Identificar los tipos de compuerta primitiva"
+quiz = "gate_types"
+
+[[task]]
+id = "world_read_truth_table"
+name = "Leer una tabla de verdad de un circuito didáctico"
+quiz = "truth_table"
+circuits = ["inverter", "two_input_and"]
+
+[[task]]
+id = "world_simulate_single_input"
+name = "Simular una entrada específica sobre un circuito didáctico"
+quiz = "simulate"
+circuits = ["two_input_or"]
+
+[[task]]
+id = "world_identify_signal_types"
+name = "Distinguir entrada / salida / señal intermedia"
+quiz = "signal_types"
+circuits = ["two_pairs", "neither_but_c", "allowed"]

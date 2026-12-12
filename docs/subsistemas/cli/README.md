@@ -1,12 +1,12 @@
 # CLI (`aonix-cli`)
 
 **Crate:** `aonix-cli` (`crates/aonix-cli/src/main.rs`), binario `aonix-cli`.
-**Estado:** implementada (Fases 1 y 4).
+**Estado:** implementada (Fases 1, 4 y 7).
 **Funcionamiento interno:** [interno.md](interno.md).
 
 Interfaz de línea de comandos para humanos. Depende solo de la facade `aonix`.
-En la norma, la CLI es también el primer "agente humano" del currículo
-([docs/11](../../proyecto/11-roadmap.md), Fase 7).
+Con `play`, es también el primer "agente humano" del currículo
+([cómo se juega](../curriculo/interno.md)).
 
 ## Uso
 
@@ -25,6 +25,7 @@ cargo run -q -p aonix-cli -- help
 | `mem show` | `<root> <name> [params]` | Hash e interfaz del activo |
 | `mem history` | `<root> <name> [params]` | Hashes archivados |
 | `mem promote` | `<root> <name> <params> <file> --spec <reference.aoncir>` | Verifica contra el circuito de referencia y, si pasa, promueve |
+| `play` | `<agente> [--data <carpeta>]` | Partida de los niveles 0–5, una orden por línea (carpeta por defecto `aonix-data`) |
 | `help`, `--help`, `-h` | — | Ayuda |
 
 Ejemplo:

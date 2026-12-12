@@ -1,7 +1,7 @@
 # Tests y fixtures
 
-Total: **293 tests** = 132 unitarios (dentro de cada crate) + 158 de
-integración (en `crates/aonix/tests/`) + 3 doctests, más 3 marcados `#[ignore]`
+Total: **314 tests** = 132 unitarios (dentro de cada crate) + 179 de
+integración (en `crates/aonix/tests/` y `crates/aonix-cli/tests/`) + 3 doctests, más 3 marcados `#[ignore]`
 (2 mediciones de rendimiento y la regeneración de la referencia).
 
 ## Tests unitarios por crate
@@ -15,7 +15,7 @@ integración (en `crates/aonix/tests/`) + 3 doctests, más 3 marcados `#[ignore]
 | `aonix-memory` | 8 (+1 doctest) | `store.rs` (directorios temporales) |
 | `aonix-verify` | 8 (+1 doctest) | `spec.rs`, `generators.rs` (`verify.rs` y `suite.rs` se prueban en integración) |
 | `aonix-opt` | 4 | `optimize.rs` |
-| `aonix`, `aonix-cli` | 0 | — |
+| `aonix`, `aonix-cli`, `aonix-curriculum` | 0 | Se prueban en integración |
 
 ## Tests de integración (`crates/aonix/tests/`)
 
@@ -42,12 +42,14 @@ integración (en `crates/aonix/tests/`) + 3 doctests, más 3 marcados `#[ignore]
 | `phase5_testing.rs` | 5 | Suites combinadas, regresión, reproducibilidad |
 | `optimizer_fidelity.rs` | 4 | Se prueba la siguiente oportunidad; las etiquetas no se pierden; sumador redundante de 4 bits; garantía declarada |
 | `recertification.rs` | 3 | Criterios originales: sumador de 4 bits por acciones y en memoria; de 8 bits con todas las suites y regresión en disco |
+| `curriculum.rs` | 19 | Catálogo; las 41 tareas resueltas y los seis niveles superados; avance, errores, progreso y memoria |
+| `aonix-cli/tests/play.rs` | 2 | El binario jugado por `stdin` |
 | `phase6_optimizer.rs` | 3 | Redundante → canónico; CSE; solo AND/OR/NOT |
 
 Cobertura que **falta** (ver [hallazgos](../revision/2026-12/02-hallazgos.md)):
-con más de 3 entradas solo hay los sumadores generados (9 y 17 entradas) y las
+con más de 6 entradas solo hay los sumadores generados (9 y 17 entradas) y las
 cadenas de medición; sin tests de propiedad sobre circuitos aleatorios; sin
-tests de la CLI; sin concurrencia en memoria.
+tests de los subcomandos de la CLI salvo `play`.
 
 ## Circuitos generados (`crates/aonix/tests/common/mod.rs`)
 

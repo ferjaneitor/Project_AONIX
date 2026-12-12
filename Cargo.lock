@@ -7,6 +7,7 @@ name = "aonix"
 version = "0.1.0"
 dependencies = [
  "aonix-core",
+ "aonix-curriculum",
  "aonix-eval",
  "aonix-memory",
  "aonix-opt",
@@ -27,6 +28,21 @@ name = "aonix-core"
 version = "0.1.0"
 dependencies = [
  "blake3",
+ "serde",
+ "thiserror",
+ "toml",
+]
+
+[[package]]
+name = "aonix-curriculum"
+version = "0.1.0"
+dependencies = [
+ "aonix-core",
+ "aonix-eval",
+ "aonix-memory",
+ "aonix-sim",
+ "aonix-validate",
+ "aonix-verify",
  "serde",
  "thiserror",
  "toml",

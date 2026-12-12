@@ -16,3 +16,4 @@ aonix-verify.workspace = true
 aonix-eval.workspace = true
 aonix-memory.workspace = true
 aonix-opt.workspace = true
+aonix-curriculum.workspace = true

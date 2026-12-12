@@ -1,0 +1,39 @@
+[level]
+id = 1
+name = "Lógica de una entrada"
+version = "1.0.0"
+required = 4
+max_invalid_percent = 20
+gate_factor_percent = 100
+
+[[task]]
+id = "pass_through"
+name = "Salida igual a la entrada"
+inputs = [{ name = "a", tag = "data_bit" }]
+outputs = [{ name = "y", tag = "data_bit" }]
+truth = { y = "01" }
+best_gates = 0
+
+[[task]]
+id = "inverter"
+name = "Negación"
+inputs = [{ name = "a", tag = "data_bit" }]
+outputs = [{ name = "y", tag = "data_bit" }]
+truth = { y = "10" }
+best_gates = 1
+
+[[task]]
+id = "constant_zero"
+name = "Constante 0"
+inputs = [{ name = "a", tag = "data_bit" }]
+outputs = [{ name = "y", tag = "data_bit" }]
+truth = { y = "00" }
+best_gates = 2
+
+[[task]]
+id = "constant_one"
+name = "Constante 1"
+inputs = [{ name = "a", tag = "data_bit" }]
+outputs = [{ name = "y", tag = "data_bit" }]
+truth = { y = "11" }
+best_gates = 2

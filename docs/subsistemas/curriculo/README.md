@@ -1,7 +1,15 @@
 # Currículo y tareas (capa 10)
 
-**Crate previsto:** `aonix-curriculum`.
-**Estado:** sin implementar. Es la **Fase 7**, la siguiente del roadmap.
+**Crate:** `aonix-curriculum`.
+**Estado:** niveles 0–5 implementados (Fase 7). Niveles 6–13, pendientes.
+**Cómo funciona:** [interno.md](interno.md) · [plan seguido](plan-fase-7.md).
+
+```powershell
+cargo run -q -p aonix-cli -- play yo
+```
+
+Dentro, `tasks` lista las tareas y `play <tarea>` empieza una. El progreso y la
+memoria quedan en `aonix-data/` (ignorada por git).
 
 ## Qué es
 
@@ -18,20 +26,9 @@ fallo, y qué ve el agente.
 | [12 — Especificación de tareas](12-especificacion-de-tareas.md) | Estructura formal de `Task`, `Specification`, `SuccessCriteria`, `FailureCriteria`, `AgentVisibilitySet`; ciclo de vida; reglas absolutas de una tarea |
 | [20 — Catálogo niveles 0–5](20-catalogo-tareas-0-5.md) | Las 41 tareas obligatorias de los niveles 0–5, cada una con interfaz, spec, pruebas y solución óptima esperada |
 
-## Entregables previstos (docs/11, Fase 7)
+## Pendiente
 
-1. Tipos `Task`, `Level`, `Progress`.
-2. Niveles 0–5 con sus tareas catalogadas.
-3. Condiciones de avance medibles.
-4. Persistencia del progreso por agente.
-
-**Criterio de aceptación:** un agente humano recorre los niveles 0–5 por la CLI
-proponiendo acciones y recibiendo retroalimentación.
-
-## Dependencias con la revisión
-
-- `ReferenceCircuit` ya es serializable; faltan el formato de archivo de las
-  tablas y las funciones por id de catálogo (H-09).
-- La memoria ya exige verificación; las tareas fijarán qué especificación
-  corresponde a cada clave.
-- Las suites por nivel necesitan casos límite por familia (docs/22).
+- Niveles 6–13 (Fases 12–13 del [roadmap](../../proyecto/11-roadmap.md)).
+- Versión y hash por tarea, para el registro `.aonclg` (Fase 11).
+- Explicación humana, que la matriz recomienda en los niveles 4 y 5 (Fase 8).
+- Estabilidad por semillas, diversidad y repaso de niveles anteriores.

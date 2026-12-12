@@ -1,0 +1,65 @@
+[format]
+format_version = "1.0.0"
+encoding       = "utf-8"
+
+[meta]
+name           = "allowed"
+version        = "1.0.0"
+parameters     = {}
+level          = 0
+task_id        = "allowed"
+predecessor    = ""
+author         = "curriculum"
+created_at     = "2026-12-11T00:00:00Z"
+status         = "experimental"
+
+[[ports.inputs]]
+name         = "a"
+semantic_tag = "data_bit"
+group        = ""
+
+[[ports.inputs]]
+name         = "b"
+semantic_tag = "data_bit"
+group        = ""
+
+[[ports.inputs]]
+name         = "c"
+semantic_tag = "data_bit"
+group        = ""
+
+[[ports.outputs]]
+name         = "y"
+semantic_tag = "data_bit"
+group        = ""
+
+[[signals]]
+id = "not_a"
+
+[[signals]]
+id = "both_bc"
+
+[[signals]]
+id = "result"
+
+[[gates]]
+id     = "g_not"
+kind   = "NOT"
+inputs = ["a"]
+output = "not_a"
+
+[[gates]]
+id     = "g_bc"
+kind   = "AND"
+inputs = ["b", "c"]
+output = "both_bc"
+
+[[gates]]
+id     = "g_or"
+kind   = "OR"
+inputs = ["not_a", "both_bc"]
+output = "result"
+
+[[outputs]]
+port   = "y"
+source = "result"

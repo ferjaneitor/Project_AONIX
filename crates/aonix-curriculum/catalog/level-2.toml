@@ -1,0 +1,135 @@
+[level]
+id = 2
+name = "Lógica de dos entradas"
+version = "1.0.0"
+required = 15
+max_invalid_percent = 15
+gate_factor_percent = 100
+
+[[task]]
+id = "func2_0"
+name = "constante 0"
+inputs = [{ name = "a", tag = "data_bit" }, { name = "b", tag = "data_bit" }]
+outputs = [{ name = "y", tag = "data_bit" }]
+truth = { y = "0000" }
+best_gates = 2
+
+[[task]]
+id = "func2_1"
+name = "AND"
+inputs = [{ name = "a", tag = "data_bit" }, { name = "b", tag = "data_bit" }]
+outputs = [{ name = "y", tag = "data_bit" }]
+truth = { y = "0001" }
+best_gates = 1
+
+[[task]]
+id = "func2_2"
+name = "inhibición a→b"
+inputs = [{ name = "a", tag = "data_bit" }, { name = "b", tag = "data_bit" }]
+outputs = [{ name = "y", tag = "data_bit" }]
+truth = { y = "0010" }
+best_gates = 2
+
+[[task]]
+id = "func2_3"
+name = "proyección a"
+inputs = [{ name = "a", tag = "data_bit" }, { name = "b", tag = "data_bit" }]
+outputs = [{ name = "y", tag = "data_bit" }]
+truth = { y = "0011" }
+best_gates = 0
+
+[[task]]
+id = "func2_4"
+name = "inhibición b→a"
+inputs = [{ name = "a", tag = "data_bit" }, { name = "b", tag = "data_bit" }]
+outputs = [{ name = "y", tag = "data_bit" }]
+truth = { y = "0100" }
+best_gates = 2
+
+[[task]]
+id = "func2_5"
+name = "proyección b"
+inputs = [{ name = "a", tag = "data_bit" }, { name = "b", tag = "data_bit" }]
+outputs = [{ name = "y", tag = "data_bit" }]
+truth = { y = "0101" }
+best_gates = 0
+
+[[task]]
+id = "func2_6"
+name = "comportamiento XOR"
+inputs = [{ name = "a", tag = "data_bit" }, { name = "b", tag = "data_bit" }]
+outputs = [{ name = "y", tag = "data_bit" }]
+truth = { y = "0110" }
+best_gates = 4
+
+[[task]]
+id = "func2_7"
+name = "OR"
+inputs = [{ name = "a", tag = "data_bit" }, { name = "b", tag = "data_bit" }]
+outputs = [{ name = "y", tag = "data_bit" }]
+truth = { y = "0111" }
+best_gates = 1
+
+[[task]]
+id = "func2_8"
+name = "comportamiento NOR"
+inputs = [{ name = "a", tag = "data_bit" }, { name = "b", tag = "data_bit" }]
+outputs = [{ name = "y", tag = "data_bit" }]
+truth = { y = "1000" }
+best_gates = 2
+
+[[task]]
+id = "func2_9"
+name = "comportamiento XNOR"
+inputs = [{ name = "a", tag = "data_bit" }, { name = "b", tag = "data_bit" }]
+outputs = [{ name = "y", tag = "data_bit" }]
+truth = { y = "1001" }
+best_gates = 4
+
+[[task]]
+id = "func2_10"
+name = "negación de b"
+inputs = [{ name = "a", tag = "data_bit" }, { name = "b", tag = "data_bit" }]
+outputs = [{ name = "y", tag = "data_bit" }]
+truth = { y = "1010" }
+best_gates = 1
+
+[[task]]
+id = "func2_11"
+name = "implicación b→a"
+inputs = [{ name = "a", tag = "data_bit" }, { name = "b", tag = "data_bit" }]
+outputs = [{ name = "y", tag = "data_bit" }]
+truth = { y = "1011" }
+best_gates = 2
+
+[[task]]
+id = "func2_12"
+name = "negación de a"
+inputs = [{ name = "a", tag = "data_bit" }, { name = "b", tag = "data_bit" }]
+outputs = [{ name = "y", tag = "data_bit" }]
+truth = { y = "1100" }
+best_gates = 1
+
+[[task]]
+id = "func2_13"
+name = "implicación a→b"
+inputs = [{ name = "a", tag = "data_bit" }, { name = "b", tag = "data_bit" }]
+outputs = [{ name = "y", tag = "data_bit" }]
+truth = { y = "1101" }
+best_gates = 2
+
+[[task]]
+id = "func2_14"
+name = "comportamiento NAND"
+inputs = [{ name = "a", tag = "data_bit" }, { name = "b", tag = "data_bit" }]
+outputs = [{ name = "y", tag = "data_bit" }]
+truth = { y = "1110" }
+best_gates = 2
+
+[[task]]
+id = "func2_15"
+name = "constante 1"
+inputs = [{ name = "a", tag = "data_bit" }, { name = "b", tag = "data_bit" }]
+outputs = [{ name = "y", tag = "data_bit" }]
+truth = { y = "1111" }
+best_gates = 2

@@ -1,0 +1,55 @@
+[level]
+id = 3
+name = "Tres o más entradas"
+version = "1.0.0"
+required = 6
+max_invalid_percent = 15
+gate_factor_percent = 120
+
+[[task]]
+id = "and_3"
+name = "AND de tres entradas"
+inputs = [{ name = "a", tag = "data_bit" }, { name = "b", tag = "data_bit" }, { name = "c", tag = "data_bit" }]
+outputs = [{ name = "y", tag = "data_bit" }]
+truth = { y = "00000001" }
+best_gates = 2
+
+[[task]]
+id = "or_3"
+name = "OR de tres entradas"
+inputs = [{ name = "a", tag = "data_bit" }, { name = "b", tag = "data_bit" }, { name = "c", tag = "data_bit" }]
+outputs = [{ name = "y", tag = "data_bit" }]
+truth = { y = "01111111" }
+best_gates = 2
+
+[[task]]
+id = "majority_3"
+name = "Mayoría de tres"
+inputs = [{ name = "a", tag = "data_bit" }, { name = "b", tag = "data_bit" }, { name = "c", tag = "data_bit" }]
+outputs = [{ name = "y", tag = "data_bit" }]
+truth = { y = "00010111" }
+best_gates = 4
+
+[[task]]
+id = "parity_3"
+name = "Paridad de tres"
+inputs = [{ name = "a", tag = "data_bit" }, { name = "b", tag = "data_bit" }, { name = "c", tag = "data_bit" }]
+outputs = [{ name = "y", tag = "parity_bit" }]
+truth = { y = "01101001" }
+best_gates = 8
+
+[[task]]
+id = "detect_pattern_111"
+name = "Detector del patrón 1-1-1"
+inputs = [{ name = "a", tag = "data_bit" }, { name = "b", tag = "data_bit" }, { name = "c", tag = "data_bit" }]
+outputs = [{ name = "y", tag = "pattern_match" }]
+truth = { y = "00000001" }
+best_gates = 2
+
+[[task]]
+id = "detect_pattern_010"
+name = "Detector del patrón 0-1-0"
+inputs = [{ name = "a", tag = "data_bit" }, { name = "b", tag = "data_bit" }, { name = "c", tag = "data_bit" }]
+outputs = [{ name = "y", tag = "pattern_match" }]
+truth = { y = "00100000" }
+best_gates = 3

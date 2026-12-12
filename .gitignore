@@ -1,1 +1,3 @@
 /target
+# The game's progress and memory (`aonix-cli play`).
+aonix-data/

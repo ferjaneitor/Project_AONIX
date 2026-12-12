@@ -1,0 +1,65 @@
+[format]
+format_version = "1.0.0"
+encoding       = "utf-8"
+
+[meta]
+name           = "neither_but_c"
+version        = "1.0.0"
+parameters     = {}
+level          = 0
+task_id        = "neither_but_c"
+predecessor    = ""
+author         = "curriculum"
+created_at     = "2026-12-11T00:00:00Z"
+status         = "experimental"
+
+[[ports.inputs]]
+name         = "a"
+semantic_tag = "data_bit"
+group        = ""
+
+[[ports.inputs]]
+name         = "b"
+semantic_tag = "data_bit"
+group        = ""
+
+[[ports.inputs]]
+name         = "c"
+semantic_tag = "data_bit"
+group        = ""
+
+[[ports.outputs]]
+name         = "y"
+semantic_tag = "data_bit"
+group        = ""
+
+[[signals]]
+id = "either"
+
+[[signals]]
+id = "neither"
+
+[[signals]]
+id = "picked"
+
+[[gates]]
+id     = "g_ab"
+kind   = "OR"
+inputs = ["a", "b"]
+output = "either"
+
+[[gates]]
+id     = "g_not"
+kind   = "NOT"
+inputs = ["either"]
+output = "neither"
+
+[[gates]]
+id     = "g_c"
+kind   = "AND"
+inputs = ["neither", "c"]
+output = "picked"
+
+[[outputs]]
+port   = "y"
+source = "picked"

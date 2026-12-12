@@ -55,3 +55,8 @@ pub mod testing {
 pub mod opt {
     pub use aonix_opt::*;
 }
+
+/// Levels, tasks and the game that plays them (layer 10) — see `aonix_curriculum`.
+pub mod curriculum {
+    pub use aonix_curriculum::*;
+}

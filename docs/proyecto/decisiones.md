@@ -44,6 +44,10 @@ decisiones de la revisión de 2026-12 (D-1 … D-9) están detalladas en
 | T-34 | 2026-12-11 | Un bloqueo del sistema operativo por clave (`File::lock`); el temporal puede tener nombre fijo | Sin dependencias, sin bloqueos huérfanos | `aonix-memory` |
 | T-35 | 2026-12-11 | La memoria deduplica por `hash_form` (D-2) y conserva `hash_canonical` como identidad del archivo | Con agentes que inventan nombres, el hash estructural no deduplica | `aonix-core`, `aonix-memory` |
 | T-36 | 2026-12-11 | La regresión se guarda en un archivo de texto, un vector por línea | Legible, sin formato nuevo; el coordinador decidirá dónde vive cada archivo | `aonix-verify/src/suite.rs` |
+| T-37 | 2026-12-11 | El catálogo de tareas vive en archivos TOML incluidos en el programa | Se revisan como la norma; la norma pide archivos tipados | `aonix-curriculum/catalog/` |
+| T-38 | 2026-12-11 | En los niveles 1–5 la tabla de verdad completa sustituye a las suites y propiedades nombradas | Ninguna tarea pasa de 6 entradas | `aonix-curriculum` |
+| T-39 | 2026-12-11 | Resuelta = verificador PASA sin señales muertas; dominada = además dentro del factor de compuertas, que es un criterio de avance | [06](../subsistemas/curriculo/06-sistema-curricular.md) pone el umbral en el avance, no en la tarea | `progress.rs` |
+| T-40 | 2026-12-11 | Los mensajes del juego van en inglés, como el resto de la CLI; los nombres de las tareas, como en la norma | Coherencia con el código | `session.rs` |
 
 ### Registro de cambios a la norma (docs/25)
 
@@ -51,6 +55,7 @@ decisiones de la revisión de 2026-12 (D-1 … D-9) están detalladas en
 |-------|--------|-----------|---------|---------|------------------|
 | 2026-12-11 | T-18 y T-19 | S2 (ajustes locales, sin impacto histórico: no hay memoria canónica en uso ni agentes) | Claude (revisión estructural, D-10 y D-11) | Usuario | git, commit `8ed4ef6` |
 | 2026-12-11 | Ejemplos completos 1 y 2 de docs/21: hash real y `bit_position` que faltaba | S1 (corrección de ejemplos; no cambia ninguna regla) | Claude (Etapa 3) | — (mt + registro) | git, commit `72be530` |
+| 2026-12-11 | docs/20: el nivel 1 permite AND, OR y NOT; el nivel 2 se supera con 15 de 16 | S2 (sin historial afectado) | Claude (Fase 7) | Usuario (diseño aprobado) | git, commit `bcc2a3e` |
 
 ## Pendientes
 

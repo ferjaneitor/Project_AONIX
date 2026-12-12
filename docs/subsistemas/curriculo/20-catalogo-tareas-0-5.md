@@ -3,11 +3,12 @@
 <!-- estado:inicio -->
 > **Estado de implementación** — revisado el 2026-12-11.
 >
-> Vigente como catálogo. Ninguna tarea está implementada; algunos fixtures coinciden con tareas (`inverter`, `two_input_and`, `two_input_or`, `multiplexer_2_to_1`, `one_bit_full_adder`, `pass_through`).
+> Implementado: las 41 tareas están en `crates/aonix-curriculum/catalog`.
 >
 > | Sección o regla | Estado | Nota |
 > |-----------------|--------|------|
-> | "Se cierran… en Fase 1" (suites, propiedades, modelos de referencia) | ⚠️ | No se cerraron en la Fase 1; pasan a la Fase 7 |
+> | Suites, propiedades y modelos de referencia | ✅ | Cubiertos por la tabla completa (T-38) |
+> | Versión y hash canónico por tarea | ⬜ | Fase 11 |
 >
 > ✅ implementado · 🟡 parcial · ❌ el código lo incumple · ⬜ sin implementar · ⏸ en pausa · ⚠️ texto desactualizado
 >
@@ -130,7 +131,7 @@ notes           Termina la fundación conceptual antes de construir nada.
 
 **Propósito del nivel.** Primeras construcciones. El agente aprende a producir un grafo válido. Espacio de entradas trivial (2 combinaciones).
 
-**Acciones permitidas:** `declare_signal`, `create_gate_NOT`, `assign_output`, `stop_construction`, todas las acciones de introspección.
+**Acciones permitidas:** `declare_signal`, `create_gate` (AND, OR, NOT), `assign_output`, `stop_construction`, todas las acciones de introspección. (`constant_zero` y `constant_one` necesitan AND y OR.)
 
 **Criterio de dominio:** 100 % en las cuatro tareas. Tasa L0 ≤ 20 %.
 
@@ -232,7 +233,7 @@ notes           Solución canónica de Fase 1:
 
 **Acciones permitidas:** todas las de construcción combinacional.
 
-**Criterio de dominio:** ≥ 95 % de las 16 funciones (15 o 16). Tasa L0 ≤ 15 %.
+**Criterio de dominio:** 15 de las 16 funciones como mínimo. Tasa L0 ≤ 15 %.
 
 ---
 

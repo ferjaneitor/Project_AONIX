@@ -13,12 +13,16 @@
 //! aonix canon        <file.aoncir>            print the canonical re-serialization
 //! aonix simulate     <file.aoncir> <bits>     simulate one input vector (e.g. 101)
 //! aonix truth-table  <file.aoncir>            print the full truth table
+//! aonix play         <agent> [--data <folder>] play levels 0-5, one command per line
 //! aonix help                                  show this help
 //! ```
 
+use std::io::{BufRead, IsTerminal, Write};
+use std::path::Path;
 use std::process::ExitCode;
 
 use aonix::circuit_model::{Bit, Circuit, InputVector};
+use aonix::curriculum::Session;
 use aonix::format::aoncir::{hash_canonical, parse, parse_document, write_document};
 use aonix::memory::{CircuitKey, MemoryStore, PromotionOutcome};
 use aonix::simulation::{simulate, simulate_exhaustive};
@@ -46,6 +50,7 @@ fn run(args: &[String]) -> Result<(), String> {
         Some("simulate") => cmd_simulate(args.get(2), args.get(3)),
         Some("truth-table") => cmd_truth_table(args.get(2)),
         Some("mem") => cmd_mem(args),
+        Some("play") => cmd_play(args.get(2..).unwrap_or_default()),
         Some("help") | Some("--help") | Some("-h") | None => {
             print_usage();
             Ok(())
@@ -275,6 +280,40 @@ fn mem_promote(args: &[String]) -> Result<(), String> {
     Ok(())
 }
 
+/// `play <agent> [--data <folder>]`: one command per line, from a terminal or
+/// a pipe. Everything about the game lives in `aonix::curriculum`.
+fn cmd_play(args: &[String]) -> Result<(), String> {
+    let (agent, data) = match args {
+        [agent] => (agent, "aonix-data"),
+        [agent, flag, data] if flag == "--data" => (agent, data.as_str()),
+        _ => return Err("usage: aonix-cli play <agent> [--data <folder>]".into()),
+    };
+    let mut session =
+        Session::open(Path::new(data), agent).map_err(|error| error.to_string())?;
+    let interactive = std::io::stdin().is_terminal();
+    println!(
+        "AONIX - {agent}, open up to level {}. Type help.",
+        session.progress().open_level
+    );
+    let mut lines = std::io::stdin().lock().lines();
+    loop {
+        if interactive {
+            print!("{}> ", session.playing().unwrap_or_default());
+            std::io::stdout().flush().map_err(|error| error.to_string())?;
+        }
+        let Some(line) = lines.next() else { break };
+        let line = line.map_err(|error| format!("cannot read the input: {error}"))?;
+        let reply = session.handle(&line).map_err(|error| error.to_string())?;
+        if reply.quit {
+            break;
+        }
+        if !reply.text.is_empty() {
+            println!("{}", reply.text.trim_end());
+        }
+    }
+    session.close().map_err(|error| error.to_string())
+}
+
 fn parse_bits(spec: &str) -> Result<Vec<Bit>, String> {
     spec.chars()
         .map(|character| match character {
@@ -309,5 +348,6 @@ fn print_usage() {
     println!("  mem history  <root> <name> [params]            list archived versions");
     println!("  mem promote  <root> <name> <params> <file> --spec <reference.aoncir>");
     println!("                                                 verify, then promote");
+    println!("  play         <agent> [--data <dir>] play levels 0-5 (default folder: aonix-data)");
     println!("  help                                show this help");
 }

@@ -398,6 +398,35 @@ impl BuildState {
     }
 }
 
+/// The partial circuit: one line per input, idle signal, gate and output.
+impl std::fmt::Display for BuildState {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        for port in &self.input_ports {
+            writeln!(formatter, "input {}", port.identifier.as_str())?;
+        }
+        for signal in &self.signals {
+            if !self.signal_is_produced(&signal.id) {
+                writeln!(formatter, "signal {} (no gate drives it)", signal.id)?;
+            }
+        }
+        for (id, gate) in &self.gates {
+            writeln!(
+                formatter,
+                "{id}: {} = {} {}",
+                gate.output,
+                gate.kind.canonical_name(),
+                gate.inputs.join(", ")
+            )?;
+        }
+        for port in &self.output_ports {
+            let name = port.identifier.as_str();
+            let source = self.assignments.get(name).map_or("?", String::as_str);
+            writeln!(formatter, "output {name} = {source}")?;
+        }
+        Ok(())
+    }
+}
+
 fn validate_identifier(id: &str) -> Result<(), ValidationError> {
     SignalIdentifier::new(id)
         .map(|_| ())

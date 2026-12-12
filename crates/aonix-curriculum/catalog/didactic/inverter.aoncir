@@ -1,0 +1,37 @@
+[format]
+format_version = "1.0.0"
+encoding       = "utf-8"
+
+[meta]
+name           = "inverter"
+version        = "1.0.0"
+parameters     = {}
+level          = 0
+task_id        = "inverter"
+predecessor    = ""
+author         = "curriculum"
+created_at     = "2026-12-11T00:00:00Z"
+status         = "experimental"
+
+[[ports.inputs]]
+name         = "a"
+semantic_tag = "data_bit"
+group        = ""
+
+[[ports.outputs]]
+name         = "y"
+semantic_tag = "data_bit"
+group        = ""
+
+[[signals]]
+id = "n"
+
+[[gates]]
+id     = "g_not"
+kind   = "NOT"
+inputs = ["a"]
+output = "n"
+
+[[outputs]]
+port   = "y"
+source = "n"

@@ -10,13 +10,13 @@
 
 ## Estado actual (resumen)
 
-- **Fase del roadmap:** Fases 1–6 **implementadas** y re-certificadas con sumadores
-  de 4 y 8 bits. La [revisión estructural](../revision/2026-12/00-README.md)
-  (etapas 0–7) está aplicada. **Siguiente: Fase 7 (currículo).** Falta ver el CI
-  en verde: todavía no se ha ejecutado.
-- **Estructura:** **workspace Cargo multi-crate** (9 crates).
+- **Fase del roadmap:** Fases 1–7 **implementadas** (la 7, niveles 0–5, jugables
+  con `aonix-cli play`). La [revisión estructural](../revision/2026-12/00-README.md)
+  (etapas 0–7) está aplicada. **Siguiente: Fase 8 (traducción humana).** Falta ver
+  el CI en verde: todavía no se ha ejecutado.
+- **Estructura:** **workspace Cargo multi-crate** (10 crates).
 - **Salud (2026-12-11, `rustc 1.89`):** `cargo build`, `cargo test --workspace`
-  (**293 tests** en verde, 3 ignorados), `cargo clippy -D warnings` y
+  (**314 tests** en verde, 3 ignorados), `cargo clippy -D warnings` y
   `cargo doc -D warnings` limpios.
 - **Reglas absolutas:** R2 (solo AND/OR/NOT) blindada por tipos, en el tipo de
   compuerta y en su aridad. R1 (2D) aún no tiene representación geométrica que
@@ -26,7 +26,7 @@
 
 ```bash
 cargo build --workspace
-cargo test  --workspace            # 293 tests, 0 fallos
+cargo test  --workspace            # 314 tests, 0 fallos
 cargo clippy --workspace --all-targets -- -D warnings   # 0 warnings
 RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps   # 0 warnings
 # CLI:
@@ -73,7 +73,7 @@ facade `aonix` mantiene estables las rutas `aonix::circuit_model`, `aonix::forma
 | 4 | Memoria canónica e histórica | ✅ **completa y verificada** (flat-file) |
 | 5 | Pruebas escalables | ✅ completa y verificada (re-certificada a tamaño original el 2026-12-11) |
 | 6 | Optimizador estructural | ✅ completa y verificada, MVP (re-certificada a tamaño original el 2026-12-11) |
-| 7 | Currículo y tareas (0–5) | ⏳ **siguiente** |
+| 7 | Currículo y tareas (0–5) | ✅ completa y verificada |
 | 8 | Traducción humana | ⬜ pendiente |
 | 9 | Traducción para IA | ⬜ pendiente |
 | 10 | Coordinador central | ⬜ pendiente |
@@ -111,6 +111,14 @@ encadenada, con verificación exhaustiva y este historial por cada cambio**.
 ---
 
 ## Bitácora (entradas, más reciente arriba)
+
+### 2026-12-11 — Fase 7: currículo, niveles 0–5
+- Crate `aonix-curriculum`: las 41 tareas en archivos TOML, sesión de juego,
+  progreso por agente y condiciones de avance. `aonix-cli play <agente>`.
+- Las 41 tareas se resuelven en un test con el número de compuertas declarado;
+  los mínimos de las funciones de una salida (hasta 3 entradas) y de las tareas
+  de 2 entradas salen de búsqueda exhaustiva; en el resto es la mejor conocida.
+- Corregidas dos contradicciones de docs/20 (nivel 1 y nivel 2).
 
 ### 2026-12-11 — Etapa 7: criterios originales re-ejecutados
 - Fase 2: sumador de 4 bits construido acción por acción y verificado en sus
@@ -374,17 +382,8 @@ encadenada, con verificación exhaustiva y este historial por cada cambio**.
 
 ## Siguiente paso concreto
 
-**Fase 7 — Currículo y tareas niveles 0–5 (crate `aonix-curriculum`):** sistema de
-tareas operativo (docs/06, docs/12, docs/20). Entregables:
-1. Tipos `Task` (esquema de docs/12: meta, dominio puertos/grupos, `Specification`,
-   pruebas requeridas, criterios de éxito/fallo, visibilidad), `Level`, `Progress`.
-2. Catálogo de las **41 tareas obligatorias** de niveles 0–5 (docs/20), o al menos su
-   estructura + las de niveles 0–1 instanciadas, con su `Specification`.
-3. Condiciones de avance medibles por nivel (matriz de docs/06): tasa de éxito,
-   estabilidad, casos límite, etc.
-4. **Reglas absolutas de tarea (docs/12 §reglas):** una tarea nunca declara qué
-   compuerta derivada usar; `forbidden_actions` solo superconjunto del prohibido base;
-   nunca marca éxito sin el verificador.
+**Fase 8 — Traducción humana:** explicaciones derivadas de la estructura de un
+circuito ([roadmap](11-roadmap.md)). La matriz de avance la recomienda para los
+niveles 4 y 5 y la exige desde el 7.
 
-Criterio de aceptación del roadmap: un agente (humano vía CLI) puede recorrer niveles
-0–5 proponiendo acciones y recibiendo retroalimentación.
+Antes conviene abrir el pull request para ver el CI en verde.

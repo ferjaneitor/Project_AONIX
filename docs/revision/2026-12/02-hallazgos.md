@@ -25,7 +25,7 @@ código).
 | H-06 | S2 | Comprobado | `[meta]` se pierde en todo el pipeline | ✅ Etapas 3 y 4 |
 | H-07 | S2 | Leído | Grupos semánticos validados solo desde TOML | ✅ Etapa 1 |
 | H-08 | S2 | Comprobado | Una tabla de verdad parcial da PASA | ✅ Etapa 4 |
-| H-09 | S2 | Leído | La especificación no es serializable | 🟡 Etapa 4: circuito de referencia; resto en la Fase 7 |
+| H-09 | S2 | Leído | La especificación no es serializable | 🟡 Etapa 4 y Fase 7: circuito de referencia y tablas en archivo; falta la función por id |
 | H-10 | S2 | Leído | Equivalencia del optimizador muestreada sobre 16 entradas, por debajo de docs/07 | ✅ Etapa 5 |
 | H-11 | S2 | Leído | Ranking por defecto distinto de la norma | ✅ Etapa 4 |
 | H-12 | S3 | Leído | Lógica de grafo implementada cinco veces | ✅ Etapas 2 y 5; queda el validador |

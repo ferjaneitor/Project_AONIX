@@ -3,7 +3,16 @@
 <!-- estado:inicio -->
 > **Estado de implementación** — revisado el 2026-12-11.
 >
-> Vigente como diseño. Nada implementado (Fase 7, la siguiente).
+> Parcial: niveles 0–5 implementados (Fase 7); 6–13 sin implementar.
+>
+> | Sección o regla | Estado | Nota |
+> |-----------------|--------|------|
+> | Matriz de avance, niveles 0–5 | ✅ | Ver el interno del currículo |
+> | Explicación humana | ⬜ | Fase 8 |
+> | Estabilidad, diversidad, repaso de niveles | ⬜ | Criterios complementarios |
+> | Política de retroceso | 🟡 | Un nivel abierto no se cierra; no hay avisos |
+>
+> ✅ implementado · 🟡 parcial · ❌ el código lo incumple · ⬜ sin implementar · ⏸ en pausa · ⚠️ texto desactualizado
 >
 > Ver también: [hallazgos](../../revision/2026-12/02-hallazgos.md).
 <!-- estado:fin -->

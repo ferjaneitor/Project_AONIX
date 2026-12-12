@@ -25,8 +25,10 @@ parseo de argumentos).
 | `cmd_truth_table` | `simulate_exhaustive` |
 | `mem_list` / `mem_show` / `mem_history` | `MemoryStore::open(root)` + lectura; `params` por defecto `"base"` |
 | `mem_promote` | `parse_document` + `certify` (spec = circuito de referencia) + `MemoryStore::promote` |
+| `cmd_play` | `curriculum::Session`: lee líneas de `stdin`, imprime cada respuesta y cierra al acabar la entrada; el indicador `>` solo sale en una terminal |
 
 ## Tests
 
-No hay tests de la CLI. Las funciones que llama están cubiertas por los tests de
-cada crate.
+`crates/aonix-cli/tests/play.rs` (2) lanza el binario y juega por `stdin`. Los
+demás subcomandos no tienen test propio; las funciones que llaman están cubiertas
+por los tests de cada crate.

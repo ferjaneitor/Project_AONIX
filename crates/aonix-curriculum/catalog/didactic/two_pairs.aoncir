@@ -1,0 +1,70 @@
+[format]
+format_version = "1.0.0"
+encoding       = "utf-8"
+
+[meta]
+name           = "two_pairs"
+version        = "1.0.0"
+parameters     = {}
+level          = 0
+task_id        = "two_pairs"
+predecessor    = ""
+author         = "curriculum"
+created_at     = "2026-12-11T00:00:00Z"
+status         = "experimental"
+
+[[ports.inputs]]
+name         = "a"
+semantic_tag = "data_bit"
+group        = ""
+
+[[ports.inputs]]
+name         = "b"
+semantic_tag = "data_bit"
+group        = ""
+
+[[ports.inputs]]
+name         = "c"
+semantic_tag = "data_bit"
+group        = ""
+
+[[ports.inputs]]
+name         = "d"
+semantic_tag = "data_bit"
+group        = ""
+
+[[ports.outputs]]
+name         = "y"
+semantic_tag = "data_bit"
+group        = ""
+
+[[signals]]
+id = "both_ab"
+
+[[signals]]
+id = "both_cd"
+
+[[signals]]
+id = "any_pair"
+
+[[gates]]
+id     = "g_ab"
+kind   = "AND"
+inputs = ["a", "b"]
+output = "both_ab"
+
+[[gates]]
+id     = "g_cd"
+kind   = "AND"
+inputs = ["c", "d"]
+output = "both_cd"
+
+[[gates]]
+id     = "g_any"
+kind   = "OR"
+inputs = ["both_ab", "both_cd"]
+output = "any_pair"
+
+[[outputs]]
+port   = "y"
+source = "any_pair"
