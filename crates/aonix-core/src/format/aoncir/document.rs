@@ -82,9 +82,12 @@ const RESERVED_NAMES: [&str; 7] = [
 
 impl MetaSection {
     /// What is declared for a circuit that was never given any meta.
+    /// The name of a circuit that was never given meta.
+    pub(super) const UNNAMED: &'static str = "unnamed_circuit";
+
     pub(super) fn unnamed() -> Self {
         Self {
-            name: "unnamed_circuit".to_string(),
+            name: Self::UNNAMED.to_string(),
             version: "1.0.0".to_string(),
             parameters: BTreeMap::new(),
             level: 0,

@@ -15,7 +15,7 @@
 > | Fase 11 | 🟡 | Modelo visual y visor HTML; sin Vulkan |
 > | Fase 12 | ✅ | Niveles 6–10 |
 > | Fase 13 | ✅ | Cables de realimentación y niveles 11–13 |
-> | Fase 14 | ⬜ | Continua |
+> | Fase 14 | 🟡 | Primera tanda: fuzzing, cadenas largas, etiquetas |
 >
 > ✅ implementado · 🟡 parcial · ❌ el código lo incumple · ⬜ sin implementar · ⏸ en pausa · ⚠️ texto desactualizado
 >

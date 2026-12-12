@@ -16,7 +16,7 @@
   el CI en verde: todavía no se ha ejecutado.
 - **Estructura:** **workspace Cargo multi-crate** (14 crates).
 - **Salud (2026-12-11, `rustc 1.89`):** `cargo build`, `cargo test --workspace`
-  (**353 tests** en verde, 3 ignorados), `cargo clippy -D warnings` y
+  (**365 tests** en verde, 3 ignorados), `cargo clippy -D warnings` y
   `cargo doc -D warnings` limpios.
 - **Reglas absolutas:** R2 (solo AND/OR/NOT) blindada por tipos, en el tipo de
   compuerta y en su aridad. R1 (2D) aún no tiene representación geométrica que
@@ -26,7 +26,7 @@
 
 ```bash
 cargo build --workspace
-cargo test  --workspace            # 353 tests, 0 fallos
+cargo test  --workspace            # 365 tests, 0 fallos
 cargo clippy --workspace --all-targets -- -D warnings   # 0 warnings
 RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps   # 0 warnings
 # CLI:
@@ -80,7 +80,7 @@ facade `aonix` mantiene estables las rutas `aonix::circuit_model`, `aonix::forma
 | 11 | Visualización 2D Vulkan | 🟡 modelo visual y visor HTML; **Vulkan pendiente** (decisión P-01) |
 | 12 | Niveles avanzados / ALU (6–10) | ✅ completa y verificada |
 | 13 | Temporalidad / CPU mínima (11–13) | ✅ completa y verificada |
-| 14 | Robustecimiento y benchmarks | ⬜ continua |
+| 14 | Robustecimiento y benchmarks | 🟡 continua; primera tanda hecha |
 
 ### Detalle Fase 1 (sub-fases)
 
@@ -111,6 +111,19 @@ encadenada, con verificación exhaustiva y este historial por cada cambio**.
 ---
 
 ## Bitácora (entradas, más reciente arriba)
+
+### 2026-12-12 — Fase 14: robustez
+- *Fuzzing* con semilla del parser, los niveles, las órdenes del juego y las del
+  agente: sin fallos, y todo registro se reproduce.
+- Corregido: el validador era cúbico y recursivo en cadenas largas (H-14, de más
+  de 60 s a 0,8 s); `view` podía sobrescribir un circuito; `simulate` ignoraba
+  argumentos de más; un fallo de memoria se perdía del registro y un disco lleno
+  habría creado archivos sin fin.
+- Reglas de etiquetas por nivel y categoría 8 (H-26); D-12 en `docs/21`.
+- Anotados sin resolver: un fallo intermitente visto una vez (H-31) y el tamaño
+  cuadrático de la lista de acciones (H-32).
+- Mediciones (release): tabla de 20 entradas 81 ms; 5 000 compuertas acción a
+  acción 12 ms; listar sus 25 millones de acciones 8 s.
 
 ### 2026-12-12 — Fase 13: temporalidad y niveles 11–13
 - Circuitos secuenciales como grafo acíclico más cables de realimentación

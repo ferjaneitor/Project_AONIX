@@ -14,7 +14,7 @@ antes de empezar la etapa indicada; el resto puede esperar.
 | D-7 | Secciones opacas al reescribir `.aoncir` | — | **Aceptada y aplicada** el 2026-12-11: conservar `[layout]`; descartar `[metrics]`/`[verification]`/`[history]` |
 | D-8 | CI | — | **Aceptada y aplicada** el 2026-12-11: GitHub Actions |
 | D-9 | Estado de la documentación normativa | — | **Aplicada** el 2026-12-11: bloque de estado en cada documento |
-| D-12 | Qué hacer con `docs/21 §gates` (H-30) | — | Añadir la regla de un solo productor; quitar la excepción de la regla 5; aplicar la regla 8 o quitarla |
+| D-12 | Qué hacer con `docs/21 §gates` (H-30) | — | **Aplicada** el 2026-12-12: las tres recomendaciones |
 | D-10 | ¿El hash incluye `predecessor`? | — | **Aceptada y aplicada** el 2026-12-11: no lo incluye |
 | D-11 | Qué lado manda en cada contradicción de la norma (H-27) | — | **Aceptada y aplicada** el 2026-12-11 (la fila del ranking depende de D-5) |
 

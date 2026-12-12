@@ -41,6 +41,10 @@ pub struct BuildState {
     signals: Vec<SignalSpec>,
     signal_names: BTreeSet<String>,
     gates: BTreeMap<String, GateRecord>,
+    /// Signal → the gate that drives it.
+    producers: BTreeMap<String, String>,
+    /// Signal or input port → how many gate inputs read it.
+    readers: BTreeMap<String, usize>,
     assignments: BTreeMap<String, String>,
     used_ids: BTreeSet<String>,
     semantic_groups: Vec<SemanticGroup>,
@@ -72,6 +76,8 @@ impl BuildState {
             signals: Vec::new(),
             signal_names: BTreeSet::new(),
             gates: BTreeMap::new(),
+            producers: BTreeMap::new(),
+            readers: BTreeMap::new(),
             assignments: BTreeMap::new(),
             used_ids,
             semantic_groups: Vec::new(),
@@ -118,37 +124,34 @@ impl BuildState {
         self.is_input_port(name) || self.is_signal(name)
     }
     fn signal_is_produced(&self, signal: &str) -> bool {
-        self.gates.values().any(|gate| gate.output.as_str() == signal)
+        self.producers.contains_key(signal)
     }
     fn signal_is_consumed(&self, signal: &str) -> bool {
-        self.gates
-            .values()
-            .any(|gate| gate.inputs.iter().any(|input| input.as_str() == signal))
+        self.readers.contains_key(signal)
             || self.assignments.values().any(|source| source.as_str() == signal)
     }
 
-    fn producer_of(&self, signal: &str) -> Option<&GateRecord> {
-        self.gates.values().find(|gate| gate.output.as_str() == signal)
-    }
+    /// Whether some input of a new gate driving `output` already depends on it.
+    /// Iterative: a chain may be longer than the stack is deep.
     fn would_create_cycle(&self, inputs: &[String], output: &str) -> bool {
-        inputs
-            .iter()
-            .any(|input| self.reaches(input, output, &mut BTreeSet::new()))
-    }
-    fn reaches(&self, from: &str, target: &str, visited: &mut BTreeSet<String>) -> bool {
-        if from == target {
-            return true;
-        }
-        if !visited.insert(from.to_string()) {
+        // Nothing reads it yet, so nothing can depend on it: the usual case.
+        if !self.readers.contains_key(output) {
             return false;
         }
-        match self.producer_of(from) {
-            Some(gate) => gate
-                .inputs
-                .iter()
-                .any(|input| self.reaches(input, target, visited)),
-            None => false,
+        let mut pending: Vec<&str> = inputs.iter().map(String::as_str).collect();
+        let mut seen = BTreeSet::new();
+        while let Some(signal) = pending.pop() {
+            if signal == output {
+                return true;
+            }
+            if !seen.insert(signal) {
+                continue;
+            }
+            if let Some(gate) = self.producers.get(signal) {
+                pending.extend(self.gates[gate].inputs.iter().map(String::as_str));
+            }
         }
+        false
     }
 
     // --- validation (the 10 rules of docs/08) ---
@@ -278,6 +281,10 @@ impl BuildState {
                 inputs,
                 output,
             } => {
+                self.producers.insert(output.clone(), id.clone());
+                for input in inputs {
+                    *self.readers.entry(input.clone()).or_default() += 1;
+                }
                 self.gates.insert(
                     id.clone(),
                     GateRecord {
@@ -297,7 +304,17 @@ impl BuildState {
                 self.used_ids.remove(id);
             }
             Action::DeleteGate { id } => {
-                self.gates.remove(id);
+                if let Some(gate) = self.gates.remove(id) {
+                    self.producers.remove(&gate.output);
+                    for input in &gate.inputs {
+                        if let Some(count) = self.readers.get_mut(input) {
+                            *count -= 1;
+                            if *count == 0 {
+                                self.readers.remove(input);
+                            }
+                        }
+                    }
+                }
                 self.used_ids.remove(id);
             }
             Action::StopConstruction => {}

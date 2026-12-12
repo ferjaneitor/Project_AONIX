@@ -65,6 +65,8 @@ decisiones de la revisión de 2026-12 (D-1 … D-9) están detalladas en
 | T-55 | 2026-12-12 | Los cables se actualizan en orden hasta estabilizarse; si no, es un error | Determinista y sin modelar retardos | `simulation/temporal.rs` |
 | T-56 | 2026-12-12 | Se verifica recorriendo todos los pares de estados alcanzables | Demuestra la equivalencia para cualquier secuencia en tareas de este tamaño | `aonix-verify/src/sequence.rs` |
 | T-57 | 2026-12-12 | Las tareas secuenciales no entran en memoria canónica ni en el coordinador | La memoria compara funciones combinacionales | `session.rs` |
+| T-58 | 2026-12-12 | Las reglas de etiquetas por nivel se aplican a archivos con `[meta]`; un circuito sin ella no tiene nivel | Nivel 0 por defecto significaría «desconocido», y lo escrito debe volver a leerse | `format/aoncir/parse.rs` |
+| T-59 | 2026-12-12 | D-12 aplicada: un productor por señal, sin excepción de la regla 5, sin regla 8 | La norma dice lo que el código ya exige | docs/21 |
 
 ### Registro de cambios a la norma (docs/25)
 
@@ -74,12 +76,13 @@ decisiones de la revisión de 2026-12 (D-1 … D-9) están detalladas en
 | 2026-12-11 | Ejemplos completos 1 y 2 de docs/21: hash real y `bit_position` que faltaba | S1 (corrección de ejemplos; no cambia ninguna regla) | Claude (Etapa 3) | — (mt + registro) | git, commit `72be530` |
 | 2026-12-11 | docs/20: el nivel 1 permite AND, OR y NOT; el nivel 2 se supera con 15 de 16 | S2 (sin historial afectado) | Claude (Fase 7) | Usuario (diseño aprobado) | git, commit `bcc2a3e` |
 | 2026-12-12 | docs/21: sección `[temporal]` con los cables de realimentación | S2 (aditivo: ningún archivo existente cambia) | Claude (Fase 13) | Usuario (avance autorizado) | git, commit `0dec223` |
+| 2026-12-12 | docs/21 §gates: un productor por señal; la salida de compuerta nunca es un puerto; sin regla sobre los ids; ciclos solo por `[temporal]` | S2 (el código ya lo exigía) | Claude (Fase 14) | Usuario (avance autorizado) | git, commit `fdff4b5` |
 
 ## Pendientes
 
 | Id | Decisión | Bloquea | Detalle |
 |----|----------|---------|---------|
-| D-6, D-12 | Decisiones de la revisión estructural | Etapas 0–6 del plan | [06-decisiones-abiertas](../revision/2026-12/06-decisiones-abiertas.md) |
+| D-6 | Tests de integración por crate | — | [06-decisiones-abiertas](../revision/2026-12/06-decisiones-abiertas.md) |
 | P-01 | Backend de Vulkan: `ash`, `wgpu` o `vulkano` | Fase 11 | [docs/09](../subsistemas/visualizacion/09-visualizacion-vulkan.md) |
 | P-02 | Licencia del proyecto | Publicación | — |
 | P-03 | ~~Representación física de `.aonclg`~~ Resuelta: TOML (T-43) | — | [interno](../subsistemas/traduccion-ia/interno.md) |

@@ -91,5 +91,44 @@ fn a_sequential_file_is_simulated_step_by_step() {
     let printed = String::from_utf8(output.stdout).unwrap();
     assert_eq!(printed.lines().count(), 4, "{printed}");
     let last = printed.lines().last().unwrap();
-    assert!(last.starts_with("4: acc0=1 acc1=0 acc2=1 acc3=0 pc0=1 pc1=0"), "{printed}");
+    assert!(
+        last.starts_with("4: acc0=1 acc1=0 acc2=1 acc3=0 pc0=1 pc1=0"),
+        "{printed}"
+    );
+}
+
+#[test]
+fn a_drawing_never_overwrites_a_circuit() {
+    let adder = folder("overwrite").with_extension("aoncir");
+    std::fs::copy(
+        concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../aonix/tests/data/one_bit_full_adder.aoncir"
+        ),
+        &adder,
+    )
+    .unwrap();
+    let before = std::fs::read(&adder).unwrap();
+    let output = Command::new(env!("CARGO_BIN_EXE_aonix-cli"))
+        .arg("view")
+        .arg(&adder)
+        .arg(&adder)
+        .output()
+        .unwrap();
+    assert!(!output.status.success());
+    assert_eq!(std::fs::read(&adder).unwrap(), before);
+    let _ = std::fs::remove_file(&adder);
+}
+
+#[test]
+fn extra_bits_for_a_circuit_without_time_are_an_error() {
+    let adder = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../aonix/tests/data/one_bit_full_adder.aoncir"
+    );
+    let output = Command::new(env!("CARGO_BIN_EXE_aonix-cli"))
+        .args(["simulate", adder, "000", "111"])
+        .output()
+        .unwrap();
+    assert!(!output.status.success());
 }

@@ -254,3 +254,88 @@ fn an_action_built_circuit_can_carry_the_groups_of_its_interface() {
     let circuit = state.finalize().expect("grouped interface");
     assert_eq!(circuit.semantic_group_count(), 1);
 }
+
+/// An agent may build far longer chains than a person (H-14): no recursion, and
+/// no walk of the whole graph for each action.
+#[test]
+fn a_very_long_chain_can_be_built_action_by_action() {
+    use aonix::circuit_model::{Port, PortIdentifier, PortRole};
+    use aonix::validate::{Action, BuildState};
+
+    const LENGTH: usize = 20_000;
+    let port =
+        |name: &str, role| Port::new(PortIdentifier::new(name).unwrap(), role, None, None, None);
+    let mut state = BuildState::new(
+        vec![port("a", PortRole::Input)],
+        vec![port("y", PortRole::Output)],
+    );
+    let declare = |id: String| Action::DeclareSignal {
+        id,
+        semantic_tag: None,
+        group: None,
+    };
+    for n in 0..LENGTH {
+        state.apply(&declare(format!("s{n}"))).unwrap();
+    }
+    for n in 0..LENGTH {
+        let from = if n == 0 {
+            "a".to_string()
+        } else {
+            format!("s{}", n - 1)
+        };
+        let gate =
+            Action::create_gate(format!("g{n}"), "NOT", vec![from], format!("s{n}")).unwrap();
+        state.apply(&gate).unwrap();
+    }
+    // A loop back to the start is still found, at the far end of the chain.
+    state
+        .apply(&Action::DeleteGate {
+            id: "g0".to_string(),
+        })
+        .unwrap_err();
+    state.apply(&declare("back".to_string())).unwrap();
+    let out = Action::AssignOutput {
+        port: "y".to_string(),
+        source: format!("s{}", LENGTH - 1),
+    };
+    state.apply(&out).unwrap();
+    assert_eq!(state.finalize().unwrap().gate_count(), LENGTH);
+}
+
+#[test]
+fn a_loop_closed_out_of_order_is_refused_however_long_it_is() {
+    use aonix::circuit_model::{Port, PortIdentifier, PortRole};
+    use aonix::validate::{Action, BuildState, ValidationError};
+
+    const LENGTH: usize = 20_000;
+    let port =
+        |name: &str, role| Port::new(PortIdentifier::new(name).unwrap(), role, None, None, None);
+    let mut state = BuildState::new(
+        vec![port("a", PortRole::Input)],
+        vec![port("y", PortRole::Output)],
+    );
+    for n in 0..=LENGTH {
+        let declare = Action::DeclareSignal {
+            id: format!("s{n}"),
+            semantic_tag: None,
+            group: None,
+        };
+        state.apply(&declare).unwrap();
+    }
+    // s1 reads s0, s2 reads s1, ... while s0 itself is not yet driven.
+    for n in 1..=LENGTH {
+        let gate = Action::create_gate(
+            format!("g{n}"),
+            "NOT",
+            vec![format!("s{}", n - 1)],
+            format!("s{n}"),
+        )
+        .unwrap();
+        state.apply(&gate).unwrap();
+    }
+    let closing = Action::create_gate("g0", "NOT", vec![format!("s{LENGTH}")], "s0").unwrap();
+    assert!(matches!(
+        state.apply(&closing),
+        Err(ValidationError::CycleIntroduced { .. })
+    ));
+}

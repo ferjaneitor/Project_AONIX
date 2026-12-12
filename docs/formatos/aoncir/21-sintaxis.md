@@ -16,7 +16,7 @@
 > | P.4 `bit_position` único y contiguo, LSB-first | ✅ | — |
 > | P.5 validaciones de puertos | ✅ | — |
 > | Validación 3 (secciones obligatorias; `[[gates]]` opcional) | ✅ | Texto corregido (D-11) |
-> | Validaciones 4, 8–10, 12–14, 17–19 | ✅ | 17: solo las 26 etiquetas de las categorías 1–5 y 7 (H-26) |
+> | Validaciones 4, 8–10, 12–14, 17–19 | ✅ | — |
 > | Validaciones 5, 7 y 15 (nombre, estado, hash) | ✅ | — |
 > | Validación 6 (prefijo de compuerta derivada en el nombre) | ⬜ | La norma la deja abierta |
 > | Validación 16 (predecesor accesible) | ⬜ | El parser no consulta la memoria |
@@ -24,9 +24,8 @@
 > | Validación 20 (warning por `bit_position` suelto) | 🟡 | Se ignora sin warning |
 > | Validación 1 (UTF-8, BOM) | ⬜ | No comprobado |
 > | `[verification]`, `[metrics]` "rellenadas por verificador/evaluador" | ⬜ | Se aceptan y nunca se escriben |
-> | `[[gates]]` regla 5 (la salida puede ser un puerto de salida) | ⚠️ | El código lo rechaza (H-30, D-12) |
-> | `[[gates]]` regla 8 (ids `xor*`, `nand*`… prohibidos) | ❌ | No se comprueba (H-30, D-12) |
-> | Un solo productor por señal | ✅ | Se exige (`MultipleDrivers`); el texto no lo dice (D-12) |
+> | `[[gates]]` reglas 5–7 | ✅ | Ajustadas al código (D-12) |
+> | Un solo productor por señal | ✅ | Se exige (`MultipleDrivers`) |
 > | Hash BLAKE3 | ✅ | Adoptado; la decisión "BLAKE3 vs SHA-256" puede cerrarse |
 >
 > ✅ implementado · 🟡 parcial · ❌ el código lo incumple · ⬜ sin implementar · ⏸ en pausa · ⚠️ texto desactualizado
@@ -295,10 +294,9 @@ Reglas de validación del parser:
 2. Si `kind = "NOT"` ⇒ `inputs` tiene **exactamente 1** elemento.
 3. Si `kind = "AND"` o `"OR"` ⇒ `inputs` tiene **exactamente 2** elementos (aridad estricta de Fase 1; ver [01 — Reglas absolutas](../../proyecto/01-reglas-absolutas.md)).
 4. Cada elemento de `inputs` referencia el nombre de un puerto de entrada o de una señal interna. **Las constantes (`"0"`, `"1"`) no son referencias válidas en Fase 1**; un circuito que necesite un valor constante debe derivarlo (por ejemplo, `y = a AND NOT a` ≡ 0).
-5. `output` referencia una señal interna declarada en `[[signals]]` o (excepcionalmente) un puerto de salida si la compuerta alimenta directamente la salida (en cuyo caso `[[outputs]]` puede declararse implícitamente; ver siguiente sección).
-6. `id` de compuerta es único en el archivo.
-7. El grafo derivado debe ser DAG salvo en niveles ≥ 11 donde feedback temporal con gating por `clock` se permite explícitamente.
-8. No puede aparecer un `id` de compuerta con sintaxis `xor*`, `nand*`, `nor*`, `xnor*` en modo estricto, para evitar confusión semántica. (Los nombres libres del agente para señales internas no están restringidos, pero los IDs de compuerta y los puertos sí siguen esta política.)
+5. `output` referencia una señal interna declarada en `[[signals]]`, **nunca** un puerto de salida: los puertos se conectan en `[[outputs]]`. Cada señal la produce **a lo sumo una** compuerta.
+6. `id` de compuerta es único en el archivo. Es un nombre: no tiene reglas propias, porque el tipo lo fija `kind`.
+7. El grafo derivado es un DAG. El estado de un circuito secuencial se cierra con los cables de `[temporal]`, no con un ciclo entre compuertas.
 
 ---
 

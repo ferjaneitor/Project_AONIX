@@ -28,8 +28,8 @@ use crate::circuit_model::{
 use super::document::{CircuitDocument, Temporal};
 use super::hash::hash_canonical;
 use super::schema::{
-    AoncirDocument, GateEntry, OutputAssignmentEntry, PortEntry, SemanticGroupEntry,
-    SignalEntry,
+    AoncirDocument, GateEntry, MetaSection, OutputAssignmentEntry, PortEntry,
+    SemanticGroupEntry, SignalEntry,
 };
 
 /// The only `format_version` accepted by the Phase 1 parser.
@@ -69,6 +69,11 @@ pub fn parse_document(input: &str) -> AonixResult<CircuitDocument> {
         }
     }
 
+    // Without meta the level is unknown, not 0.
+    if meta.name != MetaSection::UNNAMED {
+        check_level_rules(&meta, &circuit)?;
+    }
+
     let temporal = document.temporal;
     if let Some(temporal) = &temporal {
         validate_wires(temporal, &circuit)?;
@@ -80,6 +85,40 @@ pub fn parse_document(input: &str) -> AonixResult<CircuitDocument> {
         circuit,
         temporal,
     })
+}
+
+/// `docs/24` §C.2: tags and group kinds allowed at the declared level, and a
+/// single clock.
+fn check_level_rules(meta: &MetaSection, circuit: &Circuit) -> AonixResult<()> {
+    let tags = circuit
+        .inputs_in_order()
+        .iter()
+        .chain(circuit.outputs_in_order())
+        .filter_map(|port| port.semantic_tag)
+        .chain(circuit.signals().filter_map(|signal| signal.semantic_tag));
+    let allowed = |first: u32, what: &str| {
+        if meta.level >= first {
+            return Ok(());
+        }
+        Err(AonixError::TagNotAllowedAtLevel {
+            name: meta.name.clone(),
+            what: what.to_string(),
+            first,
+            level: meta.level,
+        })
+    };
+    let mut clocks = 0;
+    for tag in tags {
+        allowed(tag.first_level(), tag.canonical_name())?;
+        clocks += usize::from(tag == SemanticTag::Clock);
+    }
+    if clocks > 1 {
+        return Err(AonixError::MultipleClocks);
+    }
+    for group in circuit.semantic_groups() {
+        allowed(group.kind.first_level(), group.kind.canonical_name())?;
+    }
+    Ok(())
 }
 
 /// Each wire goes from an output port to an input port no other wire drives.

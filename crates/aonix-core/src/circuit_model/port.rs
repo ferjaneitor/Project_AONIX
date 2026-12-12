@@ -89,6 +89,13 @@ pub enum SemanticTag {
     ReadEnable,
     // Category 7 — generic control
     ControlSignal,
+    // Category 8 — architecture (levels ≥ 13)
+    OpcodeBit,
+    RegisterIndexBit,
+    ImmediateBit,
+    ProgramCounterBit,
+    MemoryWordBit,
+    PcIncrementSignal,
 }
 
 impl SemanticTag {
@@ -121,6 +128,27 @@ impl SemanticTag {
             SemanticTag::WriteEnable => "write_enable",
             SemanticTag::ReadEnable => "read_enable",
             SemanticTag::ControlSignal => "control_signal",
+            SemanticTag::OpcodeBit => "opcode_bit",
+            SemanticTag::RegisterIndexBit => "register_index_bit",
+            SemanticTag::ImmediateBit => "immediate_bit",
+            SemanticTag::ProgramCounterBit => "program_counter_bit",
+            SemanticTag::MemoryWordBit => "memory_word_bit",
+            SemanticTag::PcIncrementSignal => "pc_increment_signal",
+        }
+    }
+
+    /// The first level whose tasks may use the tag (`docs/24` §C.2).
+    pub fn first_level(self) -> u32 {
+        use SemanticTag as Tag;
+        match self {
+            Tag::Clock | Tag::Reset | Tag::Enable | Tag::WriteEnable | Tag::ReadEnable => 11,
+            Tag::OpcodeBit
+            | Tag::RegisterIndexBit
+            | Tag::ImmediateBit
+            | Tag::ProgramCounterBit
+            | Tag::MemoryWordBit
+            | Tag::PcIncrementSignal => 13,
+            _ => 0,
         }
     }
 
@@ -157,6 +185,12 @@ impl SemanticTag {
             "write_enable" => SemanticTag::WriteEnable,
             "read_enable" => SemanticTag::ReadEnable,
             "control_signal" => SemanticTag::ControlSignal,
+            "opcode_bit" => SemanticTag::OpcodeBit,
+            "register_index_bit" => SemanticTag::RegisterIndexBit,
+            "immediate_bit" => SemanticTag::ImmediateBit,
+            "program_counter_bit" => SemanticTag::ProgramCounterBit,
+            "memory_word_bit" => SemanticTag::MemoryWordBit,
+            "pc_increment_signal" => SemanticTag::PcIncrementSignal,
             other => {
                 return Err(AonixError::UnknownSemanticTag {
                     tag: other.to_string(),

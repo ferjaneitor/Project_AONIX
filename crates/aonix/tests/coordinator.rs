@@ -196,3 +196,22 @@ fn a_task_too_wide_to_check_in_full_is_solved_on_samples_and_not_promoted() {
     assert_eq!(result.verdict, Verdict::Solved);
     assert!(result.promotion.is_none() && result.offered_gates.is_none());
 }
+
+#[test]
+fn a_memory_failure_is_noted_in_the_record_and_reported() {
+    let data = folder("broken");
+    std::fs::create_dir_all(&data).unwrap();
+    // A file where the memory folder should be.
+    std::fs::write(data.join("memory"), "not a folder").unwrap();
+    let moves = ["signal s0", "not g0 s0 a", "out y s0", "stop"];
+    let mut agent = Typed(moves.map(String::from).into());
+    assert!(Coordinator::new(&data).run(inverter(), &mut agent).is_err());
+
+    let file = data
+        .join("learning")
+        .join("inverter")
+        .join("typed-1.aonclg");
+    let log = LearningLog::from_toml(&std::fs::read_to_string(file).unwrap()).unwrap();
+    assert_eq!(log.verdict, Verdict::Solved);
+    assert!(log.aftermath.unwrap().promotion.starts_with("aborted"));
+}

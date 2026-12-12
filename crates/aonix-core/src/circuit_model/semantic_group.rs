@@ -78,6 +78,7 @@ pub enum SemanticGroupKind {
     ControlBus,
     Operand,
     Flags,
+    InstructionBus,
 }
 
 impl SemanticGroupKind {
@@ -91,6 +92,7 @@ impl SemanticGroupKind {
             SemanticGroupKind::ControlBus => "control_bus",
             SemanticGroupKind::Operand => "operand",
             SemanticGroupKind::Flags => "flags",
+            SemanticGroupKind::InstructionBus => "instruction_bus",
         }
     }
 
@@ -108,6 +110,7 @@ impl SemanticGroupKind {
             "control_bus" => SemanticGroupKind::ControlBus,
             "operand" => SemanticGroupKind::Operand,
             "flags" => SemanticGroupKind::Flags,
+            "instruction_bus" => SemanticGroupKind::InstructionBus,
             other => {
                 return Err(AonixError::UnknownGroupKind {
                     group: group.to_string(),
@@ -128,6 +131,10 @@ impl SemanticGroupKind {
             ),
             Self::AddressBus | Self::DataBus => tag == Tag::DataBit,
             Self::SelectBus => tag == Tag::Select,
+            Self::InstructionBus => matches!(
+                tag,
+                Tag::OpcodeBit | Tag::RegisterIndexBit | Tag::ImmediateBit
+            ),
             Self::Operand => tag == Tag::OperandBit,
             Self::ControlBus => matches!(
                 tag,
@@ -163,7 +170,17 @@ impl SemanticGroupKind {
                 | SemanticGroupKind::DataBus
                 | SemanticGroupKind::SelectBus
                 | SemanticGroupKind::Operand
+                | SemanticGroupKind::InstructionBus
         )
+    }
+
+    /// The first level whose tasks may declare a group of this kind.
+    pub fn first_level(self) -> u32 {
+        match self {
+            Self::AddressBus => 12,
+            Self::InstructionBus => 13,
+            _ => 0,
+        }
     }
 }
 

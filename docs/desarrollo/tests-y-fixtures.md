@@ -1,8 +1,8 @@
 # Tests y fixtures
 
-Total: **353 tests** = 132 unitarios (dentro de cada crate) + 218 de
+Total: **365 tests** = 132 unitarios (dentro de cada crate) + 230 de
 integración (en `crates/aonix/tests/` y `crates/aonix-cli/tests/`) + 3 doctests, más 3 marcados `#[ignore]`
-(2 mediciones de rendimiento y la regeneración de la referencia).
+(4 mediciones de rendimiento y la regeneración de la referencia).
 
 ## Tests unitarios por crate
 
@@ -21,7 +21,7 @@ integración (en `crates/aonix/tests/` y `crates/aonix-cli/tests/`) + 3 doctests
 
 | Archivo | Tests | Qué prueba |
 |---------|-------|------------|
-| `hermetic_core.rs` | 8 | Todo circuito construido se puede simular; grupos coherentes y conservados; cadenas largas |
+| `hermetic_core.rs` | 10 | Todo circuito construido se puede simular; grupos coherentes y conservados; cadenas largas, también acción a acción |
 | `document.rs` | 8 | Meta y layout sobreviven a reescribir; hash real; reglas de `[meta]`; los ejemplos de docs/21 cargan |
 | `differential.rs` | 5 | 300 circuitos aleatorios contra un evaluador ingenuo; el verificador informa los fallos en orden |
 | `golden.rs` | 1 (+1 ignorado) | Tabla de verdad y métricas de cada fixture, iguales a las grabadas en `data/golden.txt` |
@@ -45,10 +45,12 @@ integración (en `crates/aonix/tests/` y `crates/aonix-cli/tests/`) + 3 doctests
 | `curriculum.rs` | 22 | Catálogo; las 71 tareas resueltas y los catorce niveles superados; avance, errores, progreso, memoria, explicaciones, tareas anchas y secuenciales |
 | `aonix-cli/tests/play.rs` | 3 | El binario jugado por `stdin` y `explain` |
 | `agent.rs` | 6 | La lista legal coincide con el validador; estado sin respuesta; la correctitud domina; el registro se reproduce y no se sobrescribe |
-| `coordinator.rs` | 6 | Sumador de 4 bits con el agente de búsqueda; 8 episodios a la vez; agente por flujos; corte por rechazos; tarea de 33 entradas |
-| `aonix-cli/tests/run.rs` | 5 | El binario como coordinador, visor y simulador secuencial |
+| `coordinator.rs` | 7 | Sumador de 4 bits con el agente de búsqueda; 8 episodios a la vez; agente por flujos; corte por rechazos; tarea de 33 entradas; fallo de la memoria |
+| `aonix-cli/tests/run.rs` | 7 | El binario como coordinador, visor y simulador secuencial; errores que no destruyen nada |
 | `temporal.rs` | 6 | Latch en el tiempo, oscilador, cables inválidos, verificación por secuencias, `[temporal]` y la CPU de ejemplo |
 | `visual.rs` | 6 | Un nodo por compuerta y puerto, disposición determinista sin solapes, valores y conos, página autocontenida |
+| `fuzz_parser.rs` | 4 | Archivos dañados y órdenes aleatorias: nunca un fallo; los registros se reproducen |
+| `tag_levels.rs` | 3 | Etiquetas según el nivel, un solo reloj |
 | `explain.rs` | 6 | Las descripciones coinciden con el simulador y las causas citadas bastan, en circuitos aleatorios |
 | `phase6_optimizer.rs` | 3 | Redundante → canónico; CSE; solo AND/OR/NOT |
 

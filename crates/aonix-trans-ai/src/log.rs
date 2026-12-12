@@ -6,8 +6,13 @@ use serde::{Deserialize, Serialize};
 use crate::episode::{AgentEpisode, EpisodeTask};
 
 #[derive(Debug, thiserror::Error)]
-#[error("{0}")]
-pub struct LogError(pub String);
+pub enum LogError {
+    /// The file is already there; a closed log is never replaced.
+    #[error("{0} already exists")]
+    Exists(String),
+    #[error("{0}")]
+    Other(String),
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -70,9 +75,12 @@ impl LearningLog {
     ///
     /// Text that is not a log of this format version.
     pub fn from_toml(text: &str) -> Result<Self, LogError> {
-        let log: Self = toml::from_str(text).map_err(|error| LogError(error.to_string()))?;
+        let log: Self = toml::from_str(text).map_err(|error| LogError::Other(error.to_string()))?;
         if log.format_version != "1.0.0" {
-            return Err(LogError(format!("unknown format {}", log.format_version)));
+            return Err(LogError::Other(format!(
+                "unknown format {}",
+                log.format_version
+            )));
         }
         Ok(log)
     }
@@ -83,7 +91,7 @@ impl LearningLog {
     ///
     /// The file already exists, or it cannot be written.
     pub fn write_new(&self, file: &Path) -> Result<(), LogError> {
-        let fail = |error: std::io::Error| LogError(format!("{}: {error}", file.display()));
+        let fail = |error: std::io::Error| LogError::Other(format!("{}: {error}", file.display()));
         if let Some(folder) = file.parent() {
             std::fs::create_dir_all(folder).map_err(fail)?;
         }
@@ -91,7 +99,10 @@ impl LearningLog {
             .write(true)
             .create_new(true)
             .open(file)
-            .map_err(fail)?;
+            .map_err(|error| match error.kind() {
+                std::io::ErrorKind::AlreadyExists => LogError::Exists(file.display().to_string()),
+                _ => fail(error),
+            })?;
         handle.write_all(self.to_toml().as_bytes()).map_err(fail)?;
         handle.sync_all().map_err(fail)
     }
@@ -104,7 +115,7 @@ impl LearningLog {
     /// Names the first thing that comes out differently.
     pub fn replay(&self, task: EpisodeTask) -> Result<(), LogError> {
         if task.id != self.task {
-            return Err(LogError(format!("this is the log of {}", self.task)));
+            return Err(LogError::Other(format!("this is the log of {}", self.task)));
         }
         let mut episode = AgentEpisode::new(task, &self.agent);
         for (number, step) in self.steps.iter().enumerate() {
@@ -114,7 +125,7 @@ impl LearningLog {
                 && again.reward == step.reward
                 && episode.gate_count() == step.gates;
             if !same {
-                return Err(LogError(format!(
+                return Err(LogError::Other(format!(
                     "step {} differs: {}",
                     number + 1,
                     step.action
@@ -124,7 +135,7 @@ impl LearningLog {
         let mut recorded = self.clone();
         recorded.aftermath = None;
         if episode.finish().log != recorded {
-            return Err(LogError("the outcome differs".to_string()));
+            return Err(LogError::Other("the outcome differs".to_string()));
         }
         Ok(())
     }

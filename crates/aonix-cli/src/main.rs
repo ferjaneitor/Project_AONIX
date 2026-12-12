@@ -113,6 +113,9 @@ fn cmd_simulate(path: Option<&String>, steps: &[String]) -> Result<(), String> {
     if let Some(temporal) = &document.temporal {
         return run_steps(&circuit, &temporal.wires(), steps);
     }
+    if steps.len() > 1 {
+        return Err("only a file with feedback wires takes more than one input".into());
+    }
     let input = InputVector::new(parse_bits(first)?);
     let output = simulate(&circuit, &input).map_err(|error| error.to_string())?;
 
@@ -366,6 +369,10 @@ fn cmd_view(args: &[String]) -> Result<(), String> {
         [file, page, flag, other] if flag == "--compare" => (file, page, Some(other)),
         _ => return Err(USAGE.into()),
     };
+    // The page replaces whatever is there: never let that be a circuit.
+    if !page.ends_with(".html") {
+        return Err(format!("the page must end in .html, not {page}"));
+    }
     let circuit = load(Some(file))?;
     let title = Path::new(file)
         .file_stem()

@@ -14,10 +14,10 @@ Queda abierto:
 | Qué | Dónde |
 |-----|-------|
 | El CI no se ha ejecutado nunca (falta un pull request) | Etapa 0 |
-| Copias y recursión de grafo en el validador de acciones | H-12, H-14 |
-| Reglas de etiquetas por nivel y categoría 8 | H-26, Fases 12–13 |
-| Código anterior sin formatear con `rustfmt` | H-29 |
-| Tests de integración por crate; reglas de `docs/21 §gates` | D-6, D-12 |
+| Coherencia de *endianness* entre grupos y canal de avisos | H-26 |
+| Tests de integración por crate | D-6 |
+| Fallo intermitente sin reproducir | H-31 |
+| Lista de acciones cuadrática | H-32 |
 
 ## Por qué existe esta revisión
 

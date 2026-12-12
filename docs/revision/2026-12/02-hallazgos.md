@@ -28,9 +28,9 @@ código).
 | H-09 | S2 | Leído | La especificación no es serializable | ✅ Etapa 4, Fases 7 y 12 |
 | H-10 | S2 | Leído | Equivalencia del optimizador muestreada sobre 16 entradas, por debajo de docs/07 | ✅ Etapa 5 |
 | H-11 | S2 | Leído | Ranking por defecto distinto de la norma | ✅ Etapa 4 |
-| H-12 | S3 | Leído | Lógica de grafo implementada cinco veces | ✅ Etapas 2 y 5; queda el validador |
+| H-12 | S3 | Leído | Lógica de grafo implementada cinco veces | ✅ Etapas 2 y 5; el validador conserva su índice del circuito parcial |
 | H-13 | S3 | Comprobado | Rendimiento: 11,8 s para 20 entradas | ✅ Etapa 2 |
-| H-14 | S3 | Comprobado | Recursión sin límite | Validador (builder ✅ Etapa 1, evaluador ✅ Etapa 2) |
+| H-14 | S3 | Comprobado | Recursión sin límite | ✅ Etapas 1 y 2, Fase 14 |
 | H-15 | S3 | Leído | Constantes y PRNG duplicados | ✅ Etapa 2 |
 | H-16 | S3 | Comprobado | El hash depende de los nombres internos | ✅ Etapa 6 |
 | H-17 | S3 | Leído | El optimizador se atasca con la primera oportunidad | ✅ Etapa 5 |
@@ -42,11 +42,13 @@ código).
 | H-23 | S2 | Comprobado | `[meta]` no se valida | ✅ Etapa 3 |
 | H-24 | S3 | Comprobado | Hash sin `predecessor`, contra docs/21 | ✅ Etapa 0 (D-10) |
 | H-25 | S2 | Comprobado | El oficial activo puede tener señales muertas | ✅ Etapa 4 |
-| H-26 | S3 | Leído | Reglas de etiquetas de docs/24 sin aplicar | Fases 12–13 (fuera del plan) |
+| H-26 | S3 | Leído | Reglas de etiquetas de docs/24 sin aplicar | 🟡 Fase 14: niveles, un reloj y categoría 8; faltan endianness y avisos |
 | H-27 | S4 | Comprobado / leído | Contradicciones dentro de la norma | ✅ Etapa 0 (ranking: D-5) |
 | H-28 | S4 | Comprobado | Clippy no está limpio (15 avisos) y el toolchain no está fijado | ✅ Etapa 0 |
 | H-29 | S4 | Comprobado | El código no está formateado con `rustfmt` | Commit aparte |
-| H-30 | S4 | Leído | `docs/21 §gates` no coincide con el código | D-12 |
+| H-30 | S4 | Leído | `docs/21 §gates` no coincide con el código | ✅ D-12 aplicada |
+| H-31 | S3 | Visto una vez | La partida completa falló una vez en los tests y no se ha podido repetir | Abierto |
+| H-32 | S3 | Medido | La lista explícita de acciones crece con el cuadrado de las señales | Abierto |
 
 Total: 30 hallazgos — 4 críticos (S1), 9 altos (S2), 10 medios (S3), 7 bajos (S4).
 16 comprobados ejecutando.
@@ -460,6 +462,23 @@ un commit que solo formatee, antes de la Etapa 1. **Comprobado.**
 - La norma no dice que una señal tenga un solo productor, aunque ahora se exige.
 
 **Leído.** **Severidad S4.** Ver D-12.
+
+---
+
+### H-31. Fallo intermitente sin reproducir
+El 2026-12-12, `every_task_can_be_solved_at_its_best_known_size_and_all_levels_pass`
+falló una vez al ejecutar todo el workspace. El mensaje se perdió por un filtro
+de la salida. No ha vuelto a fallar en 25 ejecuciones seguidas, 120 simultáneas
+ni 5 del workspace. No hay carpetas temporales compartidas. **Sospecha sin
+comprobar:** el `rename` sobre un archivo que Windows tiene abierto un instante.
+Si reaparece: guardar la salida completa antes de tocar nada.
+
+### H-32. La lista de acciones legales es cuadrática
+`AND`/`OR` admiten cualquier par de señales: con 5 000 compuertas y una señal
+libre son 25 millones de acciones (8 s en release). Enumerarlas es lo que pide
+[08](../../subsistemas/validador/08-acciones-y-recompensas.md); para circuitos
+de cientos de compuertas (~40 000 acciones con 200) una IA necesitará una forma
+compacta (fuentes × salidas libres). Cambiarlo es una decisión de interfaz.
 
 ---
 

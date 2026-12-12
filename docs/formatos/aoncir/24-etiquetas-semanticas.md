@@ -10,16 +10,17 @@
 > | Categorías 1–5 y 7 (26 etiquetas) | ✅ | `SemanticTag` |
 > | `clock_edge_marker` (reservada) | ✅ | El parser la rechaza, como debe |
 > | Categoría 6 (7 tipos de grupo) | ✅ | `SemanticGroupKind` |
-> | Categoría 8 y `instruction_bus` | ❌ | El parser los rechaza (H-26) |
+> | Categoría 8 y `instruction_bus` | ✅ | Desde el nivel 13 |
 > | U.1 una etiqueta o vacío | ✅ | Por construcción |
 > | U.2 coherencia familia → etiqueta (warning) | ⬜ | No hay canal de warnings |
 > | U.3 conservación bajo optimización | ✅ | — |
 > | U.4 etiquetas en el hash | ✅ | — |
 > | U.6–U.7 `bit_position`, LSB-first | ✅ | — |
 > | C.1 conflictos directos | ✅ | Imposibles: una señal lleva a lo sumo una etiqueta |
-> | C.2 conflictos por nivel | ⬜ | H-26 |
+> | C.2 conflictos por nivel | ✅ | En archivos con `[meta]` |
 > | C.3 compatibilidad miembro → grupo | ✅ | Regla B2 del validador de documento |
-> | Un solo `clock`, endianness coherente, namespaces | ⬜ | H-26 |
+> | Un solo `clock` | ✅ | — |
+> | Endianness coherente, namespaces | ⬜ | H-26 |
 >
 > ✅ implementado · 🟡 parcial · ❌ el código lo incumple · ⬜ sin implementar · ⏸ en pausa · ⚠️ texto desactualizado
 >

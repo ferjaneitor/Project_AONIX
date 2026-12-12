@@ -9,7 +9,9 @@ use aonix_curriculum::{Catalog, Progress, TaskKind, shares_a_signal};
 use aonix_eval::evaluate;
 use aonix_memory::{CircuitKey, MemoryStore, PromotionOutcome};
 use aonix_opt::optimize;
-use aonix_trans_ai::{Aftermath, AgentEpisode, Closed, EpisodeTask, LearningLog, Verdict};
+use aonix_trans_ai::{
+    Aftermath, AgentEpisode, Closed, EpisodeTask, LearningLog, LogError, Verdict,
+};
 use aonix_verify::{EXHAUSTIVE_LIMIT, Verified, certify};
 
 use crate::agent::Agent;
@@ -61,7 +63,7 @@ pub struct Coordinator {
 /// What happened to a solved circuit.
 struct Offer {
     aftermath: Aftermath,
-    outcome: Option<PromotionOutcome>,
+    outcome: Result<PromotionOutcome, CoordinatorError>,
 }
 
 impl Coordinator {
@@ -120,8 +122,11 @@ impl Coordinator {
         match offer {
             Some(Ok(offer)) => {
                 offered_gates = Some(offer.aftermath.offered_gates);
-                promotion = offer.outcome;
                 log.aftermath = Some(offer.aftermath);
+                match offer.outcome {
+                    Ok(outcome) => promotion = Some(outcome),
+                    Err(error) => failure = Some(error),
+                }
             }
             Some(Err(error)) => failure = Some(error),
             None => {}
@@ -162,10 +167,12 @@ impl Coordinator {
         let offered = &verified.document().circuit;
         let key = CircuitKey::simple(task.id.clone()).map_err(platform)?;
         let outcome = self.memory.promote(&key, &verified);
+        // Best effort: a memory that just failed may not answer this either.
         let official_hash = self
             .memory
             .active_hash(&key)
-            .map_err(platform)?
+            .ok()
+            .flatten()
             .unwrap_or_default();
         let aftermath = Aftermath {
             offered_hash: hash_canonical(offered),
@@ -178,7 +185,7 @@ impl Coordinator {
         };
         Ok(Offer {
             aftermath,
-            outcome: Some(outcome.map_err(platform)?),
+            outcome: outcome.map_err(platform),
         })
     }
 
@@ -232,7 +239,7 @@ impl Coordinator {
             match log.write_new(&file) {
                 Ok(()) => return Ok(file),
                 // Taken, by an earlier episode or one running now.
-                Err(_) if file.exists() => continue,
+                Err(LogError::Exists(_)) => continue,
                 Err(error) => return Err(platform(error)),
             }
         }

@@ -16,6 +16,19 @@ pub type AonixResult<T> = Result<T, AonixError>;
 /// for downstream tooling to map it to the documented `cause_code`.
 #[derive(Debug, Clone, Error, PartialEq, Eq)]
 pub enum AonixError {
+    /// A tag or group kind used below the level that allows it (`docs/24`
+    /// §C.2).
+    #[error("{what:?} needs level {first} or higher, and {name:?} is at level {level}")]
+    TagNotAllowedAtLevel {
+        name: String,
+        what: String,
+        first: u32,
+        level: u32,
+    },
+
+    #[error("a circuit has at most one clock")]
+    MultipleClocks,
+
     /// A `[temporal]` wire that does not go from an output port to a free
     /// input port.
     #[error("invalid feedback wire: {detail}")]

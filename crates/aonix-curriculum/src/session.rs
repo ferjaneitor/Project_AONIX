@@ -39,7 +39,7 @@ pub struct Reply {
 }
 
 enum Activity {
-    Build(Episode),
+    Build(Box<Episode>),
     Quiz(Quiz),
 }
 
@@ -307,7 +307,7 @@ impl Session {
         let activity = match &entry.kind {
             TaskKind::Build(build) => {
                 text.push_str(&goal(build));
-                Activity::Build(Episode::new(build))
+                Activity::Build(Box::new(Episode::new(build)))
             }
             TaskKind::Quiz(kind) => {
                 let quiz = Quiz::new(kind);
