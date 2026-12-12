@@ -197,7 +197,7 @@ impl RegressionSuite {
             .collect();
         let temporary = file.with_extension("tmp");
         std::fs::write(&temporary, text)?;
-        std::fs::rename(temporary, file)
+        crate::replace_file(&temporary, file)
     }
 }
 

@@ -381,8 +381,7 @@ fn write_atomic(path: &Path, content: &str) -> io::Result<()> {
     // On disk before the rename makes it visible.
     file.sync_all()?;
     drop(file);
-    fs::rename(&temp, path)?;
-    Ok(())
+    aonix_verify::replace_file(&temp, path)
 }
 
 fn write_if_absent(path: &Path, content: &str) -> io::Result<()> {

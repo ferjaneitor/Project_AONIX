@@ -18,6 +18,7 @@
 //! The [`suite`] module (layer 8) chooses inputs by level and feeds them to
 //! [`verify_inputs`].
 
+mod files;
 pub mod generators;
 pub mod report;
 mod sequence;
@@ -25,6 +26,7 @@ pub mod spec;
 pub mod suite;
 pub mod verify;
 
+pub use files::replace_file;
 pub use generators::{EXHAUSTIVE_LIMIT, edge_cases, exhaustive, random};
 pub use report::{Decision, FailingCase, Guarantee, VerificationReport, VerifyError};
 pub use sequence::{MachineStep, SequenceOutcome, verify_sequence};

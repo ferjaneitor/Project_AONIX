@@ -112,6 +112,12 @@ encadenada, con verificación exhaustiva y este historial por cada cambio**.
 
 ## Bitácora (entradas, más reciente arriba)
 
+### 2026-12-12 — H-31: guardar con el archivo abierto por otro
+Provocado a propósito: Windows rechaza el `rename` si otro programa tiene abierto
+el destino (antivirus, indexador). Progreso, memoria y regresiones reintentan
+ahora durante un segundo (T-64). No está demostrado que fuera la causa del fallo
+visto una vez.
+
 ### 2026-12-12 — Tareas con memoria para agentes y coordinador
 `EpisodeTask.goal` puede ser una máquina de referencia: el agente ve los cables
 y la definición, pregunta `spec` y prueba `run` paso a paso, y `stop` verifica

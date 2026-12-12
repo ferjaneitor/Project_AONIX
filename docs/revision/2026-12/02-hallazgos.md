@@ -47,7 +47,7 @@ código).
 | H-28 | S4 | Comprobado | Clippy no está limpio (15 avisos) y el toolchain no está fijado | ✅ Etapa 0 |
 | H-29 | S4 | Comprobado | El código no está formateado con `rustfmt` | ✅ Fase 14; el CI lo exige |
 | H-30 | S4 | Leído | `docs/21 §gates` no coincide con el código | ✅ D-12 aplicada |
-| H-31 | S3 | Visto una vez | La partida completa falló una vez en los tests y no se ha podido repetir | Abierto |
+| H-31 | S3 | Visto una vez | La partida completa falló una vez en los tests y no se ha podido repetir | ✅ mecanismo probable corregido (T-64) |
 | H-32 | S3 | Medido | La lista explícita de acciones crece con el cuadrado de las señales | ✅ T-62 |
 
 Total: 30 hallazgos — 4 críticos (S1), 9 altos (S2), 10 medios (S3), 7 bajos (S4).
@@ -472,6 +472,13 @@ de la salida. No ha vuelto a fallar en 25 ejecuciones seguidas, 120 simultáneas
 ni 13 del workspace completo. No hay carpetas temporales compartidas. **Sospecha sin
 comprobar:** el `rename` sobre un archivo que Windows tiene abierto un instante.
 Si reaparece: guardar la salida completa antes de tocar nada.
+
+**Actualización:** la sospecha se ha provocado a propósito (`held_files.rs`): con
+el destino abierto sin compartir el borrado, el guardado fallaba con «Acceso
+denegado» (código 5). Los tres sitios que sustituyen archivos usan ahora
+`replace_file`, que reintenta durante un segundo (T-64). Como el mensaje de
+aquella vez se perdió, **no está demostrado** que fuera esta la causa: si vuelve
+a fallar, se reabre.
 
 ### H-32. La lista de acciones legales es cuadrática
 `AND`/`OR` admiten cualquier par de señales: con 5 000 compuertas y una señal

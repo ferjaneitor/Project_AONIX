@@ -157,7 +157,7 @@ impl Progress {
         }
         let temporary = file.with_extension("tmp");
         std::fs::write(&temporary, text).map_err(fail)?;
-        std::fs::rename(temporary, file).map_err(fail)
+        aonix_verify::replace_file(&temporary, file).map_err(fail)
     }
 
     pub fn report(&self, level: &Level) -> LevelReport {
