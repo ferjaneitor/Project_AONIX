@@ -151,6 +151,15 @@ mod tests {
         }
     }
 
+    #[test]
+    fn the_demo_circuit_loads() {
+        let adder = concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/demo/four_bit_full_adder.aoncir"
+        );
+        assert_eq!(load(adder).unwrap().input_count(), 9);
+    }
+
     /// Needs a Vulkan device, so it is run by hand: `cargo test -- --ignored`.
     #[test]
     #[ignore = "needs a Vulkan GPU"]

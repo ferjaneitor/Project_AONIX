@@ -3,7 +3,7 @@
 <!-- estado:inicio -->
 > **Estado de implementación** — revisado el 2026-12-11.
 >
-> Parcial: modelo visual y visor HTML. El renderizador Vulkan está pendiente (P-01).
+> Implementado en lo principal (`aonix-viewer`); ver en el interno lo que falta.
 >
 > | Sección o regla | Estado | Nota |
 > |-----------------|--------|------|

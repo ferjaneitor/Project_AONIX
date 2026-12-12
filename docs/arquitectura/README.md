@@ -26,7 +26,7 @@ arquitectura objetivo está en
 | 10 | Currículo | `aonix-curriculum` | Niveles 0–13 |
 | 11 | Traducción humana | `aonix-trans-human` | Implementada |
 | 12 | Traducción para IA | `aonix-trans-ai` | Implementada |
-| 13 | Visualización 2D | `aonix-vis` | Modelo visual y visor HTML; Vulkan pendiente |
+| 13 | Visualización 2D | `aonix-vis`, `aonix-viewer` | Implementada (Vulkan y HTML) |
 | 14 | Experimentación y auditoría | — | Pendiente |
 | 15 | Coordinador central | `aonix-coord` | Implementado |
 | — | Optimizador (fase 6) | `aonix-opt` | Implementado (4 transformaciones) |
@@ -52,6 +52,7 @@ Tomado de cada `Cargo.toml`:
 | `aonix-coord` | `aonix-core`, `aonix-validate`, `aonix-verify`, `aonix-eval`, `aonix-opt`, `aonix-memory`, `aonix-curriculum`, `aonix-trans-ai` | `thiserror` |
 | `aonix-vis` | `aonix-core`, `aonix-sim` | — |
 | `aonix` (facade) | los 12 anteriores | — |
+| `aonix-viewer` | `aonix` | `wgpu` (solo Vulkan), `winit` |
 | `aonix-cli` | `aonix` | — |
 
 ```

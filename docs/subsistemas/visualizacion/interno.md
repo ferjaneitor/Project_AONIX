@@ -50,6 +50,24 @@ daltonismo (Okabe-Ito); el color de una señal dice si vale 1, 0 o no está
 evaluada. La geometría se recalcula solo cuando cambia algo; mover la cámara es
 una matriz. Con el zoom muy lejano no se dibujan los nombres.
 
+### Criterios de aceptación, comprobados el 2026-12-12
+
+| Criterio ([hoja de ruta](../../proyecto/11-roadmap.md)) | Resultado |
+|----------|-----------|
+| Abrir un `four_bit_full_adder.aoncir` y navegarlo | Probado con ratón y teclado: rueda, arrastre, `F`, clic y teclas |
+| Animar una entrada | Las columnas se iluminan en orden |
+| 60 FPS con 10³ nodos | 1 202 nodos a 1920×1080: 0,39 ms por cuadro (0,35 acercado con nombres) sin ventana; cambiar de estado, 12–18 ms |
+
+Medido con `--bench` en una RTX 4050 portátil; en otra GPU serán otras cifras.
+En la ventana, con sincronización vertical, salieron 54 por segundo en una
+pantalla de 60 Hz; sin ella, 1 105: el ritmo lo pone la pantalla.
+
+### Cables
+
+Un cable entre columnas vecinas gira en el hueco entre ellas. Uno más largo baja
+por la franja libre bajo su fila: cruzar una compuerta se leería como una
+conexión que no existe (hay un test).
+
 ### Lo que la norma pide y no está
 
 Trazar un camino entre una entrada y una salida, reproducir la trayectoria de un

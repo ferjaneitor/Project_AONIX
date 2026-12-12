@@ -1,8 +1,7 @@
 # Visualización 2D (capa 13)
 
-**Crate:** `aonix-vis`.
-**Estado:** modelo visual y visor HTML/SVG implementados (Fase 11); el
-renderizador **Vulkan está pendiente**.
+**Crates:** `aonix-vis` (modelo, escena, interacción, HTML) y `aonix-viewer` (GPU).
+**Estado:** implementada (Fase 11): visor Vulkan y página HTML.
 **Cómo funciona:** [interno.md](interno.md).
 
 ## Qué es
@@ -20,7 +19,15 @@ escribe en memoria canónica.
 **Criterios de aceptación (docs/11):** abrir un `four_bit_full_adder.aoncir` y
 navegarlo con fluidez; animar una entrada; 60 FPS con hasta 10³ nodos.
 
-## Decisiones pendientes
+## Probarlo
 
-- Backend Vulkan: `ash`, `wgpu` o `vulkano` (P-01 en [decisiones](../../proyecto/decisiones.md)).
+```powershell
+cargo run --release -q -p aonix-viewer -- crates/aonix-viewer/demo/four_bit_full_adder.aoncir
+```
+
+Necesita un controlador Vulkan.
+
+## Pendiente
+
+- Lo que [interno](interno.md) lista como no hecho.
 - Persistencia de disposiciones manuales en la memoria visual.

@@ -3,9 +3,9 @@ format_version = "1.0.0"
 encoding = "utf-8"
 
 [meta]
-name = "unnamed_circuit"
+name = "four_bit_full_adder"
 version = "1.0.0"
-level = 0
+level = 8
 hash_canonical = "blake3:14638852bbb789cc8dfa6706cd10e4c0a93ad3d82c7d2ec35701dd2f712a5052"
 status = "official_active"
 

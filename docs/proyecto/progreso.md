@@ -10,13 +10,13 @@
 
 ## Estado actual (resumen)
 
-- **Fase del roadmap:** Fases 1–10 **implementadas** y las 12–13; la 11 en parte (niveles 0–5 jugables con
-  `aonix-cli play`; explicaciones con `aonix-cli explain`). La [revisión estructural](../revision/2026-12/00-README.md)
-  (etapas 0–7) está aplicada. **Siguiente: Fase 14 (robustez).** Falta ver
-  el CI en verde: todavía no se ha ejecutado.
-- **Estructura:** **workspace Cargo multi-crate** (14 crates).
+- **Fase del roadmap:** Fases 1–13 **implementadas** y la primera tanda de la 14
+  (niveles 0–13 jugables con `aonix-cli play`; visor Vulkan `aonix-viewer`). La
+  [revisión estructural](../revision/2026-12/00-README.md) está aplicada. Falta
+  ver el CI en verde (todavía no se ha ejecutado) y unir las ramas a `master`.
+- **Estructura:** **workspace Cargo multi-crate** (15 crates).
 - **Salud (2026-12-11, `rustc 1.89`):** `cargo build`, `cargo test --workspace`
-  (**365 tests** en verde, 3 ignorados), `cargo clippy -D warnings` y
+  (**377 tests** en verde, 3 ignorados), `cargo clippy -D warnings` y
   `cargo doc -D warnings` limpios.
 - **Reglas absolutas:** R2 (solo AND/OR/NOT) blindada por tipos, en el tipo de
   compuerta y en su aridad. R1 (2D) aún no tiene representación geométrica que
@@ -26,7 +26,7 @@
 
 ```bash
 cargo build --workspace
-cargo test  --workspace            # 365 tests, 0 fallos
+cargo test  --workspace            # 377 tests, 0 fallos
 cargo clippy --workspace --all-targets -- -D warnings   # 0 warnings
 RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps   # 0 warnings
 # CLI:
@@ -77,7 +77,7 @@ facade `aonix` mantiene estables las rutas `aonix::circuit_model`, `aonix::forma
 | 8 | Traducción humana | ✅ completa y verificada |
 | 9 | Traducción para IA | ✅ completa y verificada |
 | 10 | Coordinador central | ✅ completa y verificada |
-| 11 | Visualización 2D Vulkan | 🟡 modelo visual y visor HTML; **Vulkan pendiente** (decisión P-01) |
+| 11 | Visualización 2D Vulkan | ✅ completa y verificada |
 | 12 | Niveles avanzados / ALU (6–10) | ✅ completa y verificada |
 | 13 | Temporalidad / CPU mínima (11–13) | ✅ completa y verificada |
 | 14 | Robustecimiento y benchmarks | 🟡 continua; primera tanda hecha |
@@ -111,6 +111,13 @@ encadenada, con verificación exhaustiva y este historial por cada cambio**.
 ---
 
 ## Bitácora (entradas, más reciente arriba)
+
+### 2026-12-12 — Fase 11 completada: visor Vulkan
+- `aonix-viewer` con `wgpu`/`winit`: zoom, desplazamiento, cono, detalle, animación,
+  comparación, captura a PNG y medición.
+- La escena y la interacción viven en `aonix-vis` y se prueban sin GPU.
+- Corregido el enrutado: los cables largos pasaban por encima de compuertas.
+- 1 202 nodos a 0,39 ms por cuadro en una RTX 4050 (la meta son 16,7 ms).
 
 ### 2026-12-12 — Fase 14: robustez
 - *Fuzzing* con semilla del parser, los niveles, las órdenes del juego y las del
@@ -440,5 +447,4 @@ encadenada, con verificación exhaustiva y este historial por cada cambio**.
 **Fase 14 — Robustecimiento:** rendimiento, *fuzzing* del parser, regresión y
 pendientes de la revisión ([roadmap](11-roadmap.md)).
 
-Pendiente de decisión: backend de Vulkan (P-01). Sigue sin verse el CI: falta el
-pull request.
+Sigue sin verse el CI: falta el pull request.

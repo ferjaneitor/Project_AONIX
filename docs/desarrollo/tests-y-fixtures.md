@@ -1,8 +1,8 @@
 # Tests y fixtures
 
-Total: **365 tests** = 132 unitarios (dentro de cada crate) + 230 de
-integración (en `crates/aonix/tests/` y `crates/aonix-cli/tests/`) + 3 doctests, más 3 marcados `#[ignore]`
-(4 mediciones de rendimiento y la regeneración de la referencia).
+Total: **377 tests** = 137 unitarios (dentro de cada crate) + 237 de
+integración (en `crates/aonix/tests/` y `crates/aonix-cli/tests/`) + 3 doctests, más 6 marcados `#[ignore]`
+(4 mediciones de rendimiento, la regeneración de la referencia y el test de GPU).
 
 ## Tests unitarios por crate
 
@@ -15,7 +15,11 @@ integración (en `crates/aonix/tests/` y `crates/aonix-cli/tests/`) + 3 doctests
 | `aonix-memory` | 8 (+1 doctest) | `store.rs` (directorios temporales) |
 | `aonix-verify` | 8 (+1 doctest) | `spec.rs`, `generators.rs` (`verify.rs` y `suite.rs` se prueban en integración) |
 | `aonix-opt` | 4 | `optimize.rs` |
-| `aonix`, `aonix-cli`, `aonix-curriculum`, `aonix-trans-human`, `aonix-trans-ai`, `aonix-coord`, `aonix-vis` | 0 | Se prueban en integración |
+| `aonix`, `aonix-cli`, `aonix-curriculum`, `aonix-trans-human`, `aonix-trans-ai`, `aonix-coord` | 0 | Se prueban en integración |
+
+`aonix-vis` tiene 1 test unitario (la letra) y `aonix-viewer` 4 (PNG, opciones,
+circuito de ejemplo) más 1 que necesita GPU:
+`cargo test -p aonix-viewer -- --ignored`.
 
 ## Tests de integración (`crates/aonix/tests/`)
 
@@ -48,9 +52,10 @@ integración (en `crates/aonix/tests/` y `crates/aonix-cli/tests/`) + 3 doctests
 | `coordinator.rs` | 7 | Sumador de 4 bits con el agente de búsqueda; 8 episodios a la vez; agente por flujos; corte por rechazos; tarea de 33 entradas; fallo de la memoria |
 | `aonix-cli/tests/run.rs` | 7 | El binario como coordinador, visor y simulador secuencial; errores que no destruyen nada |
 | `temporal.rs` | 6 | Latch en el tiempo, oscilador, cables inválidos, verificación por secuencias, `[temporal]` y la CPU de ejemplo |
-| `visual.rs` | 6 | Un nodo por compuerta y puerto, disposición determinista sin solapes, valores y conos, página autocontenida |
+| `visual.rs` | 7 | Un nodo por compuerta y puerto, disposición determinista sin solapes ni cables sobre nodos, valores, conos, página |
 | `fuzz_parser.rs` | 4 | Archivos dañados y órdenes aleatorias: nunca un fallo; los registros se reproducen |
 | `tag_levels.rs` | 3 | Etiquetas según el nivel, un solo reloj |
+| `viewer.rs` | 6 | El visor sin ventana: triángulos, colores por valor, cámara, clics, animación y comparación |
 | `explain.rs` | 6 | Las descripciones coinciden con el simulador y las causas citadas bastan, en circuitos aleatorios |
 | `phase6_optimizer.rs` | 3 | Redundante → canónico; CSE; solo AND/OR/NOT |
 

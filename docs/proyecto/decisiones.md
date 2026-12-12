@@ -67,6 +67,8 @@ decisiones de la revisión de 2026-12 (D-1 … D-9) están detalladas en
 | T-57 | 2026-12-12 | Las tareas secuenciales no entran en memoria canónica ni en el coordinador | La memoria compara funciones combinacionales | `session.rs` |
 | T-58 | 2026-12-12 | Las reglas de etiquetas por nivel se aplican a archivos con `[meta]`; un circuito sin ella no tiene nivel | Nivel 0 por defecto significaría «desconocido», y lo escrito debe volver a leerse | `format/aoncir/parse.rs` |
 | T-59 | 2026-12-12 | D-12 aplicada: un productor por señal, sin excepción de la regla 5, sin regla 8 | La norma dice lo que el código ya exige | docs/21 |
+| T-60 | 2026-12-12 | Vulkan con `wgpu` (solo ese backend) y `winit`, en un crate aparte (`aonix-viewer`) | Menos código `unsafe` que `ash`; nada más arrastra las dependencias. Decidido por el usuario | `aonix-viewer` |
+| T-61 | 2026-12-12 | Lo que se ve se decide en `aonix-vis`, sin GPU; el visor solo sube triángulos. Texto y PNG propios | Se prueba sin GPU y no añade más dependencias | `aonix-vis/src/scene.rs` |
 
 ### Registro de cambios a la norma (docs/25)
 
@@ -83,7 +85,7 @@ decisiones de la revisión de 2026-12 (D-1 … D-9) están detalladas en
 | Id | Decisión | Bloquea | Detalle |
 |----|----------|---------|---------|
 | D-6 | Tests de integración por crate | — | [06-decisiones-abiertas](../revision/2026-12/06-decisiones-abiertas.md) |
-| P-01 | Backend de Vulkan: `ash`, `wgpu` o `vulkano` | Fase 11 | [docs/09](../subsistemas/visualizacion/09-visualizacion-vulkan.md) |
+| P-01 | ~~Backend de Vulkan~~ Resuelta: `wgpu` (T-60) | — | [interno](../subsistemas/visualizacion/interno.md) |
 | P-02 | Licencia del proyecto | Publicación | — |
 | P-03 | ~~Representación física de `.aonclg`~~ Resuelta: TOML (T-43) | — | [interno](../subsistemas/traduccion-ia/interno.md) |
 | P-04 | Política de versionado del propio AONIX (semver o calendario) | Primera versión pública | [docs/11](11-roadmap.md) |

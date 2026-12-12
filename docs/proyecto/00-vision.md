@@ -11,7 +11,7 @@
 > | "Si pasa, gana. Si no pasa, no entra" | ✅ | La memoria solo acepta `Verified` |
 > | AONIX funciona sin IA | ✅ | Todo es determinista; no hay ninguna dependencia de IA |
 > | Currículo y traducción humana | ✅ | Fases 7 y 8 |
-> | Traducción para IA y visualización | ⬜ | Fases 9 y 11 |
+> | Traducción para IA y visualización | ✅ | Fases 9 y 11 |
 >
 > ✅ implementado · 🟡 parcial · ❌ el código lo incumple · ⬜ sin implementar · ⏸ en pausa · ⚠️ texto desactualizado
 >

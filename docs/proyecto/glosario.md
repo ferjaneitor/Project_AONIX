@@ -7,7 +7,7 @@
 >
 > | Sección o regla | Estado | Nota |
 > |-----------------|--------|------|
-> | Vulkan — backend pendiente | ✅ | Sigue pendiente (P-01) |
+> | Vulkan — backend pendiente | ✅ | Decidido: `wgpu` (P-01) |
 >
 > ✅ implementado · 🟡 parcial · ❌ el código lo incumple · ⬜ sin implementar · ⏸ en pausa · ⚠️ texto desactualizado
 >
