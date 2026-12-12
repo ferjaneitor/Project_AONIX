@@ -76,3 +76,18 @@ fn a_circuit_without_meta_keeps_its_tags() {
     let circuit = parse(&document(11, &["clock"], "")).unwrap();
     assert_eq!(parse(&write(&circuit)).unwrap(), circuit);
 }
+
+/// `docs/24` §U.7: LSB first, for every group and with no way to say otherwise.
+#[test]
+fn a_group_cannot_declare_its_own_endianness() {
+    let text = document(1, &["data_bit", "data_bit"], "bus");
+    assert!(parse_document(&text).is_ok());
+    let big = text.replace("kind = \"bus\"", "kind = \"bus\"\nendianness = \"big\"");
+    assert!(parse_document(&big).is_err());
+}
+
+/// `docs/24` §"Política de extensión": no namespace is registered.
+#[test]
+fn a_tag_of_an_unregistered_namespace_is_rejected() {
+    assert!(!accepted(1, &["lab1:special_marker"], ""));
+}

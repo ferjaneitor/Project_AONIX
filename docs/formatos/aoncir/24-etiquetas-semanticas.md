@@ -3,7 +3,7 @@
 <!-- estado:inicio -->
 > **Estado de implementación** — revisado el 2026-12-11.
 >
-> Vigente. Catálogo y reglas por nivel implementados; faltan la coherencia de endianness, los avisos y los espacios de nombres.
+> Vigente. Catálogo y reglas implementados; faltan los avisos de U.2.
 >
 > | Sección o regla | Estado | Nota |
 > |-----------------|--------|------|
@@ -12,7 +12,7 @@
 > | Categoría 6 (7 tipos de grupo) | ✅ | `SemanticGroupKind` |
 > | Categoría 8 y `instruction_bus` | ✅ | Desde el nivel 13 |
 > | U.1 una etiqueta o vacío | ✅ | Por construcción |
-> | U.2 coherencia familia → etiqueta (warning) | ⬜ | No hay canal de warnings |
+> | U.2 coherencia familia → etiqueta (warning) | ⬜ | El circuito no declara familia: habría que adivinarla por el nombre |
 > | U.3 conservación bajo optimización | ✅ | — |
 > | U.4 etiquetas en el hash | ✅ | — |
 > | U.6–U.7 `bit_position`, LSB-first | ✅ | — |
@@ -20,7 +20,8 @@
 > | C.2 conflictos por nivel | ✅ | En archivos con `[meta]` |
 > | C.3 compatibilidad miembro → grupo | ✅ | Regla B2 del validador de documento |
 > | Un solo `clock` | ✅ | — |
-> | Endianness coherente, namespaces | ⬜ | H-26 |
+> | Endianness coherente entre grupos | ✅ | Una sola convención y ningún campo para cambiarla |
+> | Extensión por namespace | ✅ | Ninguno registrado: se rechaza toda etiqueta `ns:nombre` |
 >
 > ✅ implementado · 🟡 parcial · ❌ el código lo incumple · ⬜ sin implementar · ⏸ en pausa · ⚠️ texto desactualizado
 >

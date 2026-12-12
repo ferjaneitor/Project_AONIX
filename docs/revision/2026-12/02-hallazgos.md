@@ -42,7 +42,7 @@ código).
 | H-23 | S2 | Comprobado | `[meta]` no se valida | ✅ Etapa 3 |
 | H-24 | S3 | Comprobado | Hash sin `predecessor`, contra docs/21 | ✅ Etapa 0 (D-10) |
 | H-25 | S2 | Comprobado | El oficial activo puede tener señales muertas | ✅ Etapa 4 |
-| H-26 | S3 | Leído | Reglas de etiquetas de docs/24 sin aplicar | 🟡 Fase 14: niveles, un reloj y categoría 8; faltan endianness y avisos |
+| H-26 | S3 | Leído | Reglas de etiquetas de docs/24 sin aplicar | 🟡 Fase 14 y T-67; solo faltan los avisos de U.2 |
 | H-27 | S4 | Comprobado / leído | Contradicciones dentro de la norma | ✅ Etapa 0 (ranking: D-5) |
 | H-28 | S4 | Comprobado | Clippy no está limpio (15 avisos) y el toolchain no está fijado | ✅ Etapa 0 |
 | H-29 | S4 | Comprobado | El código no está formateado con `rustfmt` | ✅ Fase 14; el CI lo exige |

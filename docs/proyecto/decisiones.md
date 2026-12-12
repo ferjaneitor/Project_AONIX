@@ -74,6 +74,7 @@ decisiones de la revisión de 2026-12 (D-1 … D-9) están detalladas en
 | T-64 | 2026-12-12 | Sustituir un archivo reintenta un segundo ante «acceso denegado», con una sola función en el crate más bajo que escribe (`aonix-verify`) | Windows rechaza el `rename` mientras otro programa tiene abierto el destino (H-31); `aonix-core` sigue sin tocar el disco | `aonix_verify::replace_file` |
 | T-65 | 2026-12-12 | Identidad, aniquilación, absorción y constantes se resuelven con una sola regla por tabla de verdad (A.2, ≤ 16 entradas); solo se escriben aparte las reescrituras que crean compuertas (C.2, D.2, D.4) | Menos código y más alcance que una regla por ley; el verificador sigue comparando contra el original | `aonix-opt/src/transform.rs` |
 | T-66 | 2026-12-12 | Un `.aonclg` se reproduce sobre su circuito final: aparece lo que cada línea creó | Dibujar estados a medias pediría una disposición para circuitos incompletos; así se reutiliza la misma escena | `Viewer::replaying` |
+| T-67 | 2026-12-12 | La coherencia de endianness y los espacios de nombres no necesitan código: la convención es única y no hay ninguno registrado. Los avisos de U.2 quedan sin hacer | El parser ya rechaza ambos (fijado con tests); U.2 pide la familia del circuito, que el modelo no declara | `tag_levels.rs` |
 
 ### Registro de cambios a la norma (docs/25)
 

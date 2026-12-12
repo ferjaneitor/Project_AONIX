@@ -112,6 +112,11 @@ encadenada, con verificación exhaustiva y este historial por cada cambio**.
 
 ## Bitácora (entradas, más reciente arriba)
 
+### 2026-12-12 — H-26: endianness y espacios de nombres
+No hacía falta código: solo existe LSB en la posición 0, el parser no admite un
+campo para cambiarlo y no hay espacios de nombres registrados. Fijado con dos
+tests (T-67). Quedan los avisos de U.2.
+
 ### 2026-12-12 — Visor: caminos y reproducción de intentos
 Clic derecho en una entrada traza lo que alcanza (y, con una salida elegida, el
 camino entre ambas). `aonix-viewer <intento.aonclg>` reproduce la construcción
