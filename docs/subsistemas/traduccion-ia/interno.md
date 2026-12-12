@@ -50,6 +50,25 @@ un test comprueba en episodios aleatorios que ambas formas coinciden.
 `AgentState` se construye solo con la tarea y el circuito parcial: no lee la
 memoria, así que no puede filtrarla.
 
+## Tareas con memoria (T-63)
+
+`EpisodeTask.goal` es `Combinational(Specification)` o `Sequential` (cables,
+salidas observadas, máquina de referencia y definición en palabras).
+
+| Lo que cambia | En una tarea con memoria |
+|---------------|--------------------------|
+| Estado | Sin tabla; `wires` (`q -> q_previous`) y `goal` |
+| `spec <paso> <paso>…` | Lo que muestra la máquina desde el estado 0; un grupo de bits por paso, solo de las entradas que no mueve un cable; `-` si la entrada no está definida |
+| `run <paso> <paso>…` | Lo mismo, pero con el circuito propio |
+| `test`, `why` | Siguen valiendo sobre el circuito sin tiempo, con todas sus entradas |
+| `stop` | `verify_sequence`: todas las secuencias. Si falla se dice la longitud, no los valores |
+| Registro | El `.aoncir` guardado lleva `[temporal]` |
+| Memoria canónica | Nunca (la memoria compara funciones) |
+
+`SearchAgent` las abandona sin preguntar: preguntando entrada por entrada no se
+aprende una máquina. Un test resuelve todas las de `solutions_11_13.txt` por el
+coordinador y reproduce cada registro.
+
 ## Recompensa
 
 | Momento | Evento | Valor |

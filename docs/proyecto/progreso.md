@@ -112,6 +112,12 @@ encadenada, con verificación exhaustiva y este historial por cada cambio**.
 
 ## Bitácora (entradas, más reciente arriba)
 
+### 2026-12-12 — Tareas con memoria para agentes y coordinador
+`EpisodeTask.goal` puede ser una máquina de referencia: el agente ve los cables
+y la definición, pregunta `spec` y prueba `run` paso a paso, y `stop` verifica
+todas las secuencias (T-63). El registro guarda el `.aoncir` con `[temporal]`.
+Todas las soluciones de los niveles 11–13 se juegan y reproducen en un test.
+
 ### 2026-12-12 — H-32: el estado de la IA crece con el circuito
 La lista de acciones legales crecía con el cuadrado de las señales. Ahora
 `AgentState` las **describe**: `new_gate` (fuentes × señales libres) y

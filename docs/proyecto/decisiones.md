@@ -70,6 +70,7 @@ decisiones de la revisión de 2026-12 (D-1 … D-9) están detalladas en
 | T-60 | 2026-12-12 | Vulkan con `wgpu` (solo ese backend) y `winit`, en un crate aparte (`aonix-viewer`) | Menos código `unsafe` que `ash`; nada más arrastra las dependencias. Decidido por el usuario | `aonix-viewer` |
 | T-61 | 2026-12-12 | Lo que se ve se decide en `aonix-vis`, sin GPU; el visor solo sube triángulos. Texto y PNG propios | Se prueba sin GPU y no añade más dependencias | `aonix-vis/src/scene.rs` |
 | T-62 | 2026-12-12 | El agente recibe las compuertas posibles como producto (`new_gate`: fuentes × señales libres) y las asignaciones como `open_outputs` × fuentes, no como lista | La lista crecía con el cuadrado (H-32); el producto dice exactamente lo mismo y crece con el circuito. Decidido por Claude con autorización general del usuario | `AgentState`, `BuildState::open_signals` |
+| T-63 | 2026-12-12 | Las tareas con memoria se juegan por episodios y por el coordinador; a la memoria canónica siguen sin entrar (sustituye la parte del coordinador de T-57) | Es lo que faltaba para que un agente recorra todo el currículo. Decidido por Claude con autorización general del usuario | `Goal::Sequential`, `aonix-coord` |
 
 ### Registro de cambios a la norma (docs/25)
 

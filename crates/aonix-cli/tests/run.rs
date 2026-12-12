@@ -132,3 +132,9 @@ fn extra_bits_for_a_circuit_without_time_are_an_error() {
         .unwrap();
     assert!(!output.status.success());
 }
+
+#[test]
+fn a_task_with_memory_needs_another_agent() {
+    let (success, printed) = run(&["sr_latch"], &folder("memory"), "");
+    assert!(!success && printed.contains("--agent stdin"), "{printed}");
+}

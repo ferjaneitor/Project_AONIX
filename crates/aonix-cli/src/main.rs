@@ -24,6 +24,7 @@ use std::io::{BufRead, IsTerminal, Write};
 use std::path::Path;
 use std::process::ExitCode;
 
+use aonix::agent::Goal;
 use aonix::circuit_model::{Bit, Circuit, InputVector};
 use aonix::coord::{Agent, Coordinator, SearchAgent, StreamAgent, catalog_task};
 use aonix::curriculum::{Catalog, Session};
@@ -346,6 +347,9 @@ fn cmd_run(args: &[String]) -> Result<(), String> {
     let catalog = Catalog::builtin().map_err(|error| error.to_string())?;
     let task = catalog_task(&catalog, id)
         .ok_or_else(|| format!("there is no task {id:?} to build (see `play`, then `tasks`)"))?;
+    if kind == "search" && matches!(task.goal, Goal::Sequential { .. }) {
+        return Err("the search agent builds no memory: use --agent stdin".into());
+    }
     let coordinator = Coordinator::new(data);
     let mut agent: Box<dyn Agent> = match kind {
         "search" => Box::new(SearchAgent::new(name.unwrap_or("search"))),

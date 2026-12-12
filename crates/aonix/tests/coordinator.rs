@@ -3,7 +3,7 @@
 use std::collections::VecDeque;
 use std::path::PathBuf;
 
-use aonix::agent::{AgentEpisode, EpisodeTask, LearningLog, Verdict};
+use aonix::agent::{AgentEpisode, EpisodeTask, Goal, LearningLog, Verdict};
 use aonix::circuit_model::{Port, PortIdentifier, PortRole};
 use aonix::coord::{Agent, Coordinator, SearchAgent, StreamAgent, catalog_task};
 use aonix::curriculum::{Catalog, Session};
@@ -45,7 +45,9 @@ fn four_bit_full_adder() -> EpisodeTask {
         inputs,
         outputs,
         groups: Vec::new(),
-        specification: Specification::ReferenceFunction(ReferenceFunction::new(9, 5, add)),
+        goal: Goal::Combinational(Specification::ReferenceFunction(ReferenceFunction::new(
+            9, 5, add,
+        ))),
         best_gates: None,
     }
 }
@@ -214,4 +216,39 @@ fn a_memory_failure_is_noted_in_the_record_and_reported() {
     let log = LearningLog::from_toml(&std::fs::read_to_string(file).unwrap()).unwrap();
     assert_eq!(log.verdict, Verdict::Solved);
     assert!(log.aftermath.unwrap().promotion.starts_with("aborted"));
+}
+
+#[test]
+fn every_task_with_memory_can_be_solved_in_an_episode() {
+    let catalog = Catalog::builtin().unwrap();
+    let data = folder("temporal");
+    let coordinator = Coordinator::new(&data);
+    for solution in include_str!("data/solutions_11_13.txt").lines() {
+        let (id, lines) = solution.split_once('|').unwrap();
+        let mut agent = Typed(lines.split(';').chain(["stop"]).map(String::from).collect());
+        let task = || catalog_task(&catalog, id).unwrap();
+        let result = coordinator.run(task(), &mut agent).unwrap();
+        assert_eq!(result.verdict, Verdict::Solved, "{id}");
+        let log = LearningLog::from_toml(&std::fs::read_to_string(&result.log).unwrap()).unwrap();
+        log.replay(task())
+            .unwrap_or_else(|error| panic!("{id}: {error}"));
+        // A circuit with wires is never offered to memory.
+        if log.circuit.contains("temporal") {
+            assert!(result.promotion.is_none(), "{id}");
+        }
+    }
+    let session = Session::open(&data, "typed").unwrap();
+    assert!(session.progress().tasks["sr_latch"].solved);
+}
+
+#[test]
+fn the_search_agent_leaves_a_task_with_memory_alone() {
+    let data = folder("no_search");
+    let task = catalog_task(&Catalog::builtin().unwrap(), "d_latch").unwrap();
+    let result = Coordinator::new(&data)
+        .run(task, &mut SearchAgent::new("search"))
+        .unwrap();
+    assert_eq!(result.verdict, Verdict::Abandoned);
+    let log = LearningLog::from_toml(&std::fs::read_to_string(&result.log).unwrap()).unwrap();
+    assert!(log.steps.is_empty());
 }

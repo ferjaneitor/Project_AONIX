@@ -2,8 +2,10 @@
 
 use std::collections::BTreeSet;
 
-use aonix::agent::{AgentEpisode, AgentState, EpisodeTask, LearningLog, Verdict};
+use aonix::agent::{AgentEpisode, AgentState, EpisodeTask, Goal, LearningLog, Verdict};
 use aonix::circuit_model::{GateKind, Port, PortIdentifier, PortRole};
+use aonix::coord::catalog_task;
+use aonix::curriculum::Catalog;
 use aonix::testing::SplitMix64;
 use aonix::validate::{Action, BuildState, ParsedAction, parse_action};
 use aonix::verify::{Specification, TruthTable};
@@ -42,7 +44,7 @@ fn task(gate: GateKind) -> EpisodeTask {
             .collect(),
         outputs: vec![port("y", PortRole::Output)],
         groups: Vec::new(),
-        specification: Specification::TruthTable(table),
+        goal: Goal::Combinational(Specification::TruthTable(table)),
         best_gates: Some(1),
     }
 }
@@ -317,4 +319,61 @@ fn the_state_grows_with_the_circuit_and_not_with_its_square() {
     let text = episode.state().to_toml();
     assert!(text.len() < 30_000, "{} bytes", text.len());
     assert!(episode.legal_actions().len() > 40_000);
+}
+
+fn latch() -> EpisodeTask {
+    catalog_task(&Catalog::builtin().unwrap(), "sr_latch").unwrap()
+}
+
+fn say(episode: &mut AgentEpisode, line: &str) -> String {
+    let step = episode.act(line);
+    assert!(step.accepted, "{line}: {}", step.feedback);
+    step.feedback
+}
+
+#[test]
+fn a_task_with_memory_is_shown_and_questioned_over_time() {
+    let mut episode = AgentEpisode::new(latch(), "curious");
+    let state = episode.state();
+    assert_eq!(state.wires, ["q -> q_previous"]);
+    assert!(state.truth_table.is_empty());
+    assert!(state.goal.unwrap().contains("keeps its value"));
+
+    // Set, keep, clear, keep: one bit per step for each external input.
+    assert_eq!(say(&mut episode, "spec 10 00 01 00"), "1 1 0 0");
+    assert_eq!(say(&mut episode, "spec 10 11"), "1 -");
+    assert!(!episode.act("run 10").accepted, "nothing is built yet");
+    assert!(!episode.act("spec 101").accepted, "s and r only");
+
+    for line in [
+        "signal w0",
+        "or g0 w0 q_previous s",
+        "signal w1",
+        "not g1 w1 r",
+        "signal w2",
+        "and g2 w2 w0 w1",
+        "out q w2",
+    ] {
+        say(&mut episode, line);
+    }
+    assert_eq!(say(&mut episode, "run 10 00 01 00"), "1 1 0 0");
+    assert_eq!(say(&mut episode, "stop"), "solved with 3 gate(s)");
+
+    let log = episode.finish().log;
+    assert_eq!(log.verdict, Verdict::Solved);
+    // The record holds a whole file: the wires go with the circuit.
+    let written = aonix::format::aoncir::parse_document(&log.circuit).unwrap();
+    assert_eq!(written.temporal.unwrap().wires(), [("q", "q_previous")]);
+    log.replay(latch()).unwrap();
+}
+
+#[test]
+fn a_circuit_that_forgets_fails_with_the_length_of_the_sequence() {
+    let mut episode = AgentEpisode::new(latch(), "forgetful");
+    say(&mut episode, "out q s");
+    let feedback = say(&mut episode, "stop");
+    assert_eq!(feedback, "failed after a sequence of 2 step(s)");
+    let log = episode.finish().log;
+    assert_eq!(log.verdict, Verdict::Failed);
+    assert!(log.reward <= 0.5);
 }

@@ -4,12 +4,14 @@
 use std::collections::BTreeMap;
 
 use aonix_core::circuit_model::{Bit, Circuit, InputVector, Port, SemanticGroup};
-use aonix_core::format::aoncir;
+use aonix_core::format::aoncir::{self, CircuitDocument, Temporal, Wire};
 use aonix_eval::evaluate;
-use aonix_sim::simulation::simulate;
+use aonix_sim::simulation::{Sequential, simulate};
 use aonix_trans_human::why;
 use aonix_validate::{Action, BuildState, ParsedAction, parse_action};
-use aonix_verify::{Guarantee, Specification, check};
+use aonix_verify::{
+    Guarantee, MachineStep, SequenceOutcome, Specification, check, verify_sequence,
+};
 use serde::Serialize;
 
 use crate::log::{LearningLog, LogStep, Verdict};
@@ -38,6 +40,22 @@ const ELEGANCE: f64 = 0.5;
 const DEAD_SIGNAL: f64 = 0.2;
 const LEAST_WHEN_CORRECT: f64 = 1.0;
 
+/// What the circuit of a task has to do.
+pub enum Goal {
+    /// A table, a reference circuit or a function: no time.
+    Combinational(Specification),
+    /// Behaving as a machine through feedback wires (`[temporal]`).
+    Sequential {
+        /// Each from an output port to an input port.
+        wires: Vec<(String, String)>,
+        /// Leading outputs the machine says something about.
+        observed: usize,
+        machine: MachineStep,
+        /// The behaviour in words.
+        description: String,
+    },
+}
+
 /// What an attempt is about.
 pub struct EpisodeTask {
     pub id: String,
@@ -45,7 +63,7 @@ pub struct EpisodeTask {
     pub inputs: Vec<Port>,
     pub outputs: Vec<Port>,
     pub groups: Vec<SemanticGroup>,
-    pub specification: Specification,
+    pub goal: Goal,
     /// Fewest gates known; used for the reward, never shown.
     pub best_gates: Option<usize>,
 }
@@ -67,8 +85,14 @@ pub struct AgentState {
     pub rules: String,
     pub inputs: Vec<String>,
     pub outputs: Vec<String>,
-    /// `00 -> 1`, the first input being the leftmost bit. Empty for wide tasks.
+    /// `00 -> 1`, the first input being the leftmost bit. Empty for wide tasks
+    /// and for tasks with memory.
     pub truth_table: Vec<String>,
+    /// Feedback wires of a task with memory, `output -> input`.
+    pub wires: Vec<String>,
+    /// What a task with memory must do, in words.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub goal: Option<String>,
     /// The partial circuit.
     pub circuit: Vec<String>,
     pub last_feedback: String,
@@ -167,6 +191,28 @@ impl AgentEpisode {
                 .collect()
         };
         let open = !self.done();
+        let (wires, goal, queries): (_, _, &[&str]) = match &self.task.goal {
+            Goal::Combinational(_) => (
+                Vec::new(),
+                None,
+                &["test <bits>", "why <bits>", "spec <bits>"],
+            ),
+            Goal::Sequential {
+                wires, description, ..
+            } => (
+                wires
+                    .iter()
+                    .map(|(from, to)| format!("{from} -> {to}"))
+                    .collect(),
+                Some(description.clone()),
+                &[
+                    "test <bits>",
+                    "why <bits>",
+                    "spec <step> <step>...",
+                    "run <step> <step>...",
+                ],
+            ),
+        };
         AgentState {
             task: self.task.id.clone(),
             level: self.task.level,
@@ -174,6 +220,8 @@ impl AgentEpisode {
             inputs: names(&self.task.inputs),
             outputs: names(&self.task.outputs),
             truth_table: self.truth_table(),
+            wires,
+            goal,
             circuit: self.state.to_string().lines().map(String::from).collect(),
             last_feedback: self
                 .steps
@@ -188,9 +236,7 @@ impl AgentEpisode {
             } else {
                 Vec::new()
             },
-            queries: ["test <bits>", "why <bits>", "spec <bits>"]
-                .map(String::from)
-                .to_vec(),
+            queries: queries.iter().map(ToString::to_string).collect(),
             new_gate: NewGate {
                 id: self.state.fresh_id("g"),
                 sources: if open {
@@ -209,18 +255,16 @@ impl AgentEpisode {
 
     fn truth_table(&self) -> Vec<String> {
         let inputs = self.task.inputs.len();
+        let Goal::Combinational(specification) = &self.task.goal else {
+            return Vec::new();
+        };
         if inputs > TABLE_INPUTS {
             return Vec::new();
         }
-        let text = |bits: &[bool]| {
-            bits.iter()
-                .map(|&bit| if bit { '1' } else { '0' })
-                .collect::<String>()
-        };
         (0..1usize << inputs)
             .filter_map(|row| {
                 let input: Vec<bool> = (0..inputs).rev().map(|bit| (row >> bit) & 1 == 1).collect();
-                let output = self.task.specification.expected_output(&input)?;
+                let output = specification.expected_output(&input)?;
                 Some(format!("{} -> {}", text(&input), text(&output)))
             })
             .collect()
@@ -259,6 +303,12 @@ impl AgentEpisode {
     }
 
     fn perform(&mut self, verb: &str, arguments: &[&str]) -> (bool, String, f64) {
+        if matches!(verb, "spec" | "run") && matches!(self.task.goal, Goal::Sequential { .. }) {
+            return match self.over_time(verb, arguments) {
+                Ok(answer) => (true, answer, 0.0),
+                Err(problem) => (false, problem, INVALID_STEP),
+            };
+        }
         match (verb, arguments) {
             // The specification as a black box (`docs/16` §3): what is expected.
             ("spec", [bits]) => match self.expected(bits) {
@@ -287,14 +337,105 @@ impl AgentEpisode {
     }
 
     fn expected(&self, bits: &str) -> Result<String, String> {
-        let inputs = self.task.inputs.len();
-        let input = read_bits(bits, inputs)?;
-        match self.task.specification.expected_output(&input) {
-            Some(output) => Ok(output
-                .iter()
-                .map(|&bit| if bit { '1' } else { '0' })
-                .collect()),
+        let input = read_bits(bits, self.task.inputs.len())?;
+        let Goal::Combinational(specification) = &self.task.goal else {
+            return Err("a task with memory is asked step by step".to_string());
+        };
+        match specification.expected_output(&input) {
+            Some(output) => Ok(text(&output)),
             None => Err("the specification says nothing about that input".to_string()),
+        }
+    }
+
+    /// `spec` and `run` of a task with memory: one string of bits per step, for
+    /// the inputs no wire drives, answered with the observed outputs.
+    fn over_time(&self, verb: &str, steps: &[&str]) -> Result<String, String> {
+        let Goal::Sequential {
+            wires,
+            observed,
+            machine,
+            ..
+        } = &self.task.goal
+        else {
+            return Err("this task has no memory".to_string());
+        };
+        let width = self
+            .task
+            .inputs
+            .iter()
+            .filter(|port| wires.iter().all(|(_, to)| to != port.identifier.as_str()))
+            .count();
+        if steps.is_empty() {
+            return Err(format!("expected steps of {width} bit(s)"));
+        }
+        let steps = steps
+            .iter()
+            .map(|bits| read_bits(bits, width))
+            .collect::<Result<Vec<_>, _>>()?;
+        let answers: Vec<String> = if verb == "spec" {
+            // `-` where the machine leaves the input undefined.
+            let mut held = 0;
+            steps
+                .iter()
+                .map(|input| machine(&mut held, input).map_or("-".to_string(), |out| text(&out)))
+                .collect()
+        } else {
+            let circuit = self
+                .state
+                .finalize()
+                .map_err(|error| format!("not finished: {error}"))?;
+            let mut running =
+                Sequential::new(&circuit, &pairs(wires)).map_err(|error| error.to_string())?;
+            steps
+                .iter()
+                .map(|input| match running.step(input) {
+                    Ok(outputs) => Ok(text(&outputs[..*observed])),
+                    Err(error) => Err(error.to_string()),
+                })
+                .collect::<Result<_, _>>()?
+        };
+        Ok(answers.join(" "))
+    }
+
+    /// `Ok(Ok(note))` the circuit passes, `Ok(Err(why))` it fails, `Err` it
+    /// could not be judged.
+    fn judge(&self, circuit: &Circuit) -> Result<Result<String, String>, String> {
+        match &self.task.goal {
+            Goal::Combinational(specification) => {
+                let (report, guarantee) =
+                    check(circuit, specification).map_err(|error| error.to_string())?;
+                if !report.passed() {
+                    return Ok(Err(format!(
+                        "failed on {} of {} inputs",
+                        report.failing_cases.len(),
+                        report.cases_evaluated
+                    )));
+                }
+                Ok(Ok(match guarantee {
+                    Guarantee::Sampled { vectors } => {
+                        format!(", checked on {vectors} sampled inputs")
+                    }
+                    _ => String::new(),
+                }))
+            }
+            Goal::Sequential { wires, machine, .. } => {
+                match verify_sequence(circuit, &pairs(wires), *machine)
+                    .map_err(|error| error.to_string())?
+                {
+                    SequenceOutcome::Equivalent { complete: true, .. } => Ok(Ok(String::new())),
+                    SequenceOutcome::Equivalent { pairs, .. } => {
+                        Err(format!("too many states to check them all ({pairs} pairs)"))
+                    }
+                    SequenceOutcome::Differs { sequence, .. } => Ok(Err(format!(
+                        "failed after a sequence of {} step(s)",
+                        sequence.len()
+                    ))),
+                    SequenceOutcome::DoesNotSettle { sequence } => Ok(Err(format!(
+                        "does not settle after a sequence of {} step(s)",
+                        sequence.len()
+                    ))),
+                }
+            }
         }
     }
 
@@ -325,20 +466,15 @@ impl AgentEpisode {
             Ok(circuit) => circuit,
             Err(error) => return (false, format!("not finished: {error}"), INVALID_STEP),
         };
-        let (report, guarantee) = match check(&circuit, &self.task.specification) {
-            Ok(checked) => checked,
-            Err(error) => return (false, error.to_string(), INVALID_STEP),
+        let note = match self.judge(&circuit) {
+            Ok(Ok(note)) => note,
+            Ok(Err(feedback)) => {
+                self.verdict = Some(Verdict::Failed);
+                // No partial credit: a wrong circuit keeps at most the small steps.
+                return (true, feedback, MOST_FOR_STEPS.min(self.total) - self.total);
+            }
+            Err(error) => return (false, error, INVALID_STEP),
         };
-        if !report.passed() {
-            self.verdict = Some(Verdict::Failed);
-            let feedback = format!(
-                "failed on {} of {} inputs",
-                report.failing_cases.len(),
-                report.cases_evaluated
-            );
-            // No partial credit: a wrong circuit keeps at most the small steps.
-            return (true, feedback, MOST_FOR_STEPS.min(self.total) - self.total);
-        }
         self.verdict = Some(Verdict::Solved);
         let metrics = evaluate(&circuit);
         let gates = metrics.gate_count_total;
@@ -349,10 +485,7 @@ impl AgentEpisode {
         let elegance = ELEGANCE * metrics.shared_signal_count as f64 / gates.max(1) as f64;
         let closing = CORRECT + optimization + elegance - DEAD_SIGNAL * metrics.dead_signals as f64;
         let total = (self.total + closing).max(LEAST_WHEN_CORRECT);
-        let mut feedback = format!("solved with {gates} gate(s)");
-        if let Guarantee::Sampled { vectors } = guarantee {
-            feedback.push_str(&format!(", checked on {vectors} sampled inputs"));
-        }
+        let feedback = format!("solved with {gates} gate(s){note}");
         (true, feedback, total - self.total)
     }
 
@@ -364,6 +497,24 @@ impl AgentEpisode {
         });
         let circuit = self.state.finalize().ok();
         let task = self.task.id.clone();
+        let temporal = match &self.task.goal {
+            Goal::Combinational(_) => None,
+            Goal::Sequential { wires, .. } => Some(Temporal {
+                feedback: wires
+                    .iter()
+                    .map(|(from, to)| Wire {
+                        from: from.clone(),
+                        to: to.clone(),
+                    })
+                    .collect(),
+            }),
+        };
+        let file = circuit.clone().map(|circuit| {
+            aoncir::write_document(&CircuitDocument {
+                temporal,
+                ..CircuitDocument::from(circuit)
+            })
+        });
         let log = LearningLog {
             format_version: "1.0.0".to_string(),
             aonix_version: env!("CARGO_PKG_VERSION").to_string(),
@@ -376,7 +527,7 @@ impl AgentEpisode {
                 .map(aoncir::hash_canonical)
                 .unwrap_or_default(),
             reward: self.total,
-            circuit: circuit.as_ref().map(aoncir::write).unwrap_or_default(),
+            circuit: file.unwrap_or_default(),
             steps: self.steps,
             aftermath: None,
         };
@@ -386,6 +537,19 @@ impl AgentEpisode {
             task: self.task,
         }
     }
+}
+
+fn text(bits: &[bool]) -> String {
+    bits.iter()
+        .map(|&bit| if bit { '1' } else { '0' })
+        .collect()
+}
+
+fn pairs(wires: &[(String, String)]) -> Vec<(&str, &str)> {
+    wires
+        .iter()
+        .map(|(from, to)| (from.as_str(), to.as_str()))
+        .collect()
 }
 
 fn read_bits(bits: &str, count: usize) -> Result<Vec<bool>, String> {

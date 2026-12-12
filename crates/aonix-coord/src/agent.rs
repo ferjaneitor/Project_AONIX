@@ -85,6 +85,10 @@ impl Agent for SearchAgent {
     fn next(&mut self, episode: &AgentEpisode) -> Option<String> {
         if self.outputs.is_empty() {
             let state = episode.state();
+            // It learns a function by asking, which says nothing about a machine.
+            if !state.wires.is_empty() {
+                return None;
+            }
             (self.inputs, self.outputs) = (state.inputs, state.outputs);
         }
         let width = self.inputs.len();

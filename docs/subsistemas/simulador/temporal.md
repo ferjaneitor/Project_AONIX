@@ -67,6 +67,7 @@ test ejecuta el programa ciclo a ciclo.
 
 ## Fuera de alcance
 
-Varios relojes, promoción a memoria canónica de circuitos secuenciales (la
-memoria compara funciones combinacionales), y tareas temporales en el
-coordinador y la interfaz de IA.
+Varios relojes y promoción a memoria canónica de circuitos secuenciales (la
+memoria compara funciones combinacionales). Los agentes y el coordinador sí
+juegan las tareas temporales: ver
+[traducción para IA](../traduccion-ia/interno.md).

@@ -5,14 +5,14 @@ use std::path::{Path, PathBuf};
 
 use aonix_core::circuit_model::{Circuit, SignalIdentifier};
 use aonix_core::format::aoncir::{CircuitDocument, hash_canonical};
-use aonix_curriculum::{Catalog, Progress, TaskKind, shares_a_signal};
+use aonix_curriculum::{Catalog, Progress, TaskKind, TaskSpec, shares_a_signal};
 use aonix_eval::evaluate;
 use aonix_memory::{CircuitKey, MemoryStore, PromotionOutcome};
 use aonix_opt::optimize;
 use aonix_trans_ai::{
-    Aftermath, AgentEpisode, Closed, EpisodeTask, LearningLog, LogError, Verdict,
+    Aftermath, AgentEpisode, Closed, EpisodeTask, Goal, LearningLog, LogError, Verdict,
 };
-use aonix_verify::{EXHAUSTIVE_LIMIT, Verified, certify};
+use aonix_verify::{EXHAUSTIVE_LIMIT, Specification, Verified, certify};
 
 use crate::agent::Agent;
 
@@ -112,10 +112,14 @@ impl Coordinator {
         } = episode.finish();
         let gates = circuit.as_ref().map_or(0, Circuit::gate_count);
         let solved = circuit.as_ref().filter(|_| log.verdict == Verdict::Solved);
-        // Memory takes only what can be checked on every input.
-        let offer = solved
-            .filter(|circuit| circuit.input_count() <= EXHAUSTIVE_LIMIT)
-            .map(|circuit| self.offer(&task, circuit));
+        // Memory takes only what can be checked on every input, and it compares
+        // functions: nothing with feedback wires.
+        let offer = match &task.goal {
+            Goal::Combinational(specification) => solved
+                .filter(|circuit| circuit.input_count() <= EXHAUSTIVE_LIMIT)
+                .map(|circuit| self.offer(&task.id, specification, circuit)),
+            Goal::Sequential { .. } => None,
+        };
         let mut offered_gates = None;
         let mut promotion = None;
         let mut failure = None;
@@ -149,13 +153,14 @@ impl Coordinator {
     }
 
     /// Optimizes, verifies again and offers the result to memory.
-    fn offer(&self, task: &EpisodeTask, circuit: &Circuit) -> Result<Offer, CoordinatorError> {
-        let certified = |candidate: &Circuit| {
-            certify(
-                CircuitDocument::from(candidate.clone()),
-                &task.specification,
-            )
-        };
+    fn offer(
+        &self,
+        task: &str,
+        specification: &Specification,
+        circuit: &Circuit,
+    ) -> Result<Offer, CoordinatorError> {
+        let certified =
+            |candidate: &Circuit| certify(CircuitDocument::from(candidate.clone()), specification);
         // The optimized version has to pass on its own; if not, the agent's does.
         let optimized = optimize(circuit)
             .ok()
@@ -165,7 +170,7 @@ impl Coordinator {
             None => certified(circuit).map_err(platform)?,
         };
         let offered = &verified.document().circuit;
-        let key = CircuitKey::simple(task.id.clone()).map_err(platform)?;
+        let key = CircuitKey::simple(task).map_err(platform)?;
         let outcome = self.memory.promote(&key, &verified);
         // Best effort: a memory that just failed may not answer this either.
         let official_hash = self
@@ -263,7 +268,19 @@ pub fn catalog_task(catalog: &Catalog, id: &str) -> Option<EpisodeTask> {
         inputs: build.inputs.clone(),
         outputs: build.outputs.clone(),
         groups: build.groups.clone(),
-        specification: build.specification()?,
+        goal: match &build.spec {
+            TaskSpec::Sequential {
+                wires,
+                observed,
+                machine,
+            } => Goal::Sequential {
+                wires: wires.clone(),
+                observed: *observed,
+                machine: *machine,
+                description: build.goal.clone().unwrap_or_default(),
+            },
+            _ => Goal::Combinational(build.specification()?),
+        },
         best_gates: Some(build.best_gates),
     })
 }

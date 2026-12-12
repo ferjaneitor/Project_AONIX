@@ -8,7 +8,8 @@ Fase 10. Norma: [10 — Coordinador](10-coordinador.md). Diseñado el 2026-12-12
 2. El agente da líneas hasta `stop`, hasta abandonar o hasta un límite: 100 000
    pasos o 100 rechazos seguidos.
 3. Si el verificador pasa: se optimiza, **se vuelve a verificar** (si no pasa,
-   queda la versión del agente) y se ofrece a la memoria bajo su bloqueo.
+   queda la versión del agente) y se ofrece a la memoria bajo su bloqueo. Las
+   tareas con cables de realimentación no se ofrecen (T-63).
 4. Si la tarea es del currículo, se apunta en el progreso del agente.
 5. Se escribe el `.aonclg` en `<carpeta>/learning/<tarea>/<agente>-<n>.aonclg`,
    con lo ocurrido después del `stop` en `[aftermath]`.
@@ -20,7 +21,7 @@ error: no penaliza al agente.
 
 | Agente | Cómo |
 |--------|------|
-| `SearchAgent` | La base de comparación: pregunta `spec <bits>` para todas las entradas, sintetiza un BDD reducido y lo teclea como acciones. Prueba varios órdenes de variables y se queda el menor. Hasta 16 entradas |
+| `SearchAgent` | La base de comparación: pregunta `spec <bits>` para todas las entradas, sintetiza un BDD reducido y lo teclea como acciones. Prueba varios órdenes de variables y se queda el menor. Hasta 16 entradas; las tareas con memoria las abandona |
 | `StreamAgent` | Persona o programa externo: recibe el estado en TOML, una línea `---`, y responde una acción por línea |
 
 Un agente solo usa la interfaz pública del episodio; la búsqueda no lee la
