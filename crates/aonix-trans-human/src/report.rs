@@ -78,6 +78,10 @@ fn action(transform: TransformId) -> &'static str {
         TransformId::DoubleNegationElimination => "removed a double negation",
         TransformId::Idempotence => "removed a gate that combined a signal with itself",
         TransformId::CommonSubexpressionElimination => "merged two gates that computed the same",
+        TransformId::RedundantGateElimination => "reused a signal that already had that value",
+        TransformId::DeMorganPull => "turned two negations into one (De Morgan)",
+        TransformId::FactorAndOutOfOr => "took a shared AND operand out of an OR",
+        TransformId::FactorOrOutOfAnd => "took a shared OR operand out of an AND",
     }
 }
 

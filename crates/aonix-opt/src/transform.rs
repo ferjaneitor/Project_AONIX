@@ -9,11 +9,16 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use aonix_core::circuit_model::{
-    Circuit, CircuitBuilder, Gate, GateIdentifier, GateKind, SignalIdentifier, SignalReference,
+    Circuit, CircuitBuilder, Gate, GateIdentifier, GateKind, Signal, SignalIdentifier,
+    SignalReference,
 };
 use aonix_core::netlist::Netlist;
+use aonix_sim::simulation::{eval_nodes, exhaustive_blocks};
 
 use crate::error::OptError;
+
+/// Widest circuit whose truth tables are compared signal by signal: 2^16 rows.
+const TABLE_INPUTS: usize = 16;
 
 /// Closed identity of each implemented transformation, mirroring `docs/23`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -26,6 +31,15 @@ pub enum TransformId {
     Idempotence,
     /// E.1 — merge two gates computing the same function.
     CommonSubexpressionElimination,
+    /// A.2 — reuse an earlier signal with the same truth table. Covers
+    /// absorption, identity, annihilation and constant subgraphs (B.2–B.4, G.1).
+    RedundantGateElimination,
+    /// C.2 — `OR(NOT a, NOT b) → NOT(AND(a, b))` and its dual.
+    DeMorganPull,
+    /// D.2 — `OR(AND(x, y), AND(x, z)) → AND(x, OR(y, z))`.
+    FactorAndOutOfOr,
+    /// D.4 — `AND(OR(x, y), OR(x, z)) → OR(x, AND(y, z))`.
+    FactorOrOutOfAnd,
 }
 
 impl TransformId {
@@ -36,6 +50,10 @@ impl TransformId {
             TransformId::DoubleNegationElimination => "A.3",
             TransformId::Idempotence => "B.1",
             TransformId::CommonSubexpressionElimination => "E.1",
+            TransformId::RedundantGateElimination => "A.2",
+            TransformId::DeMorganPull => "C.2",
+            TransformId::FactorAndOutOfOr => "D.2",
+            TransformId::FactorOrOutOfAnd => "D.4",
         }
     }
 }
@@ -50,12 +68,20 @@ pub trait Transform {
     fn apply(&self, circuit: &Circuit, skip: usize) -> Result<Option<Circuit>, OptError>;
 }
 
-/// The transforms of the MVP, in the order the driver tries them.
+/// The implemented transforms, in the order the driver tries them.
 pub fn mvp_transforms() -> Vec<Box<dyn Transform>> {
     vec![
         Box::new(DoubleNegationElimination),
         Box::new(Idempotence),
         Box::new(CommonSubexpressionElimination),
+        Box::new(RedundantGateElimination),
+        Box::new(DeMorganPull),
+        Box::new(Factoring {
+            outer: GateKind::Or,
+        }),
+        Box::new(Factoring {
+            outer: GateKind::And,
+        }),
         Box::new(DeadSignalElimination),
     ]
 }
@@ -232,6 +258,237 @@ impl Transform for CommonSubexpressionElimination {
             Some((gate, by)) => replace(circuit, gate, &by),
             None => Ok(None),
         }
+    }
+}
+
+/// `circuit` without what reaches no output and no group.
+fn prune(circuit: Circuit) -> Result<Circuit, OptError> {
+    Ok(DeadSignalElimination.apply(&circuit, 0)?.unwrap_or(circuit))
+}
+
+/// A.2: a gate computing what an earlier signal or input already computes is
+/// replaced by it.
+pub struct RedundantGateElimination;
+
+impl Transform for RedundantGateElimination {
+    fn id(&self) -> TransformId {
+        TransformId::RedundantGateElimination
+    }
+
+    fn apply(&self, circuit: &Circuit, skip: usize) -> Result<Option<Circuit>, OptError> {
+        let netlist = Netlist::new(circuit);
+        let inputs = netlist.input_count();
+        // shortcut: by exhaustive tables only; wider circuits keep what the
+        // structural rules cannot see. Sampled signatures plus verification
+        // would reach them when it matters.
+        if inputs > TABLE_INPUTS {
+            return Ok(None);
+        }
+        let mut tables = vec![Vec::new(); netlist.node_count()];
+        for (words, _) in exhaustive_blocks(inputs) {
+            for (table, word) in tables.iter_mut().zip(eval_nodes(&netlist, &words)) {
+                table.push(word);
+            }
+        }
+        let gate = |node: usize| {
+            circuit
+                .gate(&netlist.gate_ids()[node - inputs])
+                .expect("gate of this circuit")
+        };
+        let reference = |node: usize| match circuit.inputs_in_order().get(node) {
+            Some(port) => SignalReference::Port(port.identifier.clone()),
+            None => SignalReference::InternalSignal(gate(node).output().clone()),
+        };
+        // Nodes are in topological order, so an earlier one never depends on a
+        // later one: reading it closes no cycle.
+        let mut first: HashMap<&[u64], usize> = HashMap::new();
+        let opportunity = tables
+            .iter()
+            .enumerate()
+            .filter_map(|(node, table)| {
+                let earlier = *first.entry(table).or_insert(node);
+                if earlier == node || node < inputs {
+                    return None;
+                }
+                let (twin, by) = (gate(node), reference(earlier));
+                may_replace(circuit, twin.output(), &by).then_some((twin, by))
+            })
+            .nth(skip);
+        let Some((twin, by)) = opportunity else {
+            return Ok(None);
+        };
+        replace(circuit, twin, &by)?.map(prune).transpose()
+    }
+}
+
+/// The two gates feeding `gate`, when nothing else reads them and dropping
+/// their signals loses no tag and no group.
+fn private_operands<'a>(circuit: &'a Circuit, gate: &Gate) -> Option<(&'a Gate, &'a Gate)> {
+    let private = |reference: &SignalReference| {
+        let SignalReference::InternalSignal(signal) = reference else {
+            return None;
+        };
+        let reads = |read: &SignalReference| read == reference;
+        let readers = circuit
+            .gates()
+            .flat_map(|gate| gate.inputs())
+            .filter(|read| reads(read))
+            .count();
+        let assigned = circuit
+            .outputs_in_order()
+            .iter()
+            .filter_map(|port| circuit.output_assignment(&port.identifier))
+            .any(reads);
+        let tagged = circuit
+            .signal(signal)
+            .is_some_and(|declared| declared.semantic_tag.is_some());
+        if readers != 1 || assigned || tagged || is_grouped(circuit, signal) {
+            return None;
+        }
+        circuit.gates().find(|producer| producer.output() == signal)
+    };
+    match gate.inputs() {
+        [first, second] => Some((private(first)?, private(second)?)),
+        _ => None,
+    }
+}
+
+fn dual(kind: GateKind) -> GateKind {
+    match kind {
+        GateKind::And => GateKind::Or,
+        GateKind::Or => GateKind::And,
+        GateKind::Not => GateKind::Not,
+    }
+}
+
+/// `circuit` with `outer` turned into `kind` over `operands`, one of which may
+/// be `None`: a new gate `inner` whose output takes that place.
+fn rewrite(
+    circuit: &Circuit,
+    outer: &Gate,
+    kind: GateKind,
+    operands: &[Option<&SignalReference>],
+    inner: (GateKind, Vec<SignalReference>),
+) -> Result<Circuit, OptError> {
+    let taken = |name: &str| {
+        circuit
+            .inputs_in_order()
+            .iter()
+            .chain(circuit.outputs_in_order())
+            .any(|port| port.identifier.as_str() == name)
+            || circuit
+                .signals()
+                .any(|signal| signal.identifier.as_str() == name)
+            || circuit
+                .gates()
+                .any(|gate| gate.identifier().as_str() == name)
+    };
+    let fresh = |prefix: &str| {
+        (0..)
+            .map(|number| format!("{prefix}{number}"))
+            .find(|name| !taken(name))
+            .expect("there is always a free number")
+    };
+    let signal = SignalIdentifier::new(fresh("opt_s"))?;
+    let mut builder = CircuitBuilder::from_circuit(circuit);
+    builder.add_signal(Signal::new(signal.clone(), None, None))?;
+    builder.add_gate(Gate::new(
+        GateIdentifier::new(fresh("opt_g"))?,
+        inner.0,
+        inner.1,
+        signal.clone(),
+    )?)?;
+    let new = SignalReference::InternalSignal(signal);
+    let inputs = operands
+        .iter()
+        .map(|operand| operand.unwrap_or(&new).clone())
+        .collect();
+    builder.remove_gate(outer.identifier());
+    builder.add_gate(Gate::new(
+        outer.identifier().clone(),
+        kind,
+        inputs,
+        outer.output().clone(),
+    )?)?;
+    prune(builder.finish()?)
+}
+
+/// C.2: `OR(NOT a, NOT b)` becomes `NOT(AND(a, b))`, and the dual, when
+/// nothing else reads the two negations: three gates become two.
+pub struct DeMorganPull;
+
+impl Transform for DeMorganPull {
+    fn id(&self) -> TransformId {
+        TransformId::DeMorganPull
+    }
+
+    fn apply(&self, circuit: &Circuit, skip: usize) -> Result<Option<Circuit>, OptError> {
+        let opportunity = circuit
+            .gates()
+            .filter_map(|gate| {
+                let (first, second) = private_operands(circuit, gate)?;
+                (first.kind() == GateKind::Not && second.kind() == GateKind::Not)
+                    .then_some((gate, first, second))
+            })
+            .nth(skip);
+        let Some((gate, first, second)) = opportunity else {
+            return Ok(None);
+        };
+        let inner = vec![first.inputs()[0].clone(), second.inputs()[0].clone()];
+        rewrite(
+            circuit,
+            gate,
+            GateKind::Not,
+            &[None],
+            (dual(gate.kind()), inner),
+        )
+        .map(Some)
+    }
+}
+
+/// D.2 and D.4: `OR(AND(x, y), AND(x, z))` becomes `AND(x, OR(y, z))`, and the
+/// dual, when nothing else reads the two inner gates.
+pub struct Factoring {
+    /// The kind of the outer gate: OR for D.2, AND for D.4.
+    pub outer: GateKind,
+}
+
+impl Transform for Factoring {
+    fn id(&self) -> TransformId {
+        match self.outer {
+            GateKind::And => TransformId::FactorOrOutOfAnd,
+            _ => TransformId::FactorAndOutOfOr,
+        }
+    }
+
+    fn apply(&self, circuit: &Circuit, skip: usize) -> Result<Option<Circuit>, OptError> {
+        let shared = dual(self.outer);
+        let opportunity = circuit
+            .gates()
+            .filter(|gate| gate.kind() == self.outer)
+            .filter_map(|gate| {
+                let (first, second) = private_operands(circuit, gate)?;
+                if first.kind() != shared || second.kind() != shared {
+                    return None;
+                }
+                let (left, right) = (first.inputs(), second.inputs());
+                let (at, other) = (0..2)
+                    .flat_map(|at| (0..2).map(move |other| (at, other)))
+                    .find(|&(at, other)| left[at] == right[other])?;
+                Some((gate, &left[at], &left[1 - at], &right[1 - other]))
+            })
+            .nth(skip);
+        let Some((gate, common, y, z)) = opportunity else {
+            return Ok(None);
+        };
+        rewrite(
+            circuit,
+            gate,
+            shared,
+            &[Some(common), None],
+            (self.outer, vec![y.clone(), z.clone()]),
+        )
+        .map(Some)
     }
 }
 

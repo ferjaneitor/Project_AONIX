@@ -29,7 +29,7 @@ arquitectura objetivo está en
 | 13 | Visualización 2D | `aonix-vis`, `aonix-viewer` | Implementada (Vulkan y HTML) |
 | 14 | Experimentación y auditoría | — | Pendiente |
 | 15 | Coordinador central | `aonix-coord` | Implementado |
-| — | Optimizador (fase 6) | `aonix-opt` | Implementado (4 transformaciones) |
+| — | Optimizador (fase 6) | `aonix-opt` | Implementado (8 transformaciones) |
 | — | Facade | `aonix` | Re-exporta todo; aloja los tests de integración |
 | — | Interfaz | `aonix-cli` | Binario `aonix-cli` |
 
@@ -45,7 +45,7 @@ Tomado de cada `Cargo.toml`:
 | `aonix-eval` | `aonix-core` | — |
 | `aonix-verify` | `aonix-core`, `aonix-sim` | `thiserror` |
 | `aonix-memory` | `aonix-core`, `aonix-eval`, `aonix-verify` | `thiserror` |
-| `aonix-opt` | `aonix-core`, `aonix-sim`, `aonix-eval` | `thiserror` |
+| `aonix-opt` | `aonix-core`, `aonix-sim`, `aonix-verify`, `aonix-eval` | `thiserror` |
 | `aonix-curriculum` | `aonix-core`, `aonix-sim`, `aonix-validate`, `aonix-verify`, `aonix-eval`, `aonix-memory`, `aonix-trans-human` | `serde`, `toml`, `thiserror` |
 | `aonix-trans-human` | `aonix-core`, `aonix-sim`, `aonix-eval`, `aonix-verify`, `aonix-opt` | — |
 | `aonix-trans-ai` | `aonix-core`, `aonix-sim`, `aonix-validate`, `aonix-verify`, `aonix-eval`, `aonix-trans-human` | `serde`, `toml`, `thiserror` |

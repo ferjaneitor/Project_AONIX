@@ -12,9 +12,9 @@
 //! (backtracking); only strictly-better, verified candidates are kept, and
 //! the loop runs to a fixpoint.
 //!
-//! Phase-6 MVP catalog ([`TransformId`]): dead-signal elimination (A.1),
-//! double-negation elimination (A.3), idempotence (B.1) and common
-//! subexpression elimination (E.1). All produce only AND/OR/NOT — the
+//! Catalog ([`TransformId`]): dead-signal (A.1), redundant gate by truth table
+//! (A.2), double negation (A.3), idempotence (B.1), De Morgan (C.2), factoring
+//! (D.2, D.4) and common subexpressions (E.1). All produce only AND/OR/NOT — the
 //! prohibited list `docs/23` P.1–P.7 (collapsing into XOR/NAND/NOR/XNOR or an
 //! opaque node, or skipping re-verification) is impossible here: `GateKind`
 //! is a closed enum and re-verification is mandatory.

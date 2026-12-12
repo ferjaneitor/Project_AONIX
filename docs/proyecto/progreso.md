@@ -112,6 +112,11 @@ encadenada, con verificación exhaustiva y este historial por cada cambio**.
 
 ## Bitácora (entradas, más reciente arriba)
 
+### 2026-12-12 — Optimizador: absorción, De Morgan y factorización
+Cuatro reglas nuevas (A.2 por tabla de verdad, C.2, D.2 y D.4) que cubren 12 de
+las 25 transformaciones del catálogo (T-65). Cada una con su circuito mínimo en
+`optimizer_laws.rs`; el verificador sigue comparando contra el original.
+
 ### 2026-12-12 — H-31: guardar con el archivo abierto por otro
 Provocado a propósito: Windows rechaza el `rename` si otro programa tiene abierto
 el destino (antivirus, indexador). Progreso, memoria y regresiones reintentan

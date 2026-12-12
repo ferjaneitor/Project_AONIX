@@ -72,6 +72,7 @@ decisiones de la revisión de 2026-12 (D-1 … D-9) están detalladas en
 | T-62 | 2026-12-12 | El agente recibe las compuertas posibles como producto (`new_gate`: fuentes × señales libres) y las asignaciones como `open_outputs` × fuentes, no como lista | La lista crecía con el cuadrado (H-32); el producto dice exactamente lo mismo y crece con el circuito. Decidido por Claude con autorización general del usuario | `AgentState`, `BuildState::open_signals` |
 | T-63 | 2026-12-12 | Las tareas con memoria se juegan por episodios y por el coordinador; a la memoria canónica siguen sin entrar (sustituye la parte del coordinador de T-57) | Es lo que faltaba para que un agente recorra todo el currículo. Decidido por Claude con autorización general del usuario | `Goal::Sequential`, `aonix-coord` |
 | T-64 | 2026-12-12 | Sustituir un archivo reintenta un segundo ante «acceso denegado», con una sola función en el crate más bajo que escribe (`aonix-verify`) | Windows rechaza el `rename` mientras otro programa tiene abierto el destino (H-31); `aonix-core` sigue sin tocar el disco | `aonix_verify::replace_file` |
+| T-65 | 2026-12-12 | Identidad, aniquilación, absorción y constantes se resuelven con una sola regla por tabla de verdad (A.2, ≤ 16 entradas); solo se escriben aparte las reescrituras que crean compuertas (C.2, D.2, D.4) | Menos código y más alcance que una regla por ley; el verificador sigue comparando contra el original | `aonix-opt/src/transform.rs` |
 
 ### Registro de cambios a la norma (docs/25)
 

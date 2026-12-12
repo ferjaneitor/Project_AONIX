@@ -3,7 +3,7 @@
 <!-- estado:inicio -->
 > **Estado de implementación** — revisado el 2026-12-11.
 >
-> Vigente como catálogo. 4 de 25 transformaciones implementadas.
+> Vigente como catálogo. 8 reglas cubren 12 de las 25 transformaciones.
 >
 > | Sección o regla | Estado | Nota |
 > |-----------------|--------|------|
@@ -11,7 +11,10 @@
 > | A.3 `double_negation_elimination` | ✅ | — |
 > | B.1 `idempotence` | ✅ | — |
 > | E.1 `common_subexpression_elimination` | ✅ | Conmutativa |
-> | A.2, B.2–B.5, C.*, D.*, E.2, F.*, G.*, H.2, I.1 | ⬜ | — |
+> | A.2 `redundant_gate_elimination` | ✅ | Por tabla de verdad, hasta 16 entradas |
+> | B.2–B.4 identidad, aniquilación y absorción; G.1 | ✅ | Caen en A.2: la señal que queda ya existía |
+> | C.2 `de_morgan_pull`, D.2 y D.4 factorización | ✅ | Solo si las compuertas internas no las lee nadie más |
+> | B.5, C.1, C.3, D.1, D.3, E.2, F.*, G.2, H.2, I.1 | ⬜ | — |
 > | H.1 `gate_arity_collapse` | ✅ | Deshabilitada, como dice la norma |
 >
 > ✅ implementado · 🟡 parcial · ❌ el código lo incumple · ⬜ sin implementar · ⏸ en pausa · ⚠️ texto desactualizado
