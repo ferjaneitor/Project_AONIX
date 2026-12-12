@@ -8,6 +8,7 @@
 > | Sección o regla | Estado | Nota |
 > |-----------------|--------|------|
 > | Persistencia del layout en `[layout]` | ✅ | Se conserva al reescribir (D-7) |
+> | Trazar un camino entrada→salida; reproducir un `.aonclg` | ✅ | En el visor Vulkan |
 >
 > ✅ implementado · 🟡 parcial · ❌ el código lo incumple · ⬜ sin implementar · ⏸ en pausa · ⚠️ texto desactualizado
 >

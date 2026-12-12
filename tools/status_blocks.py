@@ -253,7 +253,8 @@ BLOCKS = {
      ("Modos de estudio", "⬜", "—")], []),
 "docs/subsistemas/visualizacion/09-visualizacion-vulkan.md": (
     "Implementado en lo principal (`aonix-viewer`); ver en el interno lo que falta.",
-    [("Persistencia del layout en `[layout]`", "✅", "Se conserva al reescribir (D-7)")], []),
+    [("Persistencia del layout en `[layout]`", "✅", "Se conserva al reescribir (D-7)"),
+     ("Trazar un camino entrada→salida; reproducir un `.aonclg`", "✅", "En el visor Vulkan")], []),
 "docs/subsistemas/coordinador/10-coordinador.md": (
     "Implementado (Fase 10), sin límite de tiempo ni visualización.",
     [("\"Único que muta la memoria canónica\"", "🟡", "La partida humana promociona por sí misma"),

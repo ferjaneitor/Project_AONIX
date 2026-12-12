@@ -112,6 +112,12 @@ encadenada, con verificación exhaustiva y este historial por cada cambio**.
 
 ## Bitácora (entradas, más reciente arriba)
 
+### 2026-12-12 — Visor: caminos y reproducción de intentos
+Clic derecho en una entrada traza lo que alcanza (y, con una salida elegida, el
+camino entre ambas). `aonix-viewer <intento.aonclg>` reproduce la construcción
+línea a línea con las flechas (T-66). Comprobado con capturas; a la letra del
+visor le faltaban `/` y `>`.
+
 ### 2026-12-12 — Optimizador: absorción, De Morgan y factorización
 Cuatro reglas nuevas (A.2 por tabla de verdad, C.2, D.2 y D.4) que cubren 12 de
 las 25 transformaciones del catálogo (T-65). Cada una con su circuito mínimo en

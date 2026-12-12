@@ -1,7 +1,7 @@
 //! What the window does with the mouse and the keyboard, without the window.
 //! Nothing here changes a circuit (`docs/09` §"Interacciones").
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::ops::Range;
 
 use aonix_core::circuit_model::Circuit;
@@ -13,6 +13,14 @@ use crate::scene::{Look, Mark};
 const LABEL_ZOOM: f32 = 0.45;
 /// Space between the two versions of a comparison, in world units.
 const BETWEEN: f64 = 160.0;
+
+/// A recorded attempt, stepped through over the circuit it ended with.
+struct Replay {
+    /// Each line typed, and whether it was accepted.
+    steps: Vec<(String, bool)>,
+    /// How many of them have happened.
+    at: usize,
+}
 
 pub struct Viewer {
     /// One circuit, or the two versions being compared.
@@ -29,7 +37,10 @@ pub struct Viewer {
     shown: usize,
     animating: bool,
     cone: Option<usize>,
+    /// The input paths are traced from.
+    origin: Option<usize>,
     selected: Option<usize>,
+    replay: Option<Replay>,
 }
 
 impl Viewer {
@@ -57,6 +68,28 @@ impl Viewer {
             }
         }
         viewer
+    }
+
+    /// The attempt that ended in `circuit`, starting with nothing built: each
+    /// gate and output appears with the line that made it.
+    pub fn replaying(circuit: Circuit, steps: Vec<(String, bool)>) -> Self {
+        let mut viewer = Self::new(circuit);
+        viewer.replay = Some(Replay { steps, at: 0 });
+        viewer
+    }
+
+    /// One line forwards or backwards; false at either end.
+    pub fn step(&mut self, forwards: bool) -> bool {
+        let Some(replay) = &mut self.replay else {
+            return false;
+        };
+        let next = if forwards {
+            (replay.at < replay.steps.len()).then(|| replay.at + 1)
+        } else {
+            replay.at.checked_sub(1)
+        };
+        replay.at = next.unwrap_or(replay.at);
+        next.is_some()
     }
 
     fn over(circuits: Vec<Circuit>, models: Vec<VisualModel>) -> Self {
@@ -98,7 +131,9 @@ impl Viewer {
             shown,
             animating: false,
             cone: None,
+            origin: None,
             selected: None,
+            replay: None,
         }
     }
 
@@ -195,12 +230,21 @@ impl Viewer {
         })
     }
 
+    /// Traces from the input there, or stops doing it: what it can reach, and
+    /// with an output cone shown, only the paths between the two.
+    pub fn mark_from(&mut self, point: [f32; 2]) -> bool {
+        let before = self.origin;
+        let at = self.hit(point).filter(|&at| self.input_of(at).is_some());
+        self.origin = if at == before { None } else { at };
+        self.origin != before
+    }
+
     /// Selects what is there; an input also flips and an output shows its cone.
     pub fn click(&mut self, point: [f32; 2]) -> bool {
-        let before = (self.selected, self.cone);
+        let before = (self.selected, self.cone, self.origin);
         let Some(at) = self.hit(point) else {
-            (self.selected, self.cone) = (None, None);
-            return before != (None, None);
+            (self.selected, self.cone, self.origin) = (None, None, None);
+            return before != (None, None, None);
         };
         self.selected = Some(at);
         if let Some(input) = self.input_of(at) {
@@ -254,6 +298,55 @@ impl Viewer {
         true
     }
 
+    /// The nodes that node `at` feeds, itself included.
+    fn reached_from(&self, at: usize) -> BTreeSet<usize> {
+        let mut pending = vec![at];
+        let mut reached = BTreeSet::new();
+        while let Some(node) = pending.pop() {
+            if reached.insert(node) {
+                let fed = self.model.edges.iter().filter(|edge| edge.from == node);
+                pending.extend(fed.map(|edge| edge.to));
+            }
+        }
+        reached
+    }
+
+    /// The nodes that exist after the lines replayed so far.
+    fn built(&self, replay: &Replay) -> BTreeSet<usize> {
+        let mut names = BTreeSet::new();
+        for (line, accepted) in &replay.steps[..replay.at] {
+            let mut words = line.split_whitespace();
+            let verb = words.next().unwrap_or_default().to_ascii_lowercase();
+            let Some(name) = words.next().filter(|_| *accepted) else {
+                continue;
+            };
+            match verb.as_str() {
+                "and" | "or" | "not" | "out" => names.insert(name),
+                "del-gate" => names.remove(name),
+                _ => false,
+            };
+        }
+        (0..self.model.nodes.len())
+            .filter(|&at| {
+                let node = &self.model.nodes[at];
+                node.kind == NodeKind::Input || names.contains(node.id.as_str())
+            })
+            .collect()
+    }
+
+    /// What is lit: all the restrictions there are, at once.
+    fn lit(&self) -> Option<BTreeSet<usize>> {
+        [
+            self.cone
+                .map(|at| self.model.cone_of(at).into_iter().collect()),
+            self.origin.map(|at| self.reached_from(at)),
+            self.replay.as_ref().map(|replay| self.built(replay)),
+        ]
+        .into_iter()
+        .flatten()
+        .reduce(|all: BTreeSet<usize>, one| all.intersection(&one).copied().collect())
+    }
+
     fn values(&self) -> Vec<bool> {
         self.circuits
             .iter()
@@ -265,9 +358,7 @@ impl Viewer {
         Look {
             values: self.values(),
             shown: self.shown,
-            cone: self
-                .cone
-                .map(|at| self.model.cone_of(at).into_iter().collect()),
+            cone: self.lit(),
             selected: self.selected,
             marked: self.marked.clone(),
             labels: self.labels(),
@@ -301,6 +392,34 @@ impl Viewer {
                 ));
             }
             None => text.push_str("\nclick a node | wheel zoom | drag pan | f fit | space animate"),
+        }
+        if let Some(from) = self.origin {
+            let name = &self.model.nodes[from].id;
+            match self.cone {
+                Some(to) => {
+                    let gates = self.lit().unwrap_or_default().into_iter().filter(|&at| {
+                        let kind = self.model.nodes[at].kind;
+                        !matches!(kind, NodeKind::Input | NodeKind::Output)
+                    });
+                    let to = &self.model.nodes[to].id;
+                    text.push_str(&format!("\npath {name} -> {to}: {} gate(s)", gates.count()));
+                }
+                None => text.push_str(&format!(
+                    "\nfrom {name}: click an output for the paths to it"
+                )),
+            }
+        }
+        if let Some(replay) = &self.replay {
+            let line = match replay.at.checked_sub(1).map(|at| &replay.steps[at]) {
+                Some((line, true)) => line.clone(),
+                Some((line, false)) => format!("{line} (refused)"),
+                None => "left and right arrows".to_string(),
+            };
+            text.push_str(&format!(
+                "\nstep {}/{}: {line}",
+                replay.at,
+                replay.steps.len()
+            ));
         }
         text
     }

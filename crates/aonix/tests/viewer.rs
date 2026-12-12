@@ -173,3 +173,67 @@ fn two_versions_are_shown_together_with_what_changed() {
         .collect();
     assert_eq!(outputs[..outputs.len() / 2], outputs[outputs.len() / 2..]);
 }
+
+#[test]
+fn a_path_lights_only_what_lies_between_an_input_and_an_output() {
+    let mut viewer = viewer(fixture("one_bit_full_adder"));
+    let [a, b, carry_in] = ["operand_a", "operand_b", "carry_input"].map(|id| node(&viewer, id));
+    let [sum, carry] = ["sum_output", "carry_output"].map(|id| node(&viewer, id));
+    let lit = |viewer: &Viewer| viewer.look().cone.unwrap();
+
+    // Right click on an input: everything it can affect.
+    assert!(viewer.mark_from(point(&viewer, carry_in)));
+    let reached = lit(&viewer);
+    assert!(reached.contains(&sum) && reached.contains(&carry) && !reached.contains(&a));
+
+    // Then an output: only what lies between the two.
+    viewer.click(point(&viewer, carry));
+    let path = lit(&viewer);
+    assert!(path.contains(&carry_in) && path.contains(&carry) && !path.contains(&sum));
+    assert!(!path.contains(&b));
+    assert!(viewer.status().contains("path carry_input -> carry_output"));
+    assert_eq!(viewer.inputs(), [false; 3], "nothing was flipped");
+
+    // The same right click takes the mark away, and the cone is left.
+    viewer.mark_from(point(&viewer, carry_in));
+    assert!(lit(&viewer).contains(&b));
+}
+
+#[test]
+fn a_recorded_attempt_is_replayed_line_by_line() {
+    let inverter = fixture("inverter");
+    let gate = layout(&inverter).nodes[1].id.clone();
+    let line = |text: String, accepted| (text, accepted);
+    let steps = vec![
+        line("signal data_output_internal".into(), true),
+        line("xor g s data_input data_input".into(), false),
+        line(format!("NOT {gate} data_output_internal data_input"), true),
+        line("out data_output data_output_internal".into(), true),
+        line("stop".into(), true),
+    ];
+    let mut viewer = Viewer::replaying(inverter, steps);
+    viewer.resize(1200.0, 800.0);
+    viewer.fit();
+    let input = node(&viewer, "data_input");
+    let inverted = node(&viewer, &gate);
+    let output = node(&viewer, "data_output");
+    let built = |viewer: &Viewer| {
+        let lit = viewer.look().cone.unwrap();
+        [input, inverted, output].map(|at| lit.contains(&at))
+    };
+
+    assert!(!viewer.step(false), "there is nothing before the start");
+    assert_eq!(built(&viewer), [true, false, false]);
+    for _ in 0..3 {
+        assert!(viewer.step(true));
+    }
+    assert_eq!(built(&viewer), [true, true, false]);
+    assert!(
+        viewer.status().contains("step 3/5: NOT"),
+        "{}",
+        viewer.status()
+    );
+    assert!(viewer.step(true));
+    assert_eq!(built(&viewer), [true, true, true]);
+    assert!(viewer.step(true) && !viewer.step(true));
+}

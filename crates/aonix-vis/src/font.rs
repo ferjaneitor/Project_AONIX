@@ -57,6 +57,8 @@ pub(crate) fn glyph(character: char) -> [u8; 7] {
         '(' => [0x02, 0x04, 0x08, 0x08, 0x08, 0x04, 0x02],
         ')' => [0x08, 0x04, 0x02, 0x02, 0x02, 0x04, 0x08],
         '|' => [0x04, 0x04, 0x04, 0x04, 0x04, 0x04, 0x04],
+        '/' => [0x01, 0x01, 0x02, 0x04, 0x08, 0x10, 0x10],
+        '>' => [0x08, 0x04, 0x02, 0x01, 0x02, 0x04, 0x08],
         ' ' => [0x00; 7],
         // Anything else: a box, so that it is seen to be there.
         _ => [0x1F, 0x11, 0x11, 0x11, 0x11, 0x11, 0x1F],
@@ -113,5 +115,12 @@ mod tests {
         let shapes: std::collections::BTreeSet<[u8; 7]> = characters.chars().map(glyph).collect();
         assert_eq!(shapes.len(), characters.len());
         assert!(!shapes.contains(&glyph('?')), "none is the unknown box");
+    }
+
+    #[test]
+    fn the_punctuation_of_the_panel_is_drawn_too() {
+        for character in "=.,:-()|/>".chars() {
+            assert_ne!(glyph(character), glyph('?'), "{character:?}");
+        }
     }
 }

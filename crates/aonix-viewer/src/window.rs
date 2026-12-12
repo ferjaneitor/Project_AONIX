@@ -168,6 +168,11 @@ impl App {
                 self.next_step = Instant::now() + STEP;
                 self.changed();
             }
+            KeyCode::ArrowLeft | KeyCode::ArrowRight => {
+                if self.viewer.step(key == KeyCode::ArrowRight) {
+                    self.changed();
+                }
+            }
             other => {
                 if let Some(input) = DIGITS.iter().position(|&digit| digit == other)
                     && self.viewer.toggle(input)
@@ -238,6 +243,15 @@ impl ApplicationHandler for App {
                     }
                 }
             },
+            WindowEvent::MouseInput {
+                state: ElementState::Pressed,
+                button: MouseButton::Right,
+                ..
+            } => {
+                if self.viewer.mark_from(self.cursor) {
+                    self.changed();
+                }
+            }
             WindowEvent::MouseWheel { delta, .. } => {
                 let notches = match delta {
                     MouseScrollDelta::LineDelta(_, y) => y,

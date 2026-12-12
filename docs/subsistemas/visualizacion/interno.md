@@ -38,11 +38,13 @@ cargo run --release -q -p aonix-viewer -- crates/aonix-viewer/demo/four_bit_full
 | Animar la propagación | espacio |
 | Cono de una salida | clic en la salida |
 | Detalle de un nodo | clic en él (barra inferior) |
+| Caminos desde una entrada | clic derecho en ella: lo que alcanza; con el cono de una salida, solo lo que hay entre las dos |
+| Reproducir un intento | abrir su `.aonclg`; flechas izquierda y derecha |
 | Salir | `Esc` |
 
 Opciones: `--compare <otro.aoncir>` (antes y después, con lo que desaparece y lo
 nuevo marcados), `--input 0101…`, `--screenshot <archivo.png>` (dibuja sin
-ventana), `--bench <cuadros>` (mide sin ventana) y `--frames <n>` (abre la
+ventana), `--step <n>` (registro: líneas ya reproducidas), `--bench <cuadros>` (mide sin ventana) y `--frames <n>` (abre la
 ventana, dibuja `n` cuadros y sale).
 
 **Estilo:** formas clásicas de AND, OR y NOT; paleta distinguible con
@@ -68,11 +70,21 @@ Un cable entre columnas vecinas gira en el hueco entre ellas. Uno más largo baj
 por la franja libre bajo su fila: cruzar una compuerta se leería como una
 conexión que no existe (hay un test).
 
+### Caminos y reproducción
+
+Lo iluminado es la **intersección** de las restricciones activas: el cono de la
+salida elegida, lo que alcanza la entrada marcada y, en un registro, lo que ya
+existe.
+
+Un registro se reproduce sobre el circuito **con el que terminó**: cada
+compuerta y cada salida aparecen con la línea que las creó. Lo borrado por el
+camino no se dibuja, y un intento que nunca completó un circuito no se puede
+abrir. La barra muestra la línea y si se rechazó.
+
 ### Lo que la norma pide y no está
 
-Trazar un camino entre una entrada y una salida, reproducir la trayectoria de un
-`.aonclg`, guardar disposiciones a mano, enrutado con «puentes» en los cruces y
-los modos de memoria y currículo.
+Guardar disposiciones a mano, enrutado con «puentes» en los cruces y los modos
+de memoria y currículo.
 
 ## Piezas (`aonix-vis`)
 

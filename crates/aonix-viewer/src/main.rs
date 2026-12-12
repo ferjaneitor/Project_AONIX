@@ -10,20 +10,25 @@ mod window;
 use std::path::Path;
 use std::process::ExitCode;
 
+use aonix::agent::LearningLog;
 use aonix::circuit_model::Circuit;
 use aonix::format::aoncir::parse;
 use aonix::view::Viewer;
 
 const USAGE: &str = "usage: aonix-viewer <file.aoncir> [--compare <other.aoncir>] [--input <bits>]
        [--screenshot <file.png>] [--bench <frames>] [--size <width>x<height>] [--frames <n>]
+       aonix-viewer <attempt.aonclg> [--step <n>] [the same options]
 
 In the window: wheel zooms, drag pans, F fits, space animates, 1-9 flip inputs,
-click selects (an output shows its cone), Esc leaves.";
+click selects (an output shows its cone), right click on an input traces from
+it, left and right arrows replay an attempt, Esc leaves.";
 
 #[derive(Debug, Default, PartialEq)]
 struct Options {
     file: String,
     compare: Option<String>,
+    /// Lines of a record already replayed.
+    step: Option<u32>,
     input: Option<Vec<bool>>,
     screenshot: Option<String>,
     bench: Option<u32>,
@@ -50,6 +55,7 @@ fn options(arguments: &[String]) -> Result<Options, String> {
     while let [flag, value, remaining @ ..] = rest {
         match flag.as_str() {
             "--compare" => chosen.compare = Some(value.clone()),
+            "--step" => chosen.step = Some(count(value)?),
             "--screenshot" => chosen.screenshot = Some(value.clone()),
             "--bench" => chosen.bench = Some(count(value)?),
             "--frames" => chosen.frames = Some(count(value)?),
@@ -80,17 +86,40 @@ fn options(arguments: &[String]) -> Result<Options, String> {
 }
 
 fn load(file: &str) -> Result<Circuit, String> {
-    let text =
-        std::fs::read_to_string(file).map_err(|error| format!("cannot read {file}: {error}"))?;
-    parse(&text).map_err(|error| format!("invalid .aoncir: {error}"))
+    parse(&read(file)?).map_err(|error| format!("invalid .aoncir: {error}"))
+}
+
+fn read(file: &str) -> Result<String, String> {
+    std::fs::read_to_string(file).map_err(|error| format!("cannot read {file}: {error}"))
+}
+
+/// The recorded attempt in `file`, ready to be stepped through.
+fn replay(file: &str) -> Result<Viewer, String> {
+    let log = LearningLog::from_toml(&read(file)?)
+        .map_err(|error| format!("invalid .aonclg: {error}"))?;
+    if log.circuit.is_empty() {
+        return Err("this attempt never completed a circuit: nothing to draw".to_string());
+    }
+    let circuit = parse(&log.circuit).map_err(|error| format!("invalid .aoncir: {error}"))?;
+    let steps = log
+        .steps
+        .into_iter()
+        .map(|step| (step.action, step.accepted));
+    Ok(Viewer::replaying(circuit, steps.collect()))
 }
 
 fn run(arguments: &[String]) -> Result<(), String> {
     let chosen = options(arguments)?;
+    let recorded = chosen.file.ends_with(".aonclg");
     let mut viewer = match &chosen.compare {
+        Some(_) if recorded => return Err("a record is not compared".to_string()),
         Some(other) => Viewer::comparing(load(&chosen.file)?, load(other)?),
+        None if recorded => replay(&chosen.file)?,
         None => Viewer::new(load(&chosen.file)?),
     };
+    for _ in 0..chosen.step.unwrap_or(0) {
+        viewer.step(true);
+    }
     if let Some(input) = &chosen.input
         && !viewer.set_inputs(input)
     {
