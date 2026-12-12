@@ -10,6 +10,7 @@ Qué es AONIX, sus reglas inviolables, su vocabulario, su plan y su estado.
 | [11 — Hoja de ruta](11-roadmap.md) | Fases 0–14 con entregables y criterios de aceptación |
 | [Progreso](progreso.md) | Bitácora viva de implementación: qué está hecho, verificado y qué sigue. **Léelo primero en cada sesión** |
 | [Decisiones](decisiones.md) | Registro de decisiones tomadas y pendientes |
+| [Diseño — una computadora desde cero](diseno-computadora.md) | Niveles 13 en adelante: la IA diseña su computadora entera; física, problemas, premio frente a referencias humanas. Pendiente de aprobación |
 
 ## Resumen en una página
 
