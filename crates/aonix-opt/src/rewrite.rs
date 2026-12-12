@@ -80,19 +80,19 @@ impl Working {
         let mut reachable: BTreeSet<String> = BTreeSet::new();
         let mut stack: Vec<String> = Vec::new();
         for (_, source) in &self.assignments {
-            if let SignalReference::InternalSignal(signal) = source {
-                if reachable.insert(signal.as_str().to_string()) {
-                    stack.push(signal.as_str().to_string());
-                }
+            if let SignalReference::InternalSignal(signal) = source
+                && reachable.insert(signal.as_str().to_string())
+            {
+                stack.push(signal.as_str().to_string());
             }
         }
         while let Some(signal_id) = stack.pop() {
             if let Some(gate) = producers.get(signal_id.as_str()) {
                 for input in &gate.inputs {
-                    if let SignalReference::InternalSignal(source) = input {
-                        if reachable.insert(source.as_str().to_string()) {
-                            stack.push(source.as_str().to_string());
-                        }
+                    if let SignalReference::InternalSignal(source) = input
+                        && reachable.insert(source.as_str().to_string())
+                    {
+                        stack.push(source.as_str().to_string());
                     }
                 }
             }

@@ -3,19 +3,19 @@
 <!-- estado:inicio -->
 > **Estado de implementación** — revisado el 2026-12-11.
 >
-> Vigente; es la sintaxis implementada (TOML 1.0.0). Varias validaciones del parser no se aplican y hay contradicciones a decidir (D-10, D-11).
+> Vigente; es la sintaxis implementada (TOML 1.0.0). Varias validaciones del parser no se aplican. Texto corregido el 2026-12-11 (D-10, D-11).
 >
 > | Sección o regla | Estado | Nota |
 > |-----------------|--------|------|
 > | "Propuesta para fase inicial" | ⚠️ | Adoptada e implementada |
 > | Sección `[meta]` — reglas de valores (`name`, nombres reservados, `status`, `parameters`) | ❌ | Nada se valida (H-23) |
-> | `hash_canonical` incluye `predecessor` | ❌ | El código no lo incluye; docs/03 y docs/19 tampoco (H-24, D-10) |
+> | `hash_canonical` sin `predecessor` | ✅ | Texto corregido (D-10); el código ya lo hacía así |
 > | P.1 orden de puertos | ✅ | — |
-> | P.2 `semantic_tag` y `group` obligatorios | ⚠️ | El parser los trata como opcionales (H-27) |
+> | P.2 atributos de puerto (`semantic_tag` y `group` opcionales) | ✅ | Texto corregido (D-11) |
 > | P.3 al menos una salida | ✅ | — |
 > | P.4 `bit_position` único y contiguo, LSB-first | ✅ | — |
 > | P.5 validaciones de puertos | ✅ | — |
-> | Validación 3 (al menos 1 `[[gates]]`) | ⚠️ | No se exige; `pass_through` tiene 0 compuertas (H-27) |
+> | Validación 3 (secciones obligatorias; `[[gates]]` opcional) | ✅ | Texto corregido (D-11) |
 > | Validaciones 4, 8–10, 12–14, 17–19 | ✅ | 17: solo las 26 etiquetas de las categorías 1–5 y 7 (H-26) |
 > | Validaciones 5–7, 15–16 (nombre, estado, hash, predecesor) | ❌ | H-23 |
 > | Validación 11 (señales sin uso) | ❌ | Se aceptan; no hay canal de warnings |
@@ -46,7 +46,7 @@ Un archivo `.aoncir` en TOML inicial tiene exactamente las siguientes secciones,
 [meta]              (obligatorio)
 [ports]             (obligatorio)
 [[signals]]         (opcional, 0..*)
-[[gates]]           (obligatorio, 1..*)
+[[gates]]           (opcional, 0..*)
 [[outputs]]         (obligatorio, 1..*)
 [layout]            (opcional)
 [verification]      (opcional, se rellena al verificar)
@@ -111,7 +111,7 @@ Reglas adicionales:
 - `name` solo `[a-z][a-z0-9_]*`. No empieza con dígito. No contiene mayúsculas, espacios, guiones ni caracteres especiales.
 - `name` no puede ser `"and_gate"`, `"or_gate"`, `"not_gate"`, `"xor_gate"`, `"xnor_gate"`, `"nand_gate"`, `"nor_gate"`, ni cualquier alias coloquial de primitiva. Esos nombres están **reservados** y el parser los rechaza.
 - `parameters` es un objeto TOML inline; sus claves son nombres de parámetros estructurales (`width`, etc.) y sus valores son números enteros positivos o strings.
-- `hash_canonical` se calcula sobre la topología abstracta y el campo `predecessor` (ver [03](03-especificacion.md) y [19](../../subsistemas/memoria/19-versionado.md)). El algoritmo recomendado es **BLAKE3** prefijado con `blake3:`; cualquier algoritmo se identifica con prefijo.
+- `hash_canonical` se calcula sobre la topología abstracta; `predecessor` **no** entra en el hash (ver [03](03-especificacion.md) y [19](../../subsistemas/memoria/19-versionado.md)). El algoritmo recomendado es **BLAKE3** prefijado con `blake3:`; cualquier algoritmo se identifica con prefijo.
 - `predecessor` puede ser cadena vacía `""` o ausente si la versión es la primera.
 
 ---
@@ -166,8 +166,8 @@ Cada `[[ports.inputs]]` y `[[ports.outputs]]` declara:
 | Campo | Obligatorio | Significado |
 |------|-------------|-------------|
 | `name` | sí | Identificador snake_case único en el archivo (no colisiona con otros puertos, señales ni gates). |
-| `semantic_tag` | sí | Etiqueta del catálogo de [24 — Convenciones de etiquetas semánticas](24-etiquetas-semanticas.md). Puede ser cadena vacía `""` si el rol es genérico. |
-| `group` | sí | Cadena vacía `""` si el puerto no pertenece a ningún grupo; nombre del grupo si pertenece a uno declarado en `[[semantic_groups]]`. |
+| `semantic_tag` | no | Etiqueta del catálogo de [24 — Convenciones de etiquetas semánticas](24-etiquetas-semanticas.md). Ausente o `""` (el valor por defecto) si el rol es genérico. |
+| `group` | no | Nombre del grupo si el puerto pertenece a uno declarado en `[[semantic_groups]]`; ausente o `""` (el valor por defecto) si no. |
 | `bit_position` | no | Entero ≥ 0. Significativo solo dentro de un mismo `group`; define el orden de bits del bus. No se usa en circuitos de Fase 1 (puertos sueltos). Documentado para uso futuro en buses multi-bit. |
 
 AONIX trabaja bit a bit: cada puerto representa **un único bit**. Los buses se modelan como conjuntos de puertos individuales que comparten `group` y se distinguen por `bit_position`. No existen puertos "anchos" como tipo primitivo.
@@ -883,7 +883,8 @@ PARSER STRICT VALIDATIONS
 1.  Archivo es UTF-8 sin BOM excepto BOM permitido como tolerancia explícita.
 2.  Sintaxis TOML válida; cualquier error sintáctico aborta.
 3.  Secciones obligatorias presentes: [format], [meta], [ports], al menos
-    1 [[gates]], al menos 1 [[outputs]].
+    1 [[outputs]]. Puede no haber [[gates]]: una salida conectada
+    directamente a una entrada es un circuito legítimo.
 4.  [format].format_version está dentro del rango soportado por el parser.
 5.  [meta].name conforma a regex snake_case y no es nombre reservado.
 6.  [meta].name no contiene "xor", "nand", "nor", "xnor" como token aislado
@@ -921,7 +922,7 @@ PARSER STRICT VALIDATIONS
 1. **Legible humanamente.** Un revisor puede auditar a mano un `.aoncir` pequeño.
 2. **Diffable.** Cambios entre versiones aparecen claros en `git diff`.
 3. **Parser estricto.** No hay modo permisivo en producción; los errores se reportan con localización.
-4. **Determinismo del hash canónico.** El hash depende **solo** del modelo lógico (topología, puertos, etiquetas) y `predecessor`; **no** depende de orden de aparición de `[[gates]]` ni de comentarios ni de espacios.
+4. **Determinismo del hash canónico.** El hash depende **solo** del modelo lógico (topología, puertos, etiquetas); **no** depende de `predecessor`, ni del orden de aparición de `[[gates]]` ni de comentarios ni de espacios.
 5. **Compatibilidad hacia adelante.** Versiones nuevas del formato deben soportar carga de versiones anteriores hasta donde sea razonable.
 6. **Independencia del backend de almacenamiento.** El TOML es archivo plano; el índice/DB es ortogonal.
 

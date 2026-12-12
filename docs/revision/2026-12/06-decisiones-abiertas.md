@@ -12,10 +12,10 @@ antes de empezar la etapa indicada; el resto puede esperar.
 | D-5 | Ranking por defecto | **Etapa 4** | Seguir la norma |
 | D-6 | Tests de integración por crate | — | Solo al tocar cada crate |
 | D-7 | Secciones opacas al reescribir `.aoncir` | **Etapa 3** | Conservar `[layout]`; descartar `[metrics]`/`[verification]` |
-| D-8 | CI | **Etapa 0** | GitHub Actions |
+| D-8 | CI | — | **Aceptada y aplicada** el 2026-12-11: GitHub Actions |
 | D-9 | Estado de la documentación normativa | — | **Aplicada** el 2026-12-11: bloque de estado en cada documento |
-| D-10 | ¿El hash incluye `predecessor`? (docs/21 dice sí; docs/03, docs/19 y el código, no) | **Etapa 0** | No: corregir docs/21 |
-| D-11 | Qué lado manda en cada contradicción de la norma (H-27) | **Etapa 0** | Ver tabla en D-11 |
+| D-10 | ¿El hash incluye `predecessor`? | — | **Aceptada y aplicada** el 2026-12-11: no lo incluye |
+| D-11 | Qué lado manda en cada contradicción de la norma (H-27) | — | **Aceptada y aplicada** el 2026-12-11 (la fila del ranking depende de D-5) |
 
 ---
 

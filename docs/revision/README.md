@@ -6,4 +6,4 @@ revisión vive en su carpeta fechada y no se modifica después de cerrarse
 
 | Revisión | Estado | Resumen |
 |----------|--------|---------|
-| [2026-12](2026-12/00-README.md) | Abierta: decisiones pendientes | 28 hallazgos (4 críticos, 14 reproducidos), arquitectura propuesta, plan en 8 etapas, 11 decisiones |
+| [2026-12](2026-12/00-README.md) | Abierta: decisiones pendientes | 29 hallazgos (4 críticos, 15 reproducidos), arquitectura propuesta, plan en 8 etapas, 11 decisiones |

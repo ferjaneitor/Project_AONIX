@@ -36,18 +36,19 @@ código).
 | H-17 | S3 | Leído | El optimizador se atasca con la primera oportunidad | Etapa 5 |
 | H-18 | S3 | Leído | Memoria sin bloqueo, temporal fijo, sin fsync | Etapa 6 |
 | H-19 | S3 | Leído | No hay lista explícita de acciones legales | Fase 9 (fuera del plan) |
-| H-20 | S4 | Leído | Documentación desalineada | Etapa 0 |
-| H-21 | S4 | Leído | Sin CI | Etapa 0 (D-8) |
+| H-20 | S4 | Leído | Documentación desalineada | ✅ Etapa 0 (salvo el mapeo de docs/02, anotado en su bloque de estado) |
+| H-21 | S4 | Leído | Sin CI | ✅ Etapa 0 (falta la primera ejecución) |
 | H-22 | S4 | Leído | Todos los tests de integración en la facade | D-6 |
 | H-23 | S2 | Comprobado | `[meta]` no se valida | Etapa 3 |
-| H-24 | S3 | Comprobado | Hash sin `predecessor`, contra docs/21 | Etapa 0 (D-10) |
+| H-24 | S3 | Comprobado | Hash sin `predecessor`, contra docs/21 | ✅ Etapa 0 (D-10) |
 | H-25 | S2 | Comprobado | El oficial activo puede tener señales muertas | Etapa 4 |
 | H-26 | S3 | Leído | Reglas de etiquetas de docs/24 sin aplicar | Fases 12–13 (fuera del plan) |
-| H-27 | S4 | Comprobado / leído | Contradicciones dentro de la norma | Etapa 0 (D-11) |
-| H-28 | S4 | Comprobado | Clippy no está limpio (15 avisos) y el toolchain no está fijado | Etapa 0 |
+| H-27 | S4 | Comprobado / leído | Contradicciones dentro de la norma | ✅ Etapa 0 (ranking: D-5) |
+| H-28 | S4 | Comprobado | Clippy no está limpio (15 avisos) y el toolchain no está fijado | ✅ Etapa 0 |
+| H-29 | S4 | Comprobado | El código no está formateado con `rustfmt` | Commit aparte |
 
-Total: 28 hallazgos — 4 críticos (S1), 9 altos (S2), 10 medios (S3), 5 bajos (S4).
-14 comprobados ejecutando.
+Total: 29 hallazgos — 4 críticos (S1), 9 altos (S2), 10 medios (S3), 6 bajos (S4).
+15 comprobados ejecutando.
 
 ---
 
@@ -207,6 +208,9 @@ El coste por vector crece con el tamaño (mapas de `String`). Una evaluación
 compilada bit-paralela procesa 64 vectores por recorrido de compuertas, sin
 mapas; cuánto mejora se medirá en la Etapa 2 con estas mismas pruebas.
 
+Desde la Etapa 0 la medición está en el repo (`performance_baseline.rs`):
+0,67 s (16 entradas), 13,8 s (20 entradas), `optimize` de 16 entradas 2,8 s.
+
 ### H-14. Recursión sin límite
 DFS de ciclos (`circuit.rs:352`), `gate_level` (`metrics.rs:154`) y
 `BuildState::reaches` son recursivos: un circuito con una cadena de decenas de
@@ -343,6 +347,9 @@ De `docs/24`:
 **leído**. **Severidad S4**, pero cada fila necesita que alguien decida qué lado
 manda (decisión D-11).
 
+**Resuelto (Etapa 0, 2026-12-11):** corregidos docs/03, 05, 08, 11, 17 y 21.
+Queda la fila del ranking por defecto, que se decide con D-5 (Etapa 4).
+
 ### H-28. Clippy no está limpio y el toolchain no está fijado
 `progreso.md` y el README dicen "clippy sin warnings". Con el toolchain
 instalado hoy (`rustc 1.89.0`, `clippy 0.1.89`) hay **15 avisos
@@ -351,8 +358,19 @@ instalado hoy (`rustc 1.89.0`, `clippy 0.1.89`) hay **15 avisos
 `rewrite.rs:83, 92`, `transform.rs:95, 96`, `topological_order.rs:50`,
 `tests/roundtrip.rs:166, 254, 255`.
 
-No hay `rust-toolchain.toml`, así que el resultado depende de la versión de
+No había `rust-toolchain.toml`, así que el resultado dependía de la versión de
 Rust de cada máquina. **Comprobado.** **Severidad S4.**
+
+**Resuelto (Etapa 0, 2026-12-11):** corregidos los 15 avisos, declarado
+`rust-version = "1.89"` y fijado `1.89.0` en el workflow de CI. En local no
+hay `rust-toolchain.toml`: obligaría a descargar otro toolchain.
+
+### H-29. El código no está formateado con `rustfmt`
+`cargo fmt --all -- --check` marca diferencias en 39 archivos anteriores a la
+Etapa 0. No hay `rustfmt.toml`. Consecuencia: un `cargo fmt` global mezclaría
+un diff enorme con cualquier cambio, y el CI no puede exigir formato. Arreglo:
+un commit que solo formatee, antes de la Etapa 1. **Comprobado.**
+**Severidad S4.**
 
 ---
 

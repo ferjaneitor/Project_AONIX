@@ -163,13 +163,13 @@ fn roundtrip_normalizes_gate_order_deterministically() {
     // Gate ids appear in ascending lexicographic order in the output.
     let mut gate_ids_in_output: Vec<&str> = Vec::new();
     for line in written_once.lines() {
-        if let Some(rest) = line.strip_prefix("id = \"") {
-            if let Some(id) = rest.strip_suffix('"') {
-                // Only collect gate ids: they live right after a
-                // "[[gates]]" header. We approximate by collecting every
-                // id and then filtering to those that are gate ids.
-                gate_ids_in_output.push(id);
-            }
+        if let Some(rest) = line.strip_prefix("id = \"")
+            && let Some(id) = rest.strip_suffix('"')
+        {
+            // Only collect gate ids: they live right after a
+            // "[[gates]]" header. We approximate by collecting every
+            // id and then filtering to those that are gate ids.
+            gate_ids_in_output.push(id);
         }
     }
     // Extract just the gate identifiers from the circuit and check the
@@ -251,15 +251,14 @@ fn writer_never_emits_forbidden_gate_kinds() {
                 in_gates_block = false;
                 continue;
             }
-            if in_gates_block {
-                if let Some(rest) = trimmed.strip_prefix("kind = \"") {
-                    if let Some(kind) = rest.strip_suffix('"') {
-                        assert!(
-                            matches!(kind, "AND" | "OR" | "NOT"),
-                            "forbidden gate kind {kind:?} emitted for {file}"
-                        );
-                    }
-                }
+            if in_gates_block
+                && let Some(rest) = trimmed.strip_prefix("kind = \"")
+                && let Some(kind) = rest.strip_suffix('"')
+            {
+                assert!(
+                    matches!(kind, "AND" | "OR" | "NOT"),
+                    "forbidden gate kind {kind:?} emitted for {file}"
+                );
             }
         }
         // Structural confirmation: reparse and check every gate kind.

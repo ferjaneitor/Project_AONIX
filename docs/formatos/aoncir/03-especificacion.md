@@ -3,11 +3,10 @@
 <!-- estado:inicio -->
 > **Estado de implementación** — revisado el 2026-12-11.
 >
-> Vigente para el modelo lógico. La sección "Decisión pendiente: representación física" está cerrada.
+> Vigente para el modelo lógico. Representación física decidida (TOML); texto corregido el 2026-12-11 (D-11).
 >
 > | Sección o regla | Estado | Nota |
 > |-----------------|--------|------|
-> | "Decisión pendiente: representación física" | ⚠️ | Decidido: TOML 1.0.0 (T-01, docs/21) |
 > | Reglas del grafo 1–3 (tipos, aridad) | ✅ | Aridad saltable con campos `pub` (H-04) |
 > | Regla 4, 6, 9, 10 | ✅ | — |
 > | Regla 5 (entrada = puerto o salida de otro nodo) | ❌ | H-03 |
@@ -48,9 +47,9 @@ El `.aoncir` debe ser:
 - **Auditable** — cada campo es legible y trazable.
 - **Expandido completamente a AND/OR/NOT** — el grafo no contiene jerarquía resuelta a primitivas distintas.
 
-## Decisión pendiente: representación física
+## Representación física
 
-AONIX necesita una representación física concreta. Hay tres alternativas razonables; la decisión final corresponde al usuario.
+**Decidido:** texto TOML 1.0.0, definido en [21 — Sintaxis](21-sintaxis.md). Alternativas que se consideraron:
 
 ### Alternativa A — Texto humano-legible (TOML/YAML/JSON, o DSL propio)
 
@@ -67,7 +66,7 @@ AONIX necesita una representación física concreta. Hay tres alternativas razon
 **Pros:** lo mejor de ambos mundos — el binario es la fuente de verdad; la proyección textual es para humanos y diff.
 **Contras:** dos paths de parser, complejidad.
 
-**Recomendación de diseño:** empezar con **Alternativa A en formato propio basado en TOML** durante fases iniciales (legibilidad y velocidad de iteración), con migración a **Alternativa C** cuando el sistema madure. La decisión final queda abierta para confirmación.
+**Recomendación de diseño:** empezar con **Alternativa A en formato propio basado en TOML** durante fases iniciales (legibilidad y velocidad de iteración), con migración a **Alternativa C** cuando el sistema madure. Se adoptó la alternativa A; la C queda como migración posible.
 
 ## Estructura lógica (independiente de representación física)
 

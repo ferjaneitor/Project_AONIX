@@ -97,10 +97,9 @@ pub fn evaluate_with_weights(circuit: &Circuit, weights: &CostWeights) -> Metric
     for port in circuit.outputs_in_order() {
         if let Some(SignalReference::InternalSignal(signal)) =
             circuit.output_assignment(&port.identifier)
+            && let Some(&level) = levels.get(signal.as_str())
         {
-            if let Some(&level) = levels.get(signal.as_str()) {
-                depth = depth.max(level);
-            }
+            depth = depth.max(level);
         }
     }
 
@@ -161,10 +160,10 @@ fn gate_level<'a>(
     }
     let mut max_input_level = 0;
     for input in &gate.inputs {
-        if let SignalReference::InternalSignal(signal) = input {
-            if let Some(producing) = producer.get(signal.as_str()) {
-                max_input_level = max_input_level.max(gate_level(producing, producer, levels));
-            }
+        if let SignalReference::InternalSignal(signal) = input
+            && let Some(producing) = producer.get(signal.as_str())
+        {
+            max_input_level = max_input_level.max(gate_level(producing, producer, levels));
         }
     }
     let level = 1 + max_input_level;
@@ -181,19 +180,18 @@ fn reachable_signals<'a>(
     for port in circuit.outputs_in_order() {
         if let Some(SignalReference::InternalSignal(signal)) =
             circuit.output_assignment(&port.identifier)
+            && reachable.insert(signal.as_str())
         {
-            if reachable.insert(signal.as_str()) {
-                stack.push(signal.as_str());
-            }
+            stack.push(signal.as_str());
         }
     }
     while let Some(signal) = stack.pop() {
         if let Some(gate) = producer.get(signal) {
             for input in &gate.inputs {
-                if let SignalReference::InternalSignal(source) = input {
-                    if reachable.insert(source.as_str()) {
-                        stack.push(source.as_str());
-                    }
+                if let SignalReference::InternalSignal(source) = input
+                    && reachable.insert(source.as_str())
+                {
+                    stack.push(source.as_str());
                 }
             }
         }

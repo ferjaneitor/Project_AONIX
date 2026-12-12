@@ -10,7 +10,7 @@
 > | 1 canónica, 2 histórica, 4 experimental | ✅ | `aonix-memory` |
 > | 3, 5–10 | ⬜ | — |
 > | Reglas inviolables | 🟡 | Un oficial activo y sin borrado sí; verificación previa no (H-01) |
-> | "Almacenamiento físico (decisión pendiente)" | ⚠️ | Decidido: solo archivos planos, sin DB (T-09); la recomendación "híbrido" no se adoptó |
+> | Almacenamiento físico: archivos planos, sin DB | ✅ | Texto corregido (D-11) |
 >
 > ✅ implementado · 🟡 parcial · ❌ el código lo incumple · ⬜ sin implementar · ⏸ en pausa · ⚠️ texto desactualizado
 >
@@ -238,12 +238,12 @@ Memoria visual y memoria de pruebas se consultan/actualizan en paralelo según h
 5. **Trazabilidad completa.** Toda escritura registra: quién (agente / módulo), cuándo, por qué (decisión del verificador y evaluador), qué (delta y hashes).
 6. **Separación de roles.** La visualización no escribe en memoria canónica. La traducción para IA no escribe en memoria histórica. El validador no escribe en memoria de aprendizaje. Cada memoria tiene escritores explícitos.
 
-## Almacenamiento físico (decisión pendiente)
+## Almacenamiento físico
 
-Alternativas razonables:
+Alternativas consideradas:
 
 - **Sistema de archivos plano** con índices JSON/TOML — simple, transparente, auditable.
 - **Embedded DB** (SQLite, sled, redb) — más rápido para consultas e índices secundarios.
 - **Híbrido** — `.aoncir` y `.aonclg` como archivos planos (la verdad permanece auditable a ojo), índices y metadatos en DB embebida.
 
-**Recomendación inicial:** **híbrido**. La verdad técnica vive en archivos; las consultas eficientes pasan por DB embebida que indexa los archivos. La decisión final corresponde al usuario.
+**Decidido (Fase 4):** sistema de archivos plano, sin base de datos embebida. La opción híbrida queda como evolución posible si las consultas lo llegan a exigir.

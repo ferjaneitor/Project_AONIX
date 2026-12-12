@@ -5,12 +5,6 @@
 >
 > Vigente como diseño. Nada implementado (Fase 9).
 >
-> | Sección o regla | Estado | Nota |
-> |-----------------|--------|------|
-> | "Formato físico (decisiones pendientes)" | ⚠️ | Para `.aoncir` ya se decidió: TOML y hash `blake3:<hex>` (T-01, T-06). Para `.aonclg` sigue pendiente (P-03) |
->
-> ✅ implementado · 🟡 parcial · ❌ el código lo incumple · ⬜ sin implementar · ⏸ en pausa · ⚠️ texto desactualizado
->
 > Ver también: [hallazgos](../../revision/2026-12/02-hallazgos.md).
 <!-- estado:fin -->
 
@@ -193,15 +187,15 @@ Mientras un agente A construye, otro agente B promueve un nuevo oficial activo. 
 
 Un investigador inspecciona memoria histórica. No hay episodio, no hay `.aonclg` nuevo. Solo lectura. Esto es operación legítima sobre los archivos canónicos sin afectar nada.
 
-## Formato físico (decisiones pendientes)
+## Formato físico
 
-Ambos formatos comparten decisiones pendientes (ver [11 — Roadmap](../../proyecto/11-roadmap.md)):
+Estado de las decisiones que comparten (ver [11 — Roadmap](../../proyecto/11-roadmap.md)):
 
-1. Representación: texto legible, binario, o híbrido.
-2. Codificación del hash canónico (función hash, longitud).
-3. Forma de las referencias (URI propio, hash crudo).
+1. Representación: `.aoncir` es texto TOML (decidido); la de `.aonclg` sigue pendiente.
+2. Hash canónico: `blake3:<hex>` (decidido).
+3. Forma de las referencias (URI propio, hash crudo): pendiente.
 
-Estas decisiones afectan a ambos formatos por igual; la relación entre ellos es independiente de la representación física.
+La relación entre ambos formatos es independiente de la representación física.
 
 ## Errores comunes a evitar
 

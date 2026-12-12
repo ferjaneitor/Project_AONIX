@@ -92,18 +92,17 @@ impl Transform for DoubleNegationElimination {
                 if outer.kind != GateKind::Not {
                     continue;
                 }
-                if let SignalReference::InternalSignal(inner_signal) = &outer.inputs[0] {
-                    if let Some(inner) = producers.get(inner_signal.as_str()) {
-                        if inner.kind == GateKind::Not {
-                            // outer == NOT(NOT(x)); its output is equivalent to x.
-                            found = Some((
-                                outer.output.as_str().to_string(),
-                                inner.inputs[0].clone(),
-                                outer.identifier.as_str().to_string(),
-                            ));
-                            break;
-                        }
-                    }
+                if let SignalReference::InternalSignal(inner_signal) = &outer.inputs[0]
+                    && let Some(inner) = producers.get(inner_signal.as_str())
+                    && inner.kind == GateKind::Not
+                {
+                    // outer == NOT(NOT(x)); its output is equivalent to x.
+                    found = Some((
+                        outer.output.as_str().to_string(),
+                        inner.inputs[0].clone(),
+                        outer.identifier.as_str().to_string(),
+                    ));
+                    break;
                 }
             }
             found

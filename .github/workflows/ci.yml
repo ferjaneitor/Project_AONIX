@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  # Exact toolchain for CI; the minimum is declared as `rust-version` in Cargo.toml.
+  RUSTUP_TOOLCHAIN: "1.89.0"
+
+jobs:
+  check:
+    # Same platform the project is developed and verified on.
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install 1.89.0 --profile minimal --component clippy
+      - run: cargo test --workspace --locked
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - run: cargo doc --workspace --no-deps --locked
+        env:
+          RUSTDOCFLAGS: "-D warnings"

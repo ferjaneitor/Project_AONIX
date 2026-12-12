@@ -64,10 +64,12 @@ Ejemplo (2 entradas `a`, `b`): el orden de filas es `a b` = `00, 10, 01, 11`
 
 Por vector: un orden topológico completo (`O(G log G)` con mapas de cadenas) más
 la evaluación. La tabla de verdad de 20 entradas hace ~1 millón de ordenaciones.
-Sin medir todavía (Etapa 0 del plan añade la línea base).
+Medido el 2026-12-11 (`--release`, cadena OR/AND): tabla de 16 entradas
+0,67 s; tabla de 20 entradas 13,8 s (`performance_baseline.rs`, H-13).
 
 ## 6. Tests
 
 - Unitarios: 7 en `aonix-sim`.
 - Integración: `crates/aonix/tests/simulate.rs` (12), `simulate_batch.rs` (5).
-  Todos los fixtures simulados tienen ≤ 3 entradas.
+  Los fixtures en archivo tienen ≤ 3 entradas; `adders.rs` simula sumadores de
+  9 y 17 entradas.

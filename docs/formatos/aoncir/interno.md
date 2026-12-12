@@ -137,8 +137,7 @@ Propiedades:
   a comentarios y espacios.
 - Sensible al orden de puertos (es el contrato de los vectores), a etiquetas y a
   **los nombres internos** (señales y compuertas).
-- Excluye `[meta]` (incluido `predecessor`) y las secciones opacas. docs/21
-  dice que `predecessor` debería entrar en el hash; docs/03, docs/19 y el
-  código dicen que no (contradicción H-24, decisión D-10).
+- Excluye `[meta]` (incluido `predecessor`, decisión T-18) y las secciones
+  opacas.
 
 Tests: `crates/aonix/tests/hash.rs` (5) y tests unitarios del módulo.

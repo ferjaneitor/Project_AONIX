@@ -3,16 +3,13 @@
 <!-- estado:inicio -->
 > **Estado de implementación** — revisado el 2026-12-11.
 >
-> Vigente como plan; varias afirmaciones están desactualizadas. Estado real de cada fase en el progreso.
+> Vigente como plan. Estado real de cada fase en el progreso. Texto corregido el 2026-12-11 (D-11).
 >
 > | Sección o regla | Estado | Nota |
 > |-----------------|--------|------|
-> | Fase 0 "en curso" | ⚠️ | Cerrada |
 > | Fases 1–6 | 🟡 | Implementadas, pero los criterios de las Fases 2, 5 y 6 se validaron con circuitos de 1 bit en lugar de 4 y 8 bits (H-20) |
-> | Fase 2 — "N ≤ 12 por defecto" | ⚠️ | El código usa 20 (H-27) |
 > | Fase 7 | ⏸ | En pausa por la revisión estructural |
 > | Fases 8–14 | ⬜ | — |
-> | "Decisiones pendientes… antes de Fase 1" | ⚠️ | 1 tomada para `.aoncir` (TOML, T-01; `.aonclg` sigue pendiente), 2 tomada (archivos planos, T-09), 4 tomada (workspace, T-02); 3, 5, 6, 7 siguen pendientes |
 >
 > ✅ implementado · 🟡 parcial · ❌ el código lo incumple · ⬜ sin implementar · ⏸ en pausa · ⚠️ texto desactualizado
 >
@@ -51,7 +48,7 @@ Las fases pueden **solaparse parcialmente** si tienen dependencias compatibles. 
 
 ## Fase 0 — Fundación documental
 
-**Estado:** **en curso** (este conjunto de documentos).
+**Estado:** completa.
 
 **Entregables:**
 
@@ -111,7 +108,7 @@ Las fases pueden **solaparse parcialmente** si tienen dependencias compatibles. 
    - Reglas de validación (ver [08 — Acciones](../subsistemas/validador/08-acciones-y-recompensas.md)).
    - Cálculo de acciones legales dado un estado.
 2. `crate aonix-verify` (versión inicial):
-   - Verificación exhaustiva para entradas ≤ N (configurable, por defecto N ≤ 12).
+   - Verificación exhaustiva para entradas ≤ N (configurable, por defecto N ≤ 20).
    - Decisión binaria PASA/FALLA.
    - Reporte estructurado de casos fallidos.
 3. Integración con `aonix-core` (parser ⇒ validador ⇒ simulador ⇒ verificador).
@@ -152,7 +149,7 @@ Las fases pueden **solaparse parcialmente** si tienen dependencias compatibles. 
 **Entregables:**
 
 1. `crate aonix-memory`:
-   - Sistema de archivos plano + índice (decisión sobre DB embebida queda abierta).
+   - Sistema de archivos plano + índice (decidido: sin DB embebida).
    - Operación de promoción atómica (oficial activo).
    - Memoria histórica append-only.
    - Memoria experimental para descartes.
@@ -353,17 +350,21 @@ Tarea continua. Incluye:
 
 ---
 
-## Decisiones pendientes que afectan al roadmap
+## Decisiones que afectan al roadmap
 
-A negociar con el usuario antes de iniciar Fase 1:
+Tomadas (detalle en [decisiones](decisiones.md)):
 
-1. **Representación física de `.aoncir` / `.aonclg`:** texto (TOML, propio DSL), binario, o híbrido.
-2. **Almacenamiento de memoria:** archivos planos solos, archivos planos + SQLite/sled/redb, o esquema propio.
-3. **Backend Vulkan:** `ash` (bajo nivel) vs `wgpu` (más abstracción) vs `vulkano`.
-4. **Estructura Cargo:** monolítico (un crate) inicial vs workspace multi-crate desde el principio.
-5. **Política de versionado de AONIX:** semver completo o calendario.
-6. **CI/CD:** GitHub Actions u otro; tests obligatorios antes de merge.
-7. **Licencia.**
+1. **Representación física de `.aoncir`:** texto TOML.
+2. **Almacenamiento de memoria:** archivos planos, sin DB embebida.
+3. **Estructura Cargo:** workspace multi-crate.
+4. **CI/CD:** GitHub Actions.
+
+Pendientes:
+
+1. **Representación física de `.aonclg`.**
+2. **Backend Vulkan:** `ash` (bajo nivel) vs `wgpu` (más abstracción) vs `vulkano`.
+3. **Política de versionado de AONIX:** semver completo o calendario.
+4. **Licencia.**
 
 ## Ordenamiento recomendado
 

@@ -1,7 +1,8 @@
 # Tests y fixtures
 
-Total: **233 tests** = 131 unitarios (dentro de cada crate) + 102 de
-integración (en `crates/aonix/tests/`).
+Total: **236 tests** = 131 unitarios (dentro de cada crate) + 105 de
+integración (en `crates/aonix/tests/`), más 2 mediciones de rendimiento
+marcadas `#[ignore]`.
 
 ## Tests unitarios por crate
 
@@ -21,6 +22,8 @@ integración (en `crates/aonix/tests/`).
 
 | Archivo | Tests | Qué prueba |
 |---------|-------|------------|
+| `adders.rs` | 3 | Sumadores generados de 1, 4 y 8 bits: ida y vuelta por texto y aritmética correcta |
+| `performance_baseline.rs` | 2 (ignorados) | Tiempos de la tabla exhaustiva y del optimizador (H-13) |
 | `parse_valid.rs` | 13 | Cada fixture válido se carga con la estructura esperada |
 | `parse_invalid.rs` | 13 | Cada fixture inválido falla con **la variante exacta** de `AonixError` |
 | `validate_semantic.rs` | 11 | Reglas de grupos semánticos (A1–A7, B1–B2) |
@@ -36,8 +39,17 @@ integración (en `crates/aonix/tests/`).
 | `phase6_optimizer.rs` | 3 | Redundante → canónico; CSE; solo AND/OR/NOT |
 
 Cobertura que **falta** (ver [hallazgos](../revision/2026-12/02-hallazgos.md)):
-ningún circuito de más de 3 entradas; sin tests de propiedad sobre circuitos
-aleatorios; sin benchmarks; sin tests de la CLI; sin concurrencia en memoria.
+con más de 3 entradas solo hay los sumadores generados (9 y 17 entradas) y las
+cadenas de medición; sin tests de propiedad sobre circuitos aleatorios; sin
+tests de la CLI; sin concurrencia en memoria.
+
+## Circuitos generados (`crates/aonix/tests/common/mod.rs`)
+
+| Función | Qué construye |
+|---------|---------------|
+| `ripple_carry_adder(bits)` | Sumador con acarreo en cadena, 13 compuertas por bit, con grupos `operand_a`, `operand_b` y `sum` |
+| `adder_reference::<N>` | La suma aritmética con la que se verifica ese sumador |
+| `gate_chain(inputs, double_negation)` | Cadena OR/AND de `inputs - 1` compuertas, con un `NOT(NOT x)` opcional |
 
 ## Fixtures válidos (`crates/aonix/tests/data/`)
 

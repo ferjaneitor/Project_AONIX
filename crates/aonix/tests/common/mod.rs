@@ -1,0 +1,165 @@
+//! Test-only helpers shared by the integration tests.
+#![allow(dead_code)]
+
+use aonix::circuit_model::{
+    Circuit, CircuitBuilder, Gate, GateIdentifier, GateKind, GroupIdentifier, Port, PortIdentifier,
+    PortRole, SemanticGroup, SemanticGroupIdentifier, SemanticGroupKind, SemanticGroupMember,
+    SemanticTag, Signal, SignalIdentifier, SignalReference,
+};
+
+/// Ripple-carry adder of `bits` bits built only from AND/OR/NOT, 13 gates per
+/// bit, mirroring `data/one_bit_full_adder.aoncir`.
+///
+/// Inputs: `operand_a_bit_*`, `operand_b_bit_*` (LSB first), `carry_input`.
+/// Outputs: `sum_bit_*` (LSB first), `carry_output`.
+pub fn ripple_carry_adder(bits: usize) -> Circuit {
+    let mut builder = CircuitBuilder::new();
+    for operand in ["operand_a", "operand_b"] {
+        for bit in 0..bits {
+            let port = bus_port(operand, bit, PortRole::Input, SemanticTag::OperandBit);
+            builder.add_input_port(port).unwrap();
+        }
+    }
+    let carry_input = plain_port("carry_input", PortRole::Input, Some(SemanticTag::Carry));
+    builder.add_input_port(carry_input).unwrap();
+    for bit in 0..bits {
+        let port = bus_port("sum", bit, PortRole::Output, SemanticTag::SumBit);
+        builder.add_output_port(port).unwrap();
+    }
+    let carry_output = plain_port("carry_output", PortRole::Output, Some(SemanticTag::Carry));
+    builder.add_output_port(carry_output).unwrap();
+
+    let mut carry = port_reference("carry_input");
+    for bit in 0..bits {
+        let a = port_reference(&format!("operand_a_bit_{bit}"));
+        let b = port_reference(&format!("operand_b_bit_{bit}"));
+        let mut gate = |name: &str, kind, inputs: &[&SignalReference]| {
+            add_gate(&mut builder, &format!("{name}_{bit}"), kind, inputs)
+        };
+        let not_a = gate("a_negated", GateKind::Not, &[&a]);
+        let not_b = gate("b_negated", GateKind::Not, &[&b]);
+        let a_only = gate("a_and_not_b", GateKind::And, &[&a, &not_b]);
+        let b_only = gate("not_a_and_b", GateKind::And, &[&not_a, &b]);
+        let half = gate("half_sum", GateKind::Or, &[&a_only, &b_only]);
+        let not_carry = gate("carry_negated", GateKind::Not, &[&carry]);
+        let half_only = gate("half_and_not_carry", GateKind::And, &[&half, &not_carry]);
+        let not_half = gate("half_negated", GateKind::Not, &[&half]);
+        let carry_only = gate("not_half_and_carry", GateKind::And, &[&not_half, &carry]);
+        let sum = gate("sum_internal", GateKind::Or, &[&half_only, &carry_only]);
+        let a_and_b = gate("a_and_b", GateKind::And, &[&a, &b]);
+        let half_and_carry = gate("half_and_carry", GateKind::And, &[&half, &carry]);
+        carry = gate("carry_internal", GateKind::Or, &[&a_and_b, &half_and_carry]);
+        builder
+            .assign_output(port_id(&format!("sum_bit_{bit}")), sum)
+            .unwrap();
+    }
+    builder
+        .assign_output(port_id("carry_output"), carry)
+        .unwrap();
+
+    for (group, kind) in [
+        ("operand_a", SemanticGroupKind::Operand),
+        ("operand_b", SemanticGroupKind::Operand),
+        ("sum", SemanticGroupKind::Bus),
+    ] {
+        let members = (0..bits)
+            .map(|bit| SemanticGroupMember::new(format!("{group}_bit_{bit}")).unwrap())
+            .collect();
+        builder.add_semantic_group(SemanticGroup::new(
+            SemanticGroupIdentifier::new(group).unwrap(),
+            kind,
+            members,
+            bits as u32,
+        ));
+    }
+    builder.finish().expect("generated adder is valid")
+}
+
+/// Alternating OR/AND chain over `inputs` inputs (`inputs - 1` gates), with an
+/// optional `NOT(NOT x)` before the output so the optimizer has work to do.
+/// Same shape as the measurements of finding H-13.
+pub fn gate_chain(inputs: usize, double_negation: bool) -> Circuit {
+    let mut builder = CircuitBuilder::new();
+    for index in 0..inputs {
+        let port = plain_port(&format!("input_{index}"), PortRole::Input, None);
+        builder.add_input_port(port).unwrap();
+    }
+    let output = plain_port("chain_output", PortRole::Output, None);
+    builder.add_output_port(output).unwrap();
+
+    let mut last = port_reference("input_0");
+    for index in 1..inputs {
+        let kind = if index % 2 == 0 {
+            GateKind::And
+        } else {
+            GateKind::Or
+        };
+        let next = port_reference(&format!("input_{index}"));
+        last = add_gate(
+            &mut builder,
+            &format!("link_{index}"),
+            kind,
+            &[&last, &next],
+        );
+    }
+    if double_negation {
+        let once = add_gate(&mut builder, "negated_once", GateKind::Not, &[&last]);
+        last = add_gate(&mut builder, "negated_twice", GateKind::Not, &[&once]);
+    }
+    builder
+        .assign_output(port_id("chain_output"), last)
+        .unwrap();
+    builder.finish().expect("generated chain is valid")
+}
+
+/// Arithmetic truth for [`ripple_carry_adder`] with `N` bits.
+pub fn adder_reference<const N: usize>(input: &[bool]) -> Vec<bool> {
+    let number = |bits: &[bool]| {
+        bits.iter()
+            .rev()
+            .fold(0u64, |value, &bit| value << 1 | u64::from(bit))
+    };
+    let total = number(&input[..N]) + number(&input[N..2 * N]) + u64::from(input[2 * N]);
+    (0..=N).map(|bit| total >> bit & 1 == 1).collect()
+}
+
+fn port_id(name: &str) -> PortIdentifier {
+    PortIdentifier::new(name).unwrap()
+}
+
+fn port_reference(name: &str) -> SignalReference {
+    SignalReference::Port(port_id(name))
+}
+
+fn plain_port(name: &str, role: PortRole, tag: Option<SemanticTag>) -> Port {
+    Port::new(port_id(name), role, tag, None, None)
+}
+
+fn bus_port(group: &str, bit: usize, role: PortRole, tag: SemanticTag) -> Port {
+    Port::new(
+        port_id(&format!("{group}_bit_{bit}")),
+        role,
+        Some(tag),
+        Some(GroupIdentifier::new(group).unwrap()),
+        Some(bit as u32),
+    )
+}
+
+/// Adds gate `g_<name>` driving the new signal `<name>`.
+fn add_gate(
+    builder: &mut CircuitBuilder,
+    name: &str,
+    kind: GateKind,
+    inputs: &[&SignalReference],
+) -> SignalReference {
+    let signal = SignalIdentifier::new(name).unwrap();
+    builder
+        .add_signal(Signal::new(signal.clone(), None, None))
+        .unwrap();
+    let inputs = inputs.iter().map(|&input| input.clone()).collect();
+    let id = GateIdentifier::new(format!("g_{name}")).unwrap();
+    builder
+        .add_gate(Gate::new(id, kind, inputs, signal.clone()).unwrap())
+        .unwrap();
+    SignalReference::InternalSignal(signal)
+}

@@ -60,8 +60,11 @@ Reglas que sigue el código actual. Un cambio que las rompa debe justificarse en
 - Integración y fixtures en `crates/aonix/tests/`.
 - Cada regla de rechazo tiene un fixture inválido y un test que comprueba la
   variante exacta del error.
-- `cargo test`, `cargo clippy` y `cargo doc` sin warnings antes de cada commit
-  (hoy clippy no cumple esta regla con `rustc 1.89`: H-28).
+- `cargo test`, `cargo clippy --workspace --all-targets -- -D warnings` y
+  `cargo doc` sin warnings antes de cada commit.
+- El código anterior a la Etapa 0 **no** está formateado con `rustfmt` (H-29):
+  formatear solo los archivos nuevos (`rustfmt --edition 2024 <archivo>`), no
+  ejecutar `cargo fmt` sobre todo el workspace junto con cambios funcionales.
 
 ## Commits
 

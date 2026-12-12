@@ -9,8 +9,8 @@
 > |-----------------|--------|------|
 > | `create_gate_AND/OR/NOT` | ✅ | Como `Action::CreateGate { kind }` |
 > | `declare_signal`, `assign_output`, `stop_construction` | ✅ | — |
-> | `delete_dead_signal` | ⚠️ | El código exige "sin productor ni consumidor", no "no alcanzable" (H-27) |
-> | `delete_gate` | ⚠️ | El código exige que nadie consuma su salida; no hay batches (H-27) |
+> | `delete_dead_signal` | ✅ | Texto corregido para describir lo que hace el código (D-11) |
+> | `delete_gate` | ✅ | Texto corregido (D-11); no hay acciones por lotes |
 > | `connect` | ⬜ | No hace falta con la representación actual |
 > | Acciones de control e introspección | ⬜ | — |
 > | Acciones prohibidas | ✅ | No se pueden expresar en `Action` |
@@ -36,8 +36,8 @@ Estas acciones operan **exclusivamente** sobre las primitivas permitidas:
 - `connect { from: signal_id, to: input_port_of_gate }` — conexión explícita si la representación lo requiere.
 - `declare_signal { id, semantic_tag?, group? }` — declarar una señal interna.
 - `assign_output { circuit_output: port_id, source: signal_id }` — atar una salida del circuito a una señal interna.
-- `delete_dead_signal { id }` — eliminar señal no alcanzable desde ninguna salida.
-- `delete_gate { id }` — eliminar una compuerta (válido solo si no rompe el grafo o si la rotura se compensa con otras acciones del mismo batch).
+- `delete_dead_signal { id }` — eliminar una señal que ninguna compuerta produce ni consume y que no alimenta ninguna salida.
+- `delete_gate { id }` — eliminar una compuerta (válido solo si nadie consume su señal de salida).
 
 ### Acciones de control e introspección
 

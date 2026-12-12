@@ -276,10 +276,10 @@ fn list_hexes(dir: &Path) -> Result<Vec<String>, MemoryError> {
     }
     for entry in fs::read_dir(dir)? {
         let path = entry?.path();
-        if path.extension().and_then(|ext| ext.to_str()) == Some("aoncir") {
-            if let Some(stem) = path.file_stem().and_then(|stem| stem.to_str()) {
-                hexes.push(stem.to_string());
-            }
+        if path.extension().and_then(|ext| ext.to_str()) == Some("aoncir")
+            && let Some(stem) = path.file_stem().and_then(|stem| stem.to_str())
+        {
+            hexes.push(stem.to_string());
         }
     }
     hexes.sort();

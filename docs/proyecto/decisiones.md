@@ -23,12 +23,22 @@ decisiones de la revisión de 2026-12 (D-1 … D-9) están detalladas en
 | T-13 | 2026-06 | Cadencia de trabajo **autónoma y encadenada**, con verificación exhaustiva y entrada en el progreso por cada cambio | Acordado con el usuario | [progreso.md](progreso.md) |
 | T-14 | 2026-12-11 | **Pausa de la Fase 7** hasta cerrar la revisión estructural | Hallazgos críticos en núcleo y memoria | [revision/2026-12](../revision/2026-12/00-README.md) |
 | T-15 | 2026-12-11 | Documentación organizada **por subsistema**, conservando el número `NN` de cada documento normativo | Encontrar norma e implementación de cada parte en un mismo sitio | [docs/README.md](../README.md) |
+| T-16 | 2026-12-11 | Versión mínima declarada con **`rust-version = "1.89"`**, sin `rust-toolchain.toml` por ahora | El código usa `let` encadenados; fijar la versión exacta descargaría otro toolchain (se hará con el CI, D-8) | `Cargo.toml` de cada crate |
+| T-17 | 2026-12-11 | **CI en GitHub Actions** (D-8): tests, clippy y doc sin warnings en `windows-latest` con Rust `1.89.0` | Que la verificación no dependa de ejecutarla a mano | `.github/workflows/ci.yml` |
+| T-18 | 2026-12-11 | El hash canónico **no incluye `predecessor`** (D-10) | Si lo incluyera, el mismo circuito tendría hashes distintos según su historia y la deduplicación de docs/19 dejaría de funcionar | [docs/21](../formatos/aoncir/21-sintaxis.md) |
+| T-19 | 2026-12-11 | Contradicciones de la norma resueltas según D-11 (circuitos sin compuertas, borrado de señales y compuertas, campos de puerto opcionales, límite exhaustivo 20, decisiones ya tomadas) | Que la norma diga una sola cosa | docs/03, 05, 08, 11, 17, 21 |
+
+### Registro de cambios a la norma (docs/25)
+
+| Fecha | Cambio | Severidad | Propone | Aprueba | Versión anterior |
+|-------|--------|-----------|---------|---------|------------------|
+| 2026-12-11 | T-18 y T-19 | S2 (ajustes locales, sin impacto histórico: no hay memoria canónica en uso ni agentes) | Claude (revisión estructural, D-10 y D-11) | Usuario | git, commit `8ed4ef6` |
 
 ## Pendientes
 
 | Id | Decisión | Bloquea | Detalle |
 |----|----------|---------|---------|
-| D-1 … D-9 | Decisiones de la revisión estructural | Etapas 0–6 del plan | [06-decisiones-abiertas](../revision/2026-12/06-decisiones-abiertas.md) |
+| D-1 … D-7 | Decisiones de la revisión estructural | Etapas 0–6 del plan | [06-decisiones-abiertas](../revision/2026-12/06-decisiones-abiertas.md) |
 | P-01 | Backend de Vulkan: `ash`, `wgpu` o `vulkano` | Fase 11 | [docs/09](../subsistemas/visualizacion/09-visualizacion-vulkan.md) |
 | P-02 | Licencia del proyecto | Publicación | — |
 | P-03 | Representación física de `.aonclg` | Fase 9 | [docs/04](../formatos/aonclg/04-especificacion.md) |

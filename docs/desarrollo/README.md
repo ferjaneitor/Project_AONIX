@@ -9,9 +9,9 @@ Cómo compilar, probar y modificar AONIX.
 
 ## Requisitos
 
-- Rust estable con soporte de **edición 2024** (resolver 3). No hay
-  `rust-toolchain.toml`: la versión no está fijada. Verificado con
-  `rustc 1.89.0`.
+- Rust **1.89** o superior (edición 2024, resolver 3), declarado con
+  `rust-version` en `Cargo.toml`. No hay `rust-toolchain.toml`; el CI usa
+  exactamente `1.89.0`.
 - Sin otras herramientas. Dependencias externas: `blake3`, `toml`, `serde`,
   `thiserror`.
 
@@ -23,22 +23,28 @@ Compilar todo:
 cargo build --workspace
 ```
 
-Ejecutar los 233 tests:
+Ejecutar los tests (236):
 
 ```powershell
 cargo test --workspace
 ```
 
-Lint (hoy da 15 avisos `collapsible_if` con `rustc 1.89`; ver H-28 en la [revisión](../revision/2026-12/02-hallazgos.md)):
+Lint sin warnings:
 
 ```powershell
-cargo clippy --workspace --all-targets
+cargo clippy --workspace --all-targets -- -D warnings
 ```
 
 Documentación sin warnings:
 
 ```powershell
 $env:RUSTDOCFLAGS = "-D warnings"; cargo doc --workspace --no-deps
+```
+
+Medir el rendimiento (línea base de H-13; imprime tiempos, no los comprueba):
+
+```powershell
+cargo test --release -p aonix --test performance_baseline -- --ignored --nocapture --test-threads=1
 ```
 
 Probar un solo crate:
@@ -102,6 +108,7 @@ toma sus dependencias con `<dep>.workspace = true`.
 
 ## CI
 
-No hay integración continua (hallazgo H-21; decisión D-8 propone GitHub
-Actions). Hasta entonces, ejecutar los cuatro comandos de verificación antes de
-cada commit.
+GitHub Actions, en [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml):
+en cada pull request y en cada push a `master` ejecuta los tests, clippy con
+`-D warnings` y la documentación con `-D warnings`, en `windows-latest` con
+Rust `1.89.0` y `--locked` (un `Cargo.lock` desactualizado falla).

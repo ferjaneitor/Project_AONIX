@@ -230,13 +230,13 @@ impl CircuitBuilder {
             .collect();
         for gate in self.gates.values() {
             for input in &gate.inputs {
-                if let SignalReference::Port(port) = input {
-                    if declared_output_port_ids.contains(port) {
-                        return Err(AonixError::GateInputReferencesOutputPort {
-                            gate: gate.identifier.as_str().to_string(),
-                            output_port: port.as_str().to_string(),
-                        });
-                    }
+                if let SignalReference::Port(port) = input
+                    && declared_output_port_ids.contains(port)
+                {
+                    return Err(AonixError::GateInputReferencesOutputPort {
+                        gate: gate.identifier.as_str().to_string(),
+                        output_port: port.as_str().to_string(),
+                    });
                 }
             }
         }
@@ -383,10 +383,10 @@ fn detect_cycle_or_pass(gates: &BTreeMap<GateIdentifier, Gate>) -> AonixResult<(
             .get(gate_identifier)
             .expect("gate_identifier comes from gates map");
         for input in &gate.inputs {
-            if let SignalReference::InternalSignal(signal) = input {
-                if let Some(producing_gate) = signal_to_producing_gate.get(signal) {
-                    visit(producing_gate, gates, signal_to_producing_gate, color)?;
-                }
+            if let SignalReference::InternalSignal(signal) = input
+                && let Some(producing_gate) = signal_to_producing_gate.get(signal)
+            {
+                visit(producing_gate, gates, signal_to_producing_gate, color)?;
             }
         }
         color.insert(gate_identifier, Color::Black);

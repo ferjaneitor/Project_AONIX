@@ -13,11 +13,11 @@
 - **Fase del roadmap:** Fases 1–6 **implementadas**; los criterios de aceptación de
   las Fases 2, 5 y 6 se validaron con circuitos de 1 bit y quedan por re-certificar.
   **Fase 7 en pausa** por la [revisión estructural](../revision/2026-12/00-README.md)
-  (28 hallazgos, 4 críticos).
+  (29 hallazgos, 4 críticos).
 - **Estructura:** **workspace Cargo multi-crate** (10 crates).
 - **Salud (2026-12-11, `rustc 1.89`):** `cargo build`, `cargo test --workspace`
-  (**233 tests** en verde) y `cargo doc -D warnings` limpios;
-  `cargo clippy --workspace --all-targets` da **15 avisos** `collapsible_if` (H-28).
+  (**236 tests** en verde, 2 mediciones ignoradas), `cargo clippy -D warnings` y
+  `cargo doc -D warnings` limpios.
 - **Reglas absolutas:** R2 (solo AND/OR/NOT) blindada por tipos en el **tipo** de
   compuerta; la **aridad** se puede saltar por los campos `pub` de `Gate` (H-04).
   R1 (2D) aún no tiene representación geométrica que imponer.
@@ -26,8 +26,8 @@
 
 ```bash
 cargo build --workspace
-cargo test  --workspace            # 233 tests, 0 fallos
-cargo clippy --workspace --all-targets   # hoy: 15 avisos collapsible_if (H-28)
+cargo test  --workspace            # 236 tests, 0 fallos
+cargo clippy --workspace --all-targets -- -D warnings   # 0 warnings
 RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps   # 0 warnings
 # CLI:
 cargo run -q -p aonix-cli -- hash        crates/aonix/tests/data/one_bit_full_adder.aoncir
@@ -69,15 +69,12 @@ facade `aonix` mantiene estables las rutas `aonix::circuit_model`, `aonix::forma
 |------|--------|--------|
 | 0 | Fundación documental | ✅ completa |
 | 1 | Núcleo lógico mínimo | ✅ **completa y verificada** |
-| 2 | Validador de acciones + verificador exhaustivo | ✅ **completa y verificada** |
+| 2 | Validador de acciones + verificador exhaustivo | ✅ completa y verificada (criterio validado con 1 bit; re-certificar en la Etapa 7) |
 | 3 | Evaluador estructural | ✅ **completa y verificada** |
 | 4 | Memoria canónica e histórica | ✅ **completa y verificada** (flat-file) |
-| 5 | Pruebas escalables | ✅ **completa y verificada** |
-| 6 | Optimizador estructural | ✅ **completa y verificada** (MVP) |
-| 7 | Currículo y tareas (0–5) | ⏳ **siguiente** |
-| 5 | Pruebas escalables | ⬜ pendiente |
-| 6 | Optimizador estructural | ⬜ pendiente |
-| 7 | Currículo y tareas (0–5) | ⬜ pendiente |
+| 5 | Pruebas escalables | ✅ completa y verificada (criterio validado con 1 bit; re-certificar en la Etapa 7) |
+| 6 | Optimizador estructural | ✅ completa y verificada, MVP (criterio validado con 1 bit; re-certificar en la Etapa 7) |
+| 7 | Currículo y tareas (0–5) | ⏸ en pausa hasta cerrar la revisión estructural |
 | 8 | Traducción humana | ⬜ pendiente |
 | 9 | Traducción para IA | ⬜ pendiente |
 | 10 | Coordinador central | ⬜ pendiente |
@@ -107,7 +104,6 @@ con error explícito; mismo `.aoncir` ⇒ mismo hash canónico.
 ## Decisiones del usuario pendientes (bloquean fases concretas)
 
 - **Backend Vulkan** (`ash` / `wgpu` / `vulkano`) — Fase 11. Requiere GPU/display.
-- **Almacenamiento de memoria** (archivos planos vs SQLite/sled/redb) — Fase 4.
 - **Licencia** del proyecto.
 
 Decididas: **estructura = workspace multi-crate** (hecho); **cadencia = autónoma y
@@ -116,6 +112,21 @@ encadenada, con verificación exhaustiva y este historial por cada cambio**.
 ---
 
 ## Bitácora (entradas, más reciente arriba)
+
+### 2026-12-11 — Etapa 0: red de seguridad
+- Clippy limpio: corregidos los 15 avisos `collapsible_if` (cambio mecánico) y
+  declarado `rust-version = "1.89"` en los 10 crates.
+- Generador de sumadores en AND/OR/NOT (`tests/common/mod.rs`) y 3 tests:
+  4 bits verificado en las 512 entradas; 8 bits con casos límite y 2 000
+  aleatorias. Ambos pasan la ida y vuelta por `.aoncir`.
+- Línea base (`performance_baseline.rs`, `--release`): tabla exhaustiva de 16
+  entradas 0,67 s, de 20 entradas 13,8 s; `optimize` de 16 entradas 2,8 s.
+- Filas duplicadas de la tabla de fases eliminadas y anotado el criterio de 1 bit.
+- CI en GitHub Actions (`.github/workflows/ci.yml`, T-17). **Aún no se ha
+  ejecutado**: correrá con el primer pull request o push a `master`.
+- Norma corregida en docs/03, 05, 08, 11, 17 y 21 (T-18, T-19): el hash no
+  incluye `predecessor` y desaparecen las contradicciones, salvo el ranking
+  por defecto (D-5).
 
 ### 2026-12-11 — Segunda pasada: norma ↔ código, hallazgos reproducidos
 - Cada documento normativo (`NN-*.md`) y el glosario llevan al inicio un bloque

@@ -47,10 +47,10 @@ pub fn compute_topological_order(circuit: &Circuit) -> AonixResult<Vec<GateIdent
     let mut edges: BTreeSet<(&GateIdentifier, &GateIdentifier)> = BTreeSet::new();
     for gate in circuit.gates() {
         for input in &gate.inputs {
-            if let SignalReference::InternalSignal(signal) = input {
-                if let Some(producer_gate) = producer.get(signal) {
-                    edges.insert((*producer_gate, &gate.identifier));
-                }
+            if let SignalReference::InternalSignal(signal) = input
+                && let Some(producer_gate) = producer.get(signal)
+            {
+                edges.insert((*producer_gate, &gate.identifier));
             }
         }
     }
