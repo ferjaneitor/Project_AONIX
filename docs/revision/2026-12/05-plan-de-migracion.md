@@ -19,8 +19,8 @@ Tamaño orientativo: **S** = horas, **M** = un día, **L** = varios días.
 ## Etapa 0 — Red de seguridad y documentación honesta (S)
 
 **Estado (2026-12-11):** hechos los cinco puntos (se declara `rust-version` en
-lugar de `rust-toolchain.toml`, que descargaría otro toolchain). Para cerrar
-la etapa falta ver el CI en verde en GitHub: aún no se ha ejecutado.
+lugar de `rust-toolchain.toml`, que descargaría otro toolchain). El CI
+se vio en verde en GitHub el 2026-12-12: etapa cerrada.
 
 Sin cambiar comportamiento.
 

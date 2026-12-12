@@ -13,7 +13,6 @@ Queda abierto:
 
 | Qué | Dónde |
 |-----|-------|
-| El CI no se ha ejecutado nunca (falta un pull request) | Etapa 0 |
 | Coherencia de *endianness* entre grupos y canal de avisos | H-26 |
 | Tests de integración por crate | D-6 |
 | Fallo intermitente sin reproducir | H-31 |

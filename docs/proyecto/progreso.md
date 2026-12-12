@@ -12,8 +12,8 @@
 
 - **Fase del roadmap:** Fases 1–13 **implementadas** y la primera tanda de la 14
   (niveles 0–13 jugables con `aonix-cli play`; visor Vulkan `aonix-viewer`). La
-  [revisión estructural](../revision/2026-12/00-README.md) está aplicada. Falta
-  ver el CI en verde (todavía no se ha ejecutado) y unir las ramas a `master`.
+  [revisión estructural](../revision/2026-12/00-README.md) está aplicada. Todo
+  está en `master` y el CI está en verde desde el 2026-12-12.
 - **Estructura:** **workspace Cargo multi-crate** (15 crates).
 - **Salud (2026-12-11, `rustc 1.89`):** `cargo build`, `cargo test --workspace`
   (**377 tests** en verde, 3 ignorados), `cargo clippy -D warnings` y
@@ -111,6 +111,12 @@ encadenada, con verificación exhaustiva y este historial por cada cambio**.
 ---
 
 ## Bitácora (entradas, más reciente arriba)
+
+### 2026-12-12 — Todo en `master`, CI en verde
+- `master` avanzó hasta `29a1d9c` (etapas 0–7 y fases 7–14).
+- Primera ejecución del CI: formato, tests, clippy y doc pasan en Windows con
+  Rust 1.89.0 ([ejecución](https://github.com/ferjaneitor/Project_AONIX/actions/runs/48991449683)).
+  Con esto se cierra la Etapa 0.
 
 ### 2026-12-12 — Fase 11 completada: visor Vulkan
 - `aonix-viewer` con `wgpu`/`winit`: zoom, desplazamiento, cono, detalle, animación,
@@ -447,4 +453,4 @@ encadenada, con verificación exhaustiva y este historial por cada cambio**.
 **Fase 14 — Robustecimiento:** rendimiento, *fuzzing* del parser, regresión y
 pendientes de la revisión ([roadmap](11-roadmap.md)).
 
-Sigue sin verse el CI: falta el pull request.
+El CI pasa en `master`.
