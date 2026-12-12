@@ -13,7 +13,7 @@
 > | Pipeline — orden "eliminaciones primero" | ⚠️ | El código aplica A.3, B.1, E.1 y después A.1 |
 > | Pipeline — punto fijo, retroceso ante regresión | ✅ | Tope de 1 000 iteraciones |
 > | Memoria de optimización | 🟡 | Solo `OptReport.log` en memoria del proceso |
-> | Conservación de etiquetas y grupos | ❌ | H-05 |
+> | Conservación de etiquetas y grupos | 🟡 | Grupos sí; una etiqueta de señal sin grupo puede perderse |
 > | Optimización temporal | ⬜ | — |
 >
 > ✅ implementado · 🟡 parcial · ❌ el código lo incumple · ⬜ sin implementar · ⏸ en pausa · ⚠️ texto desactualizado

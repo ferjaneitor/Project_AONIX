@@ -60,37 +60,19 @@ Notas:
 
 ## 3. Validación de documento (`validate.rs`)
 
-Se ejecuta **antes** de construir el `Circuit`, sobre cadenas.
+Se ejecuta **antes** de construir el `Circuit`, sobre los nombres del archivo.
+Solo contiene lo que necesita esos nombres:
 
 | Regla | Qué comprueba | Error |
 |-------|---------------|-------|
-| A1 | `id` de grupo único | `DuplicateIdentifier { scope: "semantic_groups" }` |
-| A2 | `kind` ∈ {`bus`, `address_bus`, `data_bus`, `select_bus`, `operand`, `control_bus`, `flags`} | `UnknownGroupKind` |
-| A3 | Cada miembro existe como puerto o señal | `GroupMemberNotFound` |
-| A4 | `width` = número de miembros | `GroupWidthMismatch` |
-| A5 | En grupos ordenados (los 5 primeros tipos) todo miembro tiene `bit_position` (las señales internas no pueden tenerlo) | `MissingBitPosition` |
-| A6 | `bit_position` único dentro del grupo | `DuplicateBitPosition` |
-| A7 | Posiciones exactamente `0..width` (LSB-first) | `NonContiguousBitPosition` |
-| B1 | Todo `group` citado por un puerto/señal está declarado | `UndeclaredGroupReference` |
-| B2 | Etiqueta del miembro compatible con el tipo de grupo (tabla de docs/24 §C.3); etiqueta vacía siempre compatible | `GroupTagInconsistency` |
 | C1 | Ninguna entrada de compuerta lee un puerto de **salida** | `GateInputReferencesOutputPort` |
 | C2 | La salida de una compuerta no es un nombre de puerto | `GateOutputCollidesWithPort` |
 
-Tabla B2 (tipo de grupo → etiquetas admitidas):
-
-| Grupo | Etiquetas |
-|-------|-----------|
-| `bus` | `data_bit`, `operand_bit`, `sum_bit`, `difference_bit` |
-| `address_bus`, `data_bus` | `data_bit` |
-| `select_bus` | `select` |
-| `operand` | `operand_bit` |
-| `control_bus` | `control_signal`, `clock`, `reset`, `enable`, `write_enable`, `read_enable` |
-| `flags` | las 8 etiquetas `*_flag` |
+Todo lo demás (identificadores, referencias, productores, ciclos y grupos
+semánticos) lo comprueba `CircuitBuilder::finish`: ver
+[modelo-circuito/interno.md](../../subsistemas/modelo-circuito/interno.md) §6 y §8.
 
 Aplazado a propósito: detección de señales muertas (la mide el evaluador).
-
-Limitación: estas reglas no se aplican a circuitos construidos sin pasar por el
-parser (hallazgo H-07).
 
 ## 4. Writer (`write.rs`)
 

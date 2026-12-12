@@ -66,10 +66,10 @@ Versiones de las dependencias externas: `[workspace.dependencies]` del
 
 ```
  .aoncir (texto)
-     │ parse()                       valida TOML, versión, grupos, reglas C1/C2
+     │ parse()                       valida TOML, versión, reglas C1/C2
      ▼
  Circuit (inmutable, sin meta)       CircuitBuilder::finish(): unicidad,
-     │                               referencias, salidas asignadas, DAG
+     │                               referencias, productores, grupos, DAG
      ├──► simulate / simulate_exhaustive        (aonix-sim)
      ├──► verify / run_suite                    (aonix-verify, aonix-test)
      ├──► evaluate / compare                    (aonix-eval)
@@ -99,5 +99,4 @@ Versiones de las dependencias externas: `[workspace.dependencies]` del
 - **R2 por tipos:** `GateKind` es un enum cerrado de 3 variantes; todo `match`
   sobre él es exhaustivo.
 - **Inmutabilidad:** un `Circuit` solo se crea con `CircuitBuilder::finish()` y
-  no tiene métodos de mutación. (Excepción: los campos públicos de `Gate`,
-  hallazgo H-04.)
+  no tiene métodos de mutación; los campos de `Gate` son privados.

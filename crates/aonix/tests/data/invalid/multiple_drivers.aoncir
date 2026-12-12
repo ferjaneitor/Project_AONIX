@@ -1,0 +1,43 @@
+[format]
+format_version = "1.0.0"
+encoding       = "utf-8"
+
+[meta]
+name           = "multiple_drivers_should_be_rejected"
+version        = "1.0.0"
+parameters     = {}
+level          = 2
+status         = "experimental"
+
+[[ports.inputs]]
+name         = "operand_a"
+semantic_tag = "data_bit"
+
+[[ports.inputs]]
+name         = "operand_b"
+semantic_tag = "data_bit"
+
+[[ports.outputs]]
+name         = "data_output"
+semantic_tag = "data_bit"
+
+[[signals]]
+id = "combined"
+
+# Two gates write "combined". A signal has exactly one value, so the parser
+# must reject with MultipleDrivers instead of keeping one of them silently.
+[[gates]]
+id     = "g_and"
+kind   = "AND"
+inputs = ["operand_a", "operand_b"]
+output = "combined"
+
+[[gates]]
+id     = "g_or"
+kind   = "OR"
+inputs = ["operand_a", "operand_b"]
+output = "combined"
+
+[[outputs]]
+port   = "data_output"
+source = "combined"

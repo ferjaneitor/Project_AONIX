@@ -59,8 +59,8 @@ pub fn simulate(circuit: &Circuit, input: &InputVector) -> AonixResult<OutputVec
             .gate(gate_identifier)
             .expect("gate identifier comes from circuit's topological sort");
         let input_bits = collect_gate_input_bits(gate, &port_values, &signal_values)?;
-        let output_bit = evaluate_primitive_gate(gate.kind, &input_bits);
-        signal_values.insert(gate.output.clone(), output_bit);
+        let output_bit = evaluate_primitive_gate(gate.kind(), &input_bits);
+        signal_values.insert(gate.output().clone(), output_bit);
     }
 
     let mut output_bits: Vec<Bit> = Vec::with_capacity(circuit.output_count());
@@ -140,7 +140,7 @@ fn collect_gate_input_bits(
     port_values: &BTreeMap<PortIdentifier, Bit>,
     signal_values: &BTreeMap<SignalIdentifier, Bit>,
 ) -> AonixResult<Vec<Bit>> {
-    gate.inputs
+    gate.inputs()
         .iter()
         .map(|reference| resolve_signal_reference(reference, port_values, signal_values))
         .collect()

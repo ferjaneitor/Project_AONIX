@@ -30,4 +30,5 @@ compuertas distintas de AND/OR/NOT.
 | Iteración a punto fijo | ✅ |
 | Re-verificación en cada paso | ✅ exhaustiva ≤ 16 entradas; muestreo por encima — H-10 |
 | Registro de transformaciones | ✅ en memoria (`OptReport.log`); no se persiste |
-| Conservar grupos semánticos | ❌ se pierden — H-05 |
+| Conservar grupos semánticos | ✅ |
+| Conservar etiquetas de señales sin grupo (docs/24 §U.3) | 🟡 |

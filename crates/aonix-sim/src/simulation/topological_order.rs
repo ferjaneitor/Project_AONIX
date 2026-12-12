@@ -38,7 +38,7 @@ pub fn compute_topological_order(circuit: &Circuit) -> AonixResult<Vec<GateIdent
     // 1. producer map: signal -> gate that produces it.
     let mut producer: BTreeMap<&SignalIdentifier, &GateIdentifier> = BTreeMap::new();
     for gate in circuit.gates() {
-        producer.insert(&gate.output, &gate.identifier);
+        producer.insert(gate.output(), gate.identifier());
     }
 
     // 2. Build the set of unique (producer_gate, consumer_gate) edges.
@@ -46,18 +46,18 @@ pub fn compute_topological_order(circuit: &Circuit) -> AonixResult<Vec<GateIdent
     //    same producer's output more than once (for example AND(s, s)).
     let mut edges: BTreeSet<(&GateIdentifier, &GateIdentifier)> = BTreeSet::new();
     for gate in circuit.gates() {
-        for input in &gate.inputs {
+        for input in gate.inputs() {
             if let SignalReference::InternalSignal(signal) = input
                 && let Some(producer_gate) = producer.get(signal)
             {
-                edges.insert((*producer_gate, &gate.identifier));
+                edges.insert((*producer_gate, gate.identifier()));
             }
         }
     }
 
     // 3. in_degree: number of unique producer dependencies per gate.
     let mut in_degree: BTreeMap<&GateIdentifier, usize> =
-        circuit.gates().map(|gate| (&gate.identifier, 0)).collect();
+        circuit.gates().map(|gate| (gate.identifier(), 0)).collect();
     for (_, consumer) in &edges {
         if let Some(count) = in_degree.get_mut(consumer) {
             *count += 1;

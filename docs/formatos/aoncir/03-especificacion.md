@@ -7,9 +7,9 @@
 >
 > | Sección o regla | Estado | Nota |
 > |-----------------|--------|------|
-> | Reglas del grafo 1–3 (tipos, aridad) | ✅ | Aridad saltable con campos `pub` (H-04) |
+> | Reglas del grafo 1–3 (tipos, aridad) | ✅ | — |
 > | Regla 4, 6, 9, 10 | ✅ | — |
-> | Regla 5 (entrada = puerto o salida de otro nodo) | ❌ | H-03 |
+> | Regla 5 (entrada = puerto o salida de otro nodo) | ✅ | `UndrivenSignal` |
 > | Regla 7 (DAG) | ✅ | — |
 > | Regla 8 (sin muertas en oficial activo) | ❌ | H-25 |
 > | Hash canónico | ✅ | `blake3:`; depende de nombres internos (H-16) |

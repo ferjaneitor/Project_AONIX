@@ -74,7 +74,7 @@ pub fn evaluate_with_weights(circuit: &Circuit, weights: &CostWeights) -> Metric
     let mut or_count = 0;
     let mut not_count = 0;
     for gate in circuit.gates() {
-        match gate.kind {
+        match gate.kind() {
             GateKind::And => and_count += 1,
             GateKind::Or => or_count += 1,
             GateKind::Not => not_count += 1,
@@ -85,7 +85,7 @@ pub fn evaluate_with_weights(circuit: &Circuit, weights: &CostWeights) -> Metric
     // signal name -> producing gate.
     let mut producer: BTreeMap<&str, &Gate> = BTreeMap::new();
     for gate in circuit.gates() {
-        producer.insert(gate.output.as_str(), gate);
+        producer.insert(gate.output().as_str(), gate);
     }
 
     // Memoised gate levels for the depth (critical path).
@@ -113,7 +113,7 @@ pub fn evaluate_with_weights(circuit: &Circuit, weights: &CostWeights) -> Metric
     // Fan-out per referenceable name (gate inputs + output assignments).
     let mut fan_out: BTreeMap<&str, usize> = BTreeMap::new();
     for gate in circuit.gates() {
-        for input in &gate.inputs {
+        for input in gate.inputs() {
             *fan_out.entry(reference_name(input)).or_insert(0) += 1;
         }
     }
@@ -128,7 +128,7 @@ pub fn evaluate_with_weights(circuit: &Circuit, weights: &CostWeights) -> Metric
         .filter(|signal| fan_out.get(signal.identifier.as_str()).copied().unwrap_or(0) >= 2)
         .count();
 
-    let max_fan_in = circuit.gates().map(|gate| gate.inputs.len()).max().unwrap_or(0);
+    let max_fan_in = circuit.gates().map(|gate| gate.inputs().len()).max().unwrap_or(0);
 
     let aggregate_cost = weights.gate * gate_count_total as u64
         + weights.depth * depth as u64
@@ -155,11 +155,11 @@ fn gate_level<'a>(
     producer: &BTreeMap<&'a str, &'a Gate>,
     levels: &mut BTreeMap<&'a str, usize>,
 ) -> usize {
-    if let Some(&level) = levels.get(gate.output.as_str()) {
+    if let Some(&level) = levels.get(gate.output().as_str()) {
         return level;
     }
     let mut max_input_level = 0;
-    for input in &gate.inputs {
+    for input in gate.inputs() {
         if let SignalReference::InternalSignal(signal) = input
             && let Some(producing) = producer.get(signal.as_str())
         {
@@ -167,7 +167,7 @@ fn gate_level<'a>(
         }
     }
     let level = 1 + max_input_level;
-    levels.insert(gate.output.as_str(), level);
+    levels.insert(gate.output().as_str(), level);
     level
 }
 
@@ -187,7 +187,7 @@ fn reachable_signals<'a>(
     }
     while let Some(signal) = stack.pop() {
         if let Some(gate) = producer.get(signal) {
-            for input in &gate.inputs {
+            for input in gate.inputs() {
                 if let SignalReference::InternalSignal(source) = input
                     && reachable.insert(source.as_str())
                 {

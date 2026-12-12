@@ -22,6 +22,9 @@
 > | Validación 20 (warning por `bit_position` suelto) | 🟡 | Se ignora sin warning |
 > | Validación 1 (UTF-8, BOM) | ⬜ | No comprobado |
 > | `[verification]`, `[metrics]` "rellenadas por verificador/evaluador" | ⬜ | Se aceptan y nunca se escriben |
+> | `[[gates]]` regla 5 (la salida puede ser un puerto de salida) | ⚠️ | El código lo rechaza (H-30, D-12) |
+> | `[[gates]]` regla 8 (ids `xor*`, `nand*`… prohibidos) | ❌ | No se comprueba (H-30, D-12) |
+> | Un solo productor por señal | ✅ | Se exige (`MultipleDrivers`); el texto no lo dice (D-12) |
 > | Hash BLAKE3 | ✅ | Adoptado; la decisión "BLAKE3 vs SHA-256" puede cerrarse |
 >
 > ✅ implementado · 🟡 parcial · ❌ el código lo incumple · ⬜ sin implementar · ⏸ en pausa · ⚠️ texto desactualizado

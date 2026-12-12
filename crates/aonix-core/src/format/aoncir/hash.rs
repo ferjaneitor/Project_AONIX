@@ -101,14 +101,14 @@ pub(crate) fn canonical_serialization(circuit: &Circuit) -> String {
     //    makes the hash invariant to the textual order of `[[gates]]`.
     let _ = writeln!(out, "GATES:{}", circuit.gate_count());
     for gate in circuit.gates() {
-        let inputs: Vec<&str> = gate.inputs.iter().map(signal_reference_name).collect();
+        let inputs: Vec<&str> = gate.inputs().iter().map(signal_reference_name).collect();
         let _ = writeln!(
             out,
             "X|{}|{}|{}|{}",
-            gate.identifier.as_str(),
-            gate_kind_name(gate.kind),
+            gate.identifier().as_str(),
+            gate_kind_name(gate.kind()),
             inputs.join(","),
-            gate.output.as_str()
+            gate.output().as_str()
         );
     }
 

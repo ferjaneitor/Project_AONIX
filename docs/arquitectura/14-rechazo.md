@@ -12,7 +12,7 @@
 > | L0 — causas 11–15, 19–22 | ⬜ | Necesitan tipos de señal, layout, tareas o episodios |
 > | L1 — verificador | ✅ | `Decision::Fail` con casos fallidos |
 > | L2 — evaluador | 🟡 | `compare` / `is_strictly_better`; sin retroalimentación estructurada |
-> | L3 — causas 1–9 | ✅ | `AonixError` |
+> | L3 — causas 1–9 | ✅ | `AonixError`; además `MultipleDrivers` y `UndrivenSignal` |
 > | L3 — causas 10–11 (hash, predecesor) | ❌ | H-23 |
 > | L3 — causa 12 (layout) | ⬜ | — |
 > | L3 — causa 13 (etiquetas) | 🟡 | Etiqueta desconocida sí; conflictos no (H-26) |

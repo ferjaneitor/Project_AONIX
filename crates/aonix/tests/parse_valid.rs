@@ -34,16 +34,16 @@ fn parses_two_input_and() {
     assert_eq!(circuit.output_count(), 1);
     assert_eq!(circuit.gate_count(), 1);
     let gate = circuit.gates().next().expect("one gate present");
-    assert_eq!(gate.kind.canonical_name(), "AND");
-    assert_eq!(gate.inputs.len(), 2);
+    assert_eq!(gate.kind().canonical_name(), "AND");
+    assert_eq!(gate.inputs().len(), 2);
 }
 
 #[test]
 fn parses_two_input_or() {
     let circuit = load_aoncir("two_input_or.aoncir");
     let gate = circuit.gates().next().expect("one gate present");
-    assert_eq!(gate.kind.canonical_name(), "OR");
-    assert_eq!(gate.inputs.len(), 2);
+    assert_eq!(gate.kind().canonical_name(), "OR");
+    assert_eq!(gate.inputs().len(), 2);
 }
 
 #[test]
@@ -101,7 +101,7 @@ fn ports_have_expected_role() {
 fn inverter_uses_only_not_gate() {
     let circuit = load_aoncir("inverter.aoncir");
     for gate in circuit.gates() {
-        assert_eq!(gate.kind.canonical_name(), "NOT");
+        assert_eq!(gate.kind().canonical_name(), "NOT");
     }
 }
 
@@ -109,7 +109,7 @@ fn inverter_uses_only_not_gate() {
 fn multiplexer_uses_only_and_or_not() {
     let circuit = load_aoncir("multiplexer_2_to_1.aoncir");
     for gate in circuit.gates() {
-        let name = gate.kind.canonical_name();
+        let name = gate.kind().canonical_name();
         assert!(
             matches!(name, "AND" | "OR" | "NOT"),
             "unexpected gate kind {name}"
@@ -127,7 +127,7 @@ fn parses_bus_passthrough_with_semantic_groups() {
     assert_eq!(circuit.output_count(), 2);
     assert_eq!(circuit.gate_count(), 2);
     for gate in circuit.gates() {
-        assert_eq!(gate.kind.canonical_name(), "NOT");
+        assert_eq!(gate.kind().canonical_name(), "NOT");
     }
 }
 

@@ -111,15 +111,55 @@ pub enum SignalReference {
 /// gates; the same applies to OR. This keeps the per-gate cost honest in
 /// the evaluator metrics and prevents an implicit "more powerful"
 /// primitive from sneaking in.
+///
+/// [`Gate::new`] is the only way to obtain a gate, so the arity rules cannot
+/// be bypassed by filling in the struct by hand:
+///
+/// ```compile_fail
+/// use aonix_core::circuit_model::{Gate, GateIdentifier, GateKind, SignalIdentifier};
+///
+/// let gate = Gate {
+///     identifier: GateIdentifier::new("g").unwrap(),
+///     kind: GateKind::And,
+///     inputs: vec![],
+///     output: SignalIdentifier::new("s").unwrap(),
+/// };
+/// ```
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Gate {
-    pub identifier: GateIdentifier,
-    pub kind: GateKind,
-    pub inputs: Vec<SignalReference>,
-    pub output: SignalIdentifier,
+    identifier: GateIdentifier,
+    kind: GateKind,
+    inputs: Vec<SignalReference>,
+    output: SignalIdentifier,
 }
 
 impl Gate {
+    /// Identifier of this gate.
+    pub fn identifier(&self) -> &GateIdentifier {
+        &self.identifier
+    }
+
+    /// Which primitive this gate is.
+    pub fn kind(&self) -> GateKind {
+        self.kind
+    }
+
+    /// Inputs, as many as the arity of [`Gate::kind`].
+    pub fn inputs(&self) -> &[SignalReference] {
+        &self.inputs
+    }
+
+    /// Signal this gate produces.
+    pub fn output(&self) -> &SignalIdentifier {
+        &self.output
+    }
+
+    /// Lets an input be rewired. A slice cannot grow or shrink, so the arity
+    /// checked by [`Gate::new`] still holds.
+    pub fn inputs_mut(&mut self) -> &mut [SignalReference] {
+        &mut self.inputs
+    }
+
     /// Constructs a [`Gate`] enforcing the strict arity rules of its
     /// [`GateKind`].
     pub fn new(

@@ -46,6 +46,10 @@ cargan y simulan.
 
 ## Etapa 1 — Núcleo hermético (M) · H-02, H-03, H-04, H-07, H-14
 
+**Estado (2026-12-11):** completa. Además resolvió H-05 (de la Etapa 5) y
+añadió `BuildState::with_semantic_groups`. De H-14 quedan las recursiones del
+evaluador (Etapa 2) y del validador.
+
 1. Tests rojos: fixtures `invalid/multiple_drivers.aoncir`,
    `invalid/undriven_signal.aoncir`; test de builder con grupo incoherente.
 2. `Gate`: campos privados + getters. Arreglar todos los usos en el workspace.
@@ -53,7 +57,7 @@ cargan y simulan.
    productor, validación de grupos tipada, ciclos con Kahn iterativo.
 4. Mover las reglas A/B de `format/aoncir/validate.rs` al modelo; borrar las
    listas de cadenas duplicadas.
-5. Comprobar que los 23 fixtures inválidos siguen fallando **con el mismo
+5. Comprobar que los 24 fixtures inválidos siguen fallando **con el mismo
    error** (el tipo de error es parte del contrato de `docs/14`).
 
 **Hecho cuando:** ningún `Circuit` válido puede fallar al simular (test que lo
@@ -119,7 +123,8 @@ verificar; los tests rojos están verdes.
 
 ## Etapa 5 — Optimizador fiel (M) · H-05, H-10, H-17
 
-1. Tests rojos: optimizar un circuito con grupos los conserva; una
+1. (Los grupos ya se conservan desde la Etapa 1; queda la etiqueta de señales
+   sin grupo, docs/24 §U.3.) Tests rojos: una
    transformación cuya primera oportunidad se rechaza prueba la siguiente.
 2. `CircuitBuilder::from_circuit` + `redirect`/`remove_*`; borrar `Working`.
 3. Transformaciones devuelven lista de oportunidades.

@@ -175,7 +175,7 @@ fn roundtrip_normalizes_gate_order_deterministically() {
     // Extract just the gate identifiers from the circuit and check the
     // output order equals their sorted order.
     let mut expected: Vec<&str> =
-        original.gates().map(|g| g.identifier.as_str()).collect();
+        original.gates().map(|g| g.identifier().as_str()).collect();
     expected.sort_unstable();
     let observed_gate_ids: Vec<&str> = gate_ids_in_output
         .into_iter()
@@ -265,7 +265,7 @@ fn writer_never_emits_forbidden_gate_kinds() {
         let reparsed = aoncir::parse(&written).expect("reparses");
         for gate in reparsed.gates() {
             assert!(matches!(
-                gate.kind.canonical_name(),
+                gate.kind().canonical_name(),
                 "AND" | "OR" | "NOT"
             ));
         }
@@ -290,7 +290,7 @@ fn writer_never_emits_primitive_constants() {
         let original = load(file);
         let reparsed = aoncir::parse(&aoncir::write(&original)).expect("reparses");
         for gate in reparsed.gates() {
-            for input in &gate.inputs {
+            for input in gate.inputs() {
                 let name = match input {
                     aonix::circuit_model::SignalReference::Port(p) => p.as_str(),
                     aonix::circuit_model::SignalReference::InternalSignal(s) => s.as_str(),

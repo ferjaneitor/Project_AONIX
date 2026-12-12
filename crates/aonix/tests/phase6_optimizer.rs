@@ -45,7 +45,7 @@ fn optimization_produces_only_and_or_not() {
     let report = optimize(&load_aoncir("one_bit_full_adder_redundant.aoncir")).unwrap();
     for gate in report.circuit.gates() {
         assert!(
-            matches!(gate.kind, GateKind::And | GateKind::Or | GateKind::Not),
+            matches!(gate.kind(), GateKind::And | GateKind::Or | GateKind::Not),
             "R2: every gate stays AND/OR/NOT",
         );
     }

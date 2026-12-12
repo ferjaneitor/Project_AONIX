@@ -89,18 +89,20 @@ impl Transform for DoubleNegationElimination {
             let producers = working.producers();
             let mut found = None;
             for outer in working.gates() {
-                if outer.kind != GateKind::Not {
+                if outer.kind() != GateKind::Not
+                    || working.is_grouped(outer.output().as_str())
+                {
                     continue;
                 }
-                if let SignalReference::InternalSignal(inner_signal) = &outer.inputs[0]
+                if let SignalReference::InternalSignal(inner_signal) = &outer.inputs()[0]
                     && let Some(inner) = producers.get(inner_signal.as_str())
-                    && inner.kind == GateKind::Not
+                    && inner.kind() == GateKind::Not
                 {
                     // outer == NOT(NOT(x)); its output is equivalent to x.
                     found = Some((
-                        outer.output.as_str().to_string(),
-                        inner.inputs[0].clone(),
-                        outer.identifier.as_str().to_string(),
+                        outer.output().as_str().to_string(),
+                        inner.inputs()[0].clone(),
+                        outer.identifier().as_str().to_string(),
                     ));
                     break;
                 }
@@ -131,14 +133,15 @@ impl Transform for Idempotence {
         let opportunity = {
             let mut found = None;
             for gate in working.gates() {
-                if matches!(gate.kind, GateKind::And | GateKind::Or)
-                    && gate.inputs.len() == 2
-                    && gate.inputs[0] == gate.inputs[1]
+                if matches!(gate.kind(), GateKind::And | GateKind::Or)
+                    && gate.inputs().len() == 2
+                    && gate.inputs()[0] == gate.inputs()[1]
+                    && !working.is_grouped(gate.output().as_str())
                 {
                     found = Some((
-                        gate.output.as_str().to_string(),
-                        gate.inputs[0].clone(),
-                        gate.identifier.as_str().to_string(),
+                        gate.output().as_str().to_string(),
+                        gate.inputs()[0].clone(),
+                        gate.identifier().as_str().to_string(),
                     ));
                     break;
                 }
@@ -172,16 +175,21 @@ impl Transform for CommonSubexpressionElimination {
             let mut seen: HashMap<(GateKind, Vec<String>), String> = HashMap::new();
             let mut found = None;
             for gate in working.gates() {
-                let key = (gate.kind, normalized_inputs(gate));
+                let key = (gate.kind(), normalized_inputs(gate));
                 if let Some(keeper_output) = seen.get(&key) {
+                    // shortcut: only the later duplicate is removed, so a grouped one
+                    // is kept even if the earlier twin could go instead.
+                    if working.is_grouped(gate.output().as_str()) {
+                        continue;
+                    }
                     found = Some((
-                        gate.output.as_str().to_string(),
+                        gate.output().as_str().to_string(),
                         keeper_output.clone(),
-                        gate.identifier.as_str().to_string(),
+                        gate.identifier().as_str().to_string(),
                     ));
                     break;
                 }
-                seen.insert(key, gate.output.as_str().to_string());
+                seen.insert(key, gate.output().as_str().to_string());
             }
             found
         };
@@ -207,7 +215,7 @@ fn reference_key(reference: &SignalReference) -> String {
 /// Inputs as a sorted key, so `AND(a, b)` and `AND(b, a)` match (AND/OR are
 /// commutative; NOT has a single input so order is irrelevant).
 fn normalized_inputs(gate: &Gate) -> Vec<String> {
-    let mut keys: Vec<String> = gate.inputs.iter().map(reference_key).collect();
+    let mut keys: Vec<String> = gate.inputs().iter().map(reference_key).collect();
     keys.sort();
     keys
 }

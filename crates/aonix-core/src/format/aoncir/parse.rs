@@ -46,11 +46,8 @@ pub fn parse(input: &str) -> AonixResult<Circuit> {
 
     validate_format_version(&document.format.format_version)?;
 
-    // Document-level validation (semantic groups, bit_position ordering,
-    // tag/kind consistency, gate-vs-port reference rules). Runs before the
-    // Circuit is built so that document-specific errors surface with
-    // precise messages; structural graph validation happens later in
-    // CircuitBuilder::finish.
+    // Gate-vs-port rules need the raw names, so they run on the document.
+    // Everything else is checked by CircuitBuilder::finish.
     super::validate::validate_document(&document)?;
 
     let mut builder = CircuitBuilder::new();
@@ -97,11 +94,8 @@ pub fn parse(input: &str) -> AonixResult<Circuit> {
         builder.assign_output(port_identifier, source_reference)?;
     }
 
-    // Propagate semantic groups in declared order. validate_document has
-    // already checked their consistency (unique id, allowed kind, member
-    // existence, width, bit_position); here we only carry the canonical
-    // truth into the Circuit so the writer (Sub-phase 1.D) can regenerate
-    // a valid `.aoncir`.
+    // Semantic groups keep their declared order so the writer can
+    // regenerate them.
     for entry in &document.semantic_groups {
         builder.add_semantic_group(build_semantic_group(entry)?);
     }

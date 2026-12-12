@@ -32,7 +32,9 @@ Los puertos **no** se crean con acciones: se fijan al crear el estado
 
 `BuildState` guarda todo con `String`: nombres de puertos de entrada y salida,
 señales declaradas (en orden), compuertas (`BTreeMap<String, GateRecord>`),
-asignaciones y el conjunto de identificadores usados.
+asignaciones, el conjunto de identificadores usados y los grupos semánticos de
+la interfaz. Los grupos vienen de la tarea, como los puertos:
+`BuildState::new(inputs, outputs).with_semantic_groups(groups)`.
 
 ## 3. Reglas de `validate(&Action)`
 
@@ -50,8 +52,8 @@ recursivamente hacia atrás por los productores buscando la salida de la nueva
 compuerta. Los productores se buscan con un recorrido lineal de todas las
 compuertas (`producer_of`), así que el coste crece de forma cuadrática.
 
-Nota: aquí **sí** se impide que dos compuertas produzcan la misma señal; el
-parser de `.aoncir` no lo impide (H-02).
+`CircuitBuilder::finish` impone la misma regla de un solo productor a cualquier
+circuito (`MultipleDrivers`).
 
 ## 4. `apply(&Action)`
 
@@ -76,11 +78,15 @@ No enumera las acciones concretas (H-19).
 
 Construye un `Circuit` con `CircuitBuilder` a partir del estado (puertos,
 señales con su etiqueta y grupo, compuertas vía `Gate::new`, asignaciones) y
-llama a `finish()`. Los errores son `AonixError` (por ejemplo, una salida sin
-asignar → `UnassignedOutputPort`).
+llama a `finish()`. Los errores son `AonixError`: por ejemplo, una salida sin
+asignar → `UnassignedOutputPort`, o una señal declarada que se usa sin que
+ninguna compuerta la produzca → `UndrivenSignal` (las acciones permiten
+referenciarla antes de producirla).
 
 ## 7. Tests
 
 - Unitarios: 12.
+- `hermetic_core.rs`: `finalize` rechaza una señal sin productor y acepta una
+  interfaz con grupos.
 - Integración: `crates/aonix/tests/phase2_pipeline.rs` (6): half adder construido
   acción por acción, finalizado y verificado; rechazo de XOR.

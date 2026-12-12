@@ -13,7 +13,7 @@
 > | Categoría 8 y `instruction_bus` | ❌ | El parser los rechaza (H-26) |
 > | U.1 una etiqueta o vacío | ✅ | Por construcción |
 > | U.2 coherencia familia → etiqueta (warning) | ⬜ | No hay canal de warnings |
-> | U.3 conservación bajo optimización | ❌ | El optimizador borra grupos (H-05) |
+> | U.3 conservación bajo optimización | 🟡 | Grupos sí; una etiqueta de señal sin grupo puede perderse |
 > | U.4 etiquetas en el hash | ✅ | — |
 > | U.6–U.7 `bit_position`, LSB-first | ✅ | — |
 > | C.1 conflictos directos | ✅ | Imposibles: una señal lleva a lo sumo una etiqueta |

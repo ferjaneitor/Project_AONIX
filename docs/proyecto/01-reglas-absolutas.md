@@ -8,7 +8,7 @@
 > | Sección o regla | Estado | Nota |
 > |-----------------|--------|------|
 > | R2 — solo AND, OR, NOT | ✅ | `GateKind` es un enum cerrado de 3 variantes; parser, validador, simulador y optimizador lo respetan |
-> | R2 — aridad estricta | 🟡 | `Gate::new` la impone, pero los campos `pub` permiten saltarla (H-04) |
+> | R2 — aridad estricta | ✅ | `Gate::new` es la única forma de crear una compuerta |
 > | R1 — mundo 2D | ⬜ | No hay layout; la sección `[layout]` se acepta y se ignora |
 > | Mecanismo 1 — validador de acciones | ✅ | `Action::create_gate` rechaza XOR/NAND/NOR/XNOR |
 > | Mecanismo 2 — parser | ✅ | `UnknownGateKind` |

@@ -23,7 +23,7 @@ pasan. Pero al leer el código completo aparecen:
   ranking por defecto distinto al normativo, tabla duplicada en el progreso) y
   **contradicciones dentro de la propia norma**.
 
-En total, 29 hallazgos (4 críticos); 15 de ellos reproducidos ejecutando la CLI
+En total, 30 hallazgos (4 críticos); 16 de ellos reproducidos ejecutando la CLI
 o un programa de prueba. Resumen en
 [02-hallazgos.md](02-hallazgos.md#resumen).
 

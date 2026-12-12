@@ -13,20 +13,20 @@
 - **Fase del roadmap:** Fases 1–6 **implementadas**; los criterios de aceptación de
   las Fases 2, 5 y 6 se validaron con circuitos de 1 bit y quedan por re-certificar.
   **Fase 7 en pausa** por la [revisión estructural](../revision/2026-12/00-README.md)
-  (29 hallazgos, 4 críticos).
+  (30 hallazgos; 3 de los 4 críticos resueltos en la Etapa 1).
 - **Estructura:** **workspace Cargo multi-crate** (10 crates).
 - **Salud (2026-12-11, `rustc 1.89`):** `cargo build`, `cargo test --workspace`
-  (**236 tests** en verde, 2 mediciones ignoradas), `cargo clippy -D warnings` y
+  (**246 tests** en verde, 2 mediciones ignoradas), `cargo clippy -D warnings` y
   `cargo doc -D warnings` limpios.
-- **Reglas absolutas:** R2 (solo AND/OR/NOT) blindada por tipos en el **tipo** de
-  compuerta; la **aridad** se puede saltar por los campos `pub` de `Gate` (H-04).
-  R1 (2D) aún no tiene representación geométrica que imponer.
+- **Reglas absolutas:** R2 (solo AND/OR/NOT) blindada por tipos, en el tipo de
+  compuerta y en su aridad. R1 (2D) aún no tiene representación geométrica que
+  imponer.
 
 ### Cómo verificar (un solo bloque)
 
 ```bash
 cargo build --workspace
-cargo test  --workspace            # 236 tests, 0 fallos
+cargo test  --workspace            # 246 tests, 0 fallos
 cargo clippy --workspace --all-targets -- -D warnings   # 0 warnings
 RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps   # 0 warnings
 # CLI:
@@ -112,6 +112,20 @@ encadenada, con verificación exhaustiva y este historial por cada cambio**.
 ---
 
 ## Bitácora (entradas, más reciente arriba)
+
+### 2026-12-11 — Etapa 1: núcleo hermético
+- `Gate` con campos privados; `Gate::new` es la única forma de crearla (H-04).
+- `CircuitBuilder::finish` exige un solo productor por señal y productor para
+  toda señal leída (`MultipleDrivers`, `UndrivenSignal`; H-02, H-03); la
+  búsqueda de ciclos ya no es recursiva (parte de H-14: antes desbordaba la
+  pila con 50 000 compuertas).
+- La validación de grupos pasa del documento TOML al modelo (H-07).
+- El optimizador conserva los grupos y las compuertas que producen señales
+  agrupadas (H-05, adelantado de la Etapa 5: sin esto, la regla B1 lo rompía).
+- `BuildState::with_semantic_groups` para interfaces con grupos.
+- TDD: los tests nuevos fallaron antes de cada arreglo. 246 tests en verde.
+- Rendimiento sin cambios (mejor de 3: 20 entradas 13,71 s antes, 13,59 s
+  después; la máquina varía entre 13,6 y 20,9 s).
 
 ### 2026-12-11 — Etapa 0: red de seguridad
 - Clippy limpio: corregidos los 15 avisos `collapsible_if` (cambio mecánico) y

@@ -18,19 +18,19 @@ código).
 | Id | Sev. | Estado | Título | Se resuelve en |
 |----|------|--------|--------|----------------|
 | H-01 | S1 | Comprobado | La memoria promueve circuitos sin verificar | Etapa 4 |
-| H-02 | S1 | Comprobado | Varias compuertas pueden producir la misma señal | Etapa 1 |
-| H-03 | S1 | Comprobado | Señal declarada sin productor se acepta y luego falla | Etapa 1 |
-| H-04 | S1 | Comprobado | Campos `pub` de `Gate` permiten saltarse la aridad | Etapa 1 |
-| H-05 | S2 | Comprobado | El optimizador borra los grupos semánticos | Etapa 5 |
+| H-02 | S1 | Comprobado | Varias compuertas pueden producir la misma señal | ✅ Etapa 1 |
+| H-03 | S1 | Comprobado | Señal declarada sin productor se acepta y luego falla | ✅ Etapa 1 |
+| H-04 | S1 | Comprobado | Campos `pub` de `Gate` permiten saltarse la aridad | ✅ Etapa 1 |
+| H-05 | S2 | Comprobado | El optimizador borra los grupos semánticos | ✅ Etapa 1 |
 | H-06 | S2 | Comprobado | `[meta]` se pierde en todo el pipeline | Etapa 3 |
-| H-07 | S2 | Leído | Grupos semánticos validados solo desde TOML | Etapa 1 |
+| H-07 | S2 | Leído | Grupos semánticos validados solo desde TOML | ✅ Etapa 1 |
 | H-08 | S2 | Comprobado | Una tabla de verdad parcial da PASA | Etapa 4 |
 | H-09 | S2 | Leído | La especificación no es serializable | Etapa 4 |
 | H-10 | S2 | Leído | Equivalencia del optimizador muestreada sobre 16 entradas, por debajo de docs/07 | Etapa 5 |
 | H-11 | S2 | Leído | Ranking por defecto distinto de la norma | Etapa 4 (D-5) |
 | H-12 | S3 | Leído | Lógica de grafo implementada cinco veces | Etapa 2 |
 | H-13 | S3 | Comprobado | Rendimiento: 11,8 s para 20 entradas | Etapa 2 |
-| H-14 | S3 | Leído | Recursión sin límite | Etapas 1–2 |
+| H-14 | S3 | Comprobado | Recursión sin límite | Etapa 2 (el builder ✅ Etapa 1) |
 | H-15 | S3 | Leído | Constantes y PRNG duplicados | Etapa 2 |
 | H-16 | S3 | Comprobado | El hash depende de los nombres internos | Etapa 6 (D-2) |
 | H-17 | S3 | Leído | El optimizador se atasca con la primera oportunidad | Etapa 5 |
@@ -46,9 +46,10 @@ código).
 | H-27 | S4 | Comprobado / leído | Contradicciones dentro de la norma | ✅ Etapa 0 (ranking: D-5) |
 | H-28 | S4 | Comprobado | Clippy no está limpio (15 avisos) y el toolchain no está fijado | ✅ Etapa 0 |
 | H-29 | S4 | Comprobado | El código no está formateado con `rustfmt` | Commit aparte |
+| H-30 | S4 | Leído | `docs/21 §gates` no coincide con el código | D-12 |
 
-Total: 29 hallazgos — 4 críticos (S1), 9 altos (S2), 10 medios (S3), 6 bajos (S4).
-15 comprobados ejecutando.
+Total: 30 hallazgos — 4 críticos (S1), 9 altos (S2), 10 medios (S3), 7 bajos (S4).
+16 comprobados ejecutando.
 
 ---
 
@@ -78,6 +79,8 @@ silencio (`circuit.rs:355`, y lo mismo en `topological_order.rs`,
 `validate` y su tabla de verdad es la de OR; la AND se ignora. El validador de
 acciones sí lo impide (`SignalAlreadyProduced`), pero el parser no.
 
+**Resuelto (Etapa 1):** `finish` devuelve `MultipleDrivers`.
+
 ### H-03. Una señal declarada sin productor se acepta y luego explota
 El builder comprueba que las referencias apunten a señales **declaradas**, no a
 señales **producidas**.
@@ -85,6 +88,8 @@ señales **producidas**.
 **Comprobado:** salida asignada a una señal `s` sin compuerta → `validate` dice
 "valid"; `truth-table` falla con `undefined identifier referenced: "s"`.
 Un `Circuit` construido con éxito debe ser siempre simulable.
+
+**Resuelto (Etapa 1):** `finish` devuelve `UndrivenSignal`.
 
 ### H-04. La garantía de tipos de R2 tiene una puerta trasera
 `Gate` tiene todos sus campos `pub` (`gate.rs:115-118`). Cualquier crate puede
@@ -97,6 +102,9 @@ crear un XOR.)
 **Comprobado:** una AND con 0 entradas construida así pasa
 `CircuitBuilder::finish()`; `simulate` entra en pánico con
 `index out of bounds` en `evaluation.rs:181`.
+
+**Resuelto (Etapa 1):** campos privados con getters; `inputs_mut` no puede
+cambiar la aridad.
 
 ---
 
@@ -111,6 +119,11 @@ no tienen grupos. Viola `docs/24` §U.3 (conservación bajo optimización).
 
 **Comprobado:** `bus_passthrough_two_bit` + 1 compuerta muerta tiene 2 grupos;
 tras `optimize` (que elimina la compuerta muerta, `improved = true`) tiene 0.
+
+**Resuelto (Etapa 1):** el optimizador conserva los grupos y no borra la
+compuerta de una señal agrupada. Queda (leído, para la Etapa 5): una señal con
+etiqueta y sin grupo puede desaparecer al fusionarse con otra sin etiqueta
+(docs/24 §U.3).
 
 ### H-06. `[meta]` se pierde en todo el pipeline
 `Circuit` no transporta `[meta]`; `write()` emite placeholders fijos
@@ -131,6 +144,9 @@ tener grupos incoherentes sin error (`circuit.rs:191` los guarda sin mirar).
 Además el catálogo está duplicado: tipos de grupo como `&str`
 (`validate.rs:37`) frente a `SemanticGroupKind`, y la tabla de compatibilidad
 etiqueta↔grupo como texto (`validate.rs:245`) frente a `SemanticTag`. **Leído.**
+
+**Resuelto (Etapa 1):** `validate_groups` se ejecuta en `finish`; las listas de
+cadenas se eliminaron.
 
 ### H-08. Una tabla de verdad parcial "PASA"
 `verify_truth_table` solo evalúa las filas presentes; `verify_inputs`
@@ -215,6 +231,10 @@ Desde la Etapa 0 la medición está en el repo (`performance_baseline.rs`):
 DFS de ciclos (`circuit.rs:352`), `gate_level` (`metrics.rs:154`) y
 `BuildState::reaches` son recursivos: un circuito con una cadena de decenas de
 miles de compuertas (escala CPU, Fase 13) desbordaría la pila. **Leído.**
+
+**Resuelto en parte (Etapa 1):** la detección de ciclos es iterativa (con
+50 000 compuertas encadenadas desbordaba la pila). Quedan `gate_level`
+(evaluador, Etapa 2) y `BuildState::reaches` (validador).
 
 ### H-15. Constantes y PRNG duplicados
 - Límite exhaustivo: `20` en `aonix-sim`, `20` en `aonix-test`
@@ -371,6 +391,15 @@ Etapa 0. No hay `rustfmt.toml`. Consecuencia: un `cargo fmt` global mezclaría
 un diff enorme con cualquier cambio, y el CI no puede exigir formato. Arreglo:
 un commit que solo formatee, antes de la Etapa 1. **Comprobado.**
 **Severidad S4.**
+
+### H-30. Reglas de `docs/21 §gates` que no coinciden con el código
+- Regla 5: permite que la salida de una compuerta sea un puerto de salida; el
+  código lo rechaza (C2, `gate_output_collides_with_port`).
+- Regla 8: prohíbe ids de compuerta `xor*`, `nand*`, `nor*`, `xnor*`; no se
+  comprueba.
+- La norma no dice que una señal tenga un solo productor, aunque ahora se exige.
+
+**Leído.** **Severidad S4.** Ver D-12.
 
 ---
 

@@ -6,6 +6,9 @@
 //!
 //! - identifiers unique across ports, signals and gates,
 //! - no signal references to undeclared identifiers,
+//! - every signal has at most one producer, and every signal that is read has
+//!   one, so any circuit that exists can be simulated,
+//! - semantic groups agree with the ports and signals they describe,
 //! - every output port has exactly one source assignment,
 //! - the gate graph is a DAG (no cycles),
 //! - the list of output ports is non-empty.
@@ -20,7 +23,7 @@ use std::collections::{BTreeMap, BTreeSet, HashSet};
 use crate::circuit_model::error::{AonixError, AonixResult};
 use crate::circuit_model::gate::{Gate, GateIdentifier, SignalReference};
 use crate::circuit_model::port::{Port, PortIdentifier, PortRole};
-use crate::circuit_model::semantic_group::SemanticGroup;
+use crate::circuit_model::semantic_group::{validate_groups, SemanticGroup};
 use crate::circuit_model::signal::{Signal, SignalIdentifier};
 
 /// Immutable circuit ready for simulation, verification, evaluation,
@@ -35,9 +38,7 @@ pub struct Circuit {
     /// Semantic groups in declared order (the order of appearance of
     /// `[[semantic_groups]]` in the source `.aoncir`). Deterministic.
     /// Consistency (member existence, width, bit_position) is guaranteed
-    /// by the document-level validator before the circuit is built; this
-    /// field stores the canonical truth so the writer can regenerate a
-    /// valid `.aoncir` (Sub-phase 1.D).
+    /// by [`CircuitBuilder::finish`].
     semantic_groups: Vec<SemanticGroup>,
 }
 
@@ -175,19 +176,15 @@ impl CircuitBuilder {
     /// Registers a gate. Gate arity has already been validated by
     /// [`Gate::new`]; here we only enforce identifier uniqueness.
     pub fn add_gate(&mut self, gate: Gate) -> AonixResult<&mut Self> {
-        self.register_unique_identifier(gate.identifier.as_str(), "gates")?;
-        self.gates.insert(gate.identifier.clone(), gate);
+        self.register_unique_identifier(gate.identifier().as_str(), "gates")?;
+        self.gates.insert(gate.identifier().clone(), gate);
         Ok(self)
     }
 
     /// Registers a semantic group, preserving declaration order.
     ///
-    /// The builder only stores the group; consistency (unique id, allowed
-    /// kind, member existence, width, bit_position) is the responsibility
-    /// of the document-level validator
-    /// (`crate::format::aoncir::validate`), which runs before the circuit
-    /// is built. This keeps the validator the single authority for
-    /// consistency.
+    /// The builder only stores the group here; [`CircuitBuilder::finish`]
+    /// checks it against the ports and signals.
     pub fn add_semantic_group(&mut self, group: SemanticGroup) -> &mut Self {
         self.semantic_groups.push(group);
         self
@@ -212,6 +209,13 @@ impl CircuitBuilder {
     /// Finalizes the builder, running all cross-cutting structural
     /// validations and returning the immutable [`Circuit`].
     pub fn finish(self) -> AonixResult<Circuit> {
+        validate_groups(
+            &self.inputs_in_order,
+            &self.outputs_in_order,
+            &self.signals,
+            &self.semantic_groups,
+        )?;
+
         if self.outputs_in_order.is_empty() {
             return Err(AonixError::RequiredListEmpty {
                 what: "ports.outputs",
@@ -229,12 +233,12 @@ impl CircuitBuilder {
             .map(|port| &port.identifier)
             .collect();
         for gate in self.gates.values() {
-            for input in &gate.inputs {
+            for input in gate.inputs() {
                 if let SignalReference::Port(port) = input
                     && declared_output_port_ids.contains(port)
                 {
                     return Err(AonixError::GateInputReferencesOutputPort {
-                        gate: gate.identifier.as_str().to_string(),
+                        gate: gate.identifier().as_str().to_string(),
                         output_port: port.as_str().to_string(),
                     });
                 }
@@ -251,7 +255,7 @@ impl CircuitBuilder {
         // 1. Every signal referenced by a gate must exist as port input,
         //    declared internal signal, or constant.
         for gate in self.gates.values() {
-            for input in &gate.inputs {
+            for input in gate.inputs() {
                 ensure_reference_known(input, &known_ports, &known_signals)?;
             }
         }
@@ -285,18 +289,45 @@ impl CircuitBuilder {
 
         // 4. Gate output signals must be declared as internal signals.
         for gate in self.gates.values() {
-            if !known_signals.contains(&gate.output) {
+            if !known_signals.contains(gate.output()) {
                 return Err(AonixError::UndefinedIdentifier {
-                    identifier: gate.output.as_str().to_string(),
+                    identifier: gate.output().as_str().to_string(),
                 });
             }
         }
 
-        // 5. No cycles in the gate graph. The graph edges go from each
-        //    input signal reference of a gate to that gate's output
-        //    signal. Constants and external input ports cannot start a
-        //    cycle by definition.
-        detect_cycle_or_pass(&self.gates)?;
+        // 5. A signal has one value, so at most one gate produces it.
+        let mut producers: BTreeMap<&SignalIdentifier, &Gate> = BTreeMap::new();
+        for gate in self.gates.values() {
+            if let Some(first) = producers.insert(gate.output(), gate) {
+                return Err(AonixError::MultipleDrivers {
+                    signal: gate.output().as_str().to_string(),
+                    first_gate: first.identifier().as_str().to_string(),
+                    second_gate: gate.identifier().as_str().to_string(),
+                });
+            }
+        }
+
+        // 6. Whatever reads a signal needs it to be produced. A declared signal
+        //    that nobody produces or reads is just dead, which is legal here.
+        let read = self
+            .gates
+            .values()
+            .flat_map(|gate| gate.inputs())
+            .chain(self.output_assignments.values());
+        for reference in read {
+            if let SignalReference::InternalSignal(signal) = reference
+                && !producers.contains_key(signal)
+            {
+                return Err(AonixError::UndrivenSignal {
+                    signal: signal.as_str().to_string(),
+                });
+            }
+        }
+
+        // 7. No cycles in the gate graph. Constants and input ports cannot
+        //    start a cycle.
+        ensure_acyclic(&self.gates, &producers)?;
 
         Ok(Circuit {
             inputs_in_order: self.inputs_in_order,
@@ -347,58 +378,37 @@ fn ensure_reference_known(
     Ok(())
 }
 
-/// Detects cycles in the gate graph using DFS with three colors
-/// (white / gray / black). Constant and port-input references are leaves.
-fn detect_cycle_or_pass(gates: &BTreeMap<GateIdentifier, Gate>) -> AonixResult<()> {
-    let mut signal_to_producing_gate: BTreeMap<&SignalIdentifier, &GateIdentifier> = BTreeMap::new();
-    for (gate_identifier, gate) in gates {
-        signal_to_producing_gate.insert(&gate.output, gate_identifier);
-    }
-
-    #[derive(Clone, Copy, PartialEq, Eq)]
-    enum Color {
-        White,
-        Gray,
-        Black,
-    }
-    let mut color: BTreeMap<&GateIdentifier, Color> = gates.keys().map(|k| (k, Color::White)).collect();
-
-    fn visit<'a>(
-        gate_identifier: &'a GateIdentifier,
-        gates: &'a BTreeMap<GateIdentifier, Gate>,
-        signal_to_producing_gate: &'a BTreeMap<&'a SignalIdentifier, &'a GateIdentifier>,
-        color: &mut BTreeMap<&'a GateIdentifier, Color>,
-    ) -> AonixResult<()> {
-        match color.get(gate_identifier).copied().unwrap_or(Color::White) {
-            Color::Black => return Ok(()),
-            Color::Gray => {
-                return Err(AonixError::CycleDetected {
-                    gate: gate_identifier.as_str().to_string(),
-                });
+/// Depth-first search for a cycle. It keeps an explicit stack because a
+/// recursive search overflows on long gate chains.
+fn ensure_acyclic<'a>(
+    gates: &'a BTreeMap<GateIdentifier, Gate>,
+    producers: &BTreeMap<&'a SignalIdentifier, &'a Gate>,
+) -> AonixResult<()> {
+    let mut finished: BTreeSet<&GateIdentifier> = BTreeSet::new();
+    let mut on_path: BTreeSet<&GateIdentifier> = BTreeSet::new();
+    for root in gates.values() {
+        // (gate, whether its producers have already been pushed)
+        let mut stack = vec![(root, false)];
+        while let Some((gate, expanded)) = stack.pop() {
+            let identifier = gate.identifier();
+            if expanded {
+                on_path.remove(identifier);
+                finished.insert(identifier);
+            } else if !finished.contains(identifier) {
+                if !on_path.insert(identifier) {
+                    return Err(AonixError::CycleDetected {
+                        gate: identifier.as_str().to_string(),
+                    });
+                }
+                stack.push((gate, true));
+                for input in gate.inputs() {
+                    if let SignalReference::InternalSignal(signal) = input
+                        && let Some(&producer) = producers.get(signal)
+                    {
+                        stack.push((producer, false));
+                    }
+                }
             }
-            Color::White => {}
-        }
-        color.insert(gate_identifier, Color::Gray);
-        let gate = gates
-            .get(gate_identifier)
-            .expect("gate_identifier comes from gates map");
-        for input in &gate.inputs {
-            if let SignalReference::InternalSignal(signal) = input
-                && let Some(producing_gate) = signal_to_producing_gate.get(signal)
-            {
-                visit(producing_gate, gates, signal_to_producing_gate, color)?;
-            }
-        }
-        color.insert(gate_identifier, Color::Black);
-        Ok(())
-    }
-
-    for gate_identifier in gates.keys() {
-        if matches!(
-            color.get(gate_identifier).copied().unwrap_or(Color::White),
-            Color::White
-        ) {
-            visit(gate_identifier, gates, &signal_to_producing_gate, &mut color)?;
         }
     }
     Ok(())

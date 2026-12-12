@@ -173,6 +173,20 @@ pub enum AonixError {
     )]
     GateOutputCollidesWithPort { gate: String, port: String },
 
+    /// Two gates write the same signal. A signal has exactly one value, so it
+    /// has at most one producer.
+    #[error("signal {signal:?} is produced by both gate {first_gate:?} and gate {second_gate:?}")]
+    MultipleDrivers {
+        signal: String,
+        first_gate: String,
+        second_gate: String,
+    },
+
+    /// A gate input or an output assignment reads a signal that no gate
+    /// produces, so the circuit could not be simulated.
+    #[error("signal {signal:?} is used but no gate produces it")]
+    UndrivenSignal { signal: String },
+
     /// The [`crate::circuit_model::InputVector`] passed to the simulator
     /// does not match the input arity of the circuit (the number of
     /// `[[ports.inputs]]` declared).

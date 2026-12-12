@@ -14,6 +14,7 @@ antes de empezar la etapa indicada; el resto puede esperar.
 | D-7 | Secciones opacas al reescribir `.aoncir` | **Etapa 3** | Conservar `[layout]`; descartar `[metrics]`/`[verification]` |
 | D-8 | CI | — | **Aceptada y aplicada** el 2026-12-11: GitHub Actions |
 | D-9 | Estado de la documentación normativa | — | **Aplicada** el 2026-12-11: bloque de estado en cada documento |
+| D-12 | Qué hacer con `docs/21 §gates` (H-30) | — | Añadir la regla de un solo productor; quitar la excepción de la regla 5; aplicar la regla 8 o quitarla |
 | D-10 | ¿El hash incluye `predecessor`? | — | **Aceptada y aplicada** el 2026-12-11: no lo incluye |
 | D-11 | Qué lado manda en cada contradicción de la norma (H-27) | — | **Aceptada y aplicada** el 2026-12-11 (la fila del ranking depende de D-5) |
 
@@ -154,3 +155,14 @@ Las contradicciones están en H-27. Recomendación fila por fila:
 
 - Backend de Vulkan (`ash` / `wgpu` / `vulkano`) — Fase 11.
 - Licencia del proyecto.
+
+### D-12. Reglas de `docs/21 §gates` (H-30)
+
+| Regla | Recomendación | Motivo |
+|-------|---------------|--------|
+| "Una señal tiene un solo productor" (no está escrita) | Añadirla | Ya se exige en el código |
+| 5: la salida de una compuerta puede ser un puerto de salida | Quitar la excepción | `[[outputs]]` ya conecta señales a puertos; una sola forma de hacerlo |
+| 8: ids de compuerta `xor*`, `nand*`… prohibidos | Quitarla | Un id es un nombre; R2 ya la impone el tipo de compuerta, y las señales ya admiten esos nombres |
+
+No bloquea ninguna etapa.
+

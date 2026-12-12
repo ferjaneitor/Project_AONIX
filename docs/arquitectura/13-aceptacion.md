@@ -7,15 +7,15 @@
 >
 > | Sección o regla | Estado | Nota |
 > |-----------------|--------|------|
-> | 1–2 (R2, aridad) | ✅ | Aridad saltable con campos `pub` (H-04) |
+> | 1–2 (R2, aridad) | ✅ | — |
 > | 3 (2D), 4 (subcircuitos) | ⬜ | No hay layout ni subcircuitos |
-> | 5 (toda entrada proviene de puerto o de otro nodo) | ❌ | Se acepta una señal sin productor (H-03) |
+> | 5 (toda entrada proviene de puerto o de otro nodo) | ✅ | `UndrivenSignal` |
 > | 6, 7, 9 | ✅ | — |
 > | 8 (DAG) | ✅ | Sin modo temporal |
 > | 10–11 (parser, versión) | ✅ | — |
 > | 12 (metadatos obligatorios) | 🟡 | Exige `name`, `version`, `level`; no `created_at`; no valida valores (H-23) |
 > | 13 (hash declarado = calculado) | ❌ | No se compara (H-23) |
-> | 14 (simulable) | ❌ | Un circuito "válido" puede fallar o entrar en pánico al simular (H-03, H-04) |
+> | 14 (simulable) | ✅ | Todo `Circuit` construido se puede simular |
 > | 15–16 (visualizable, traducible) | ⬜ | — |
 > | 17–24 (verificación) | 🟡 | Exhaustiva ≤ 20 entradas, aleatoria, casos límite genéricos, regresión en memoria y función de referencia; sin suites por tarea, propiedades, señales semánticas ni temporal |
 > | 25 (umbrales del evaluador) | ⬜ | — |

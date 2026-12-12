@@ -151,23 +151,23 @@ fn write_gates(out: &mut String, circuit: &Circuit) {
     // order: canonical and deterministic.
     for gate in circuit.gates() {
         out.push_str("[[gates]]\n");
-        let _ = writeln!(out, "id = \"{}\"", gate.identifier.as_str());
+        let _ = writeln!(out, "id = \"{}\"", gate.identifier().as_str());
         // canonical_name yields exactly "AND" | "OR" | "NOT".
-        let kind_name: &str = match gate.kind {
+        let kind_name: &str = match gate.kind() {
             GateKind::And => GateKind::And.canonical_name(),
             GateKind::Or => GateKind::Or.canonical_name(),
             GateKind::Not => GateKind::Not.canonical_name(),
         };
         let _ = writeln!(out, "kind = \"{kind_name}\"");
         out.push_str("inputs = [");
-        for (index, input) in gate.inputs.iter().enumerate() {
+        for (index, input) in gate.inputs().iter().enumerate() {
             if index > 0 {
                 out.push_str(", ");
             }
             let _ = write!(out, "\"{}\"", signal_reference_name(input));
         }
         out.push_str("]\n");
-        let _ = writeln!(out, "output = \"{}\"", gate.output.as_str());
+        let _ = writeln!(out, "output = \"{}\"", gate.output().as_str());
         out.push('\n');
     }
 }

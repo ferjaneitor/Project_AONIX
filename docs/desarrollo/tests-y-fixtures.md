@@ -1,14 +1,14 @@
 # Tests y fixtures
 
-Total: **236 tests** = 131 unitarios (dentro de cada crate) + 105 de
-integración (en `crates/aonix/tests/`), más 2 mediciones de rendimiento
-marcadas `#[ignore]`.
+Total: **246 tests** = 130 unitarios (dentro de cada crate) + 115 de
+integración (en `crates/aonix/tests/`) + 1 doctest, más 2 mediciones de
+rendimiento marcadas `#[ignore]`.
 
 ## Tests unitarios por crate
 
 | Crate | Tests | Ubicación |
 |-------|-------|-----------|
-| `aonix-core` | 84 | `#[cfg(test)] mod tests` en cada archivo de `circuit_model/` y `format/aoncir/` |
+| `aonix-core` | 83 (+1 doctest) | `#[cfg(test)] mod tests` en cada archivo de `circuit_model/` y `format/aoncir/` |
 | `aonix-validate` | 12 | `action.rs`, `state.rs` |
 | `aonix-eval` | 8 | `metrics.rs`, `compare.rs` |
 | `aonix-sim` | 7 | `evaluation.rs`, `topological_order.rs` |
@@ -22,10 +22,11 @@ marcadas `#[ignore]`.
 
 | Archivo | Tests | Qué prueba |
 |---------|-------|------------|
+| `hermetic_core.rs` | 8 | Todo circuito construido se puede simular; grupos coherentes y conservados; cadenas largas |
 | `adders.rs` | 3 | Sumadores generados de 1, 4 y 8 bits: ida y vuelta por texto y aritmética correcta |
 | `performance_baseline.rs` | 2 (ignorados) | Tiempos de la tabla exhaustiva y del optimizador (H-13) |
 | `parse_valid.rs` | 13 | Cada fixture válido se carga con la estructura esperada |
-| `parse_invalid.rs` | 13 | Cada fixture inválido falla con **la variante exacta** de `AonixError` |
+| `parse_invalid.rs` | 15 | Cada fixture inválido falla con **la variante exacta** de `AonixError` |
 | `validate_semantic.rs` | 11 | Reglas de grupos semánticos (A1–A7, B1–B2) |
 | `semantic_groups_model.rs` | 9 | Grupos en el modelo tipado |
 | `roundtrip.rs` | 15 | `parse(write(c))` es estructuralmente igual a `c` |
@@ -74,11 +75,9 @@ comentario `#` que explica el motivo.
 |-------|----------|
 | R2 — tipos de compuerta prohibidos | `kind_xor`, `kind_nand`, `kind_nor`, `kind_xnor` |
 | Aridad | `arity_and_one_input`, `arity_and_three_inputs`, `arity_or_three_inputs`, `arity_not_two_inputs`, `arity_not_zero_inputs` |
-| Referencias e identificadores | `dangling_signal`, `duplicate_identifier`, `gate_input_references_output_port` (C1), `gate_output_collides_with_port` (C2) |
+| Referencias e identificadores | `dangling_signal`, `duplicate_identifier`, `gate_input_references_output_port` (C1), `gate_output_collides_with_port` (C2), `multiple_drivers`, `undriven_signal` |
 | Grupos semánticos | `group_duplicate_id`, `group_unknown_kind`, `group_member_not_found`, `group_width_mismatch`, `group_missing_bit_position`, `group_duplicate_bit_position`, `group_noncontiguous_bit_position`, `group_tag_inconsistency`, `group_undeclared_reference` |
 | Formato | `unknown_field`, `unsupported_format_version` |
-
-Faltan (Etapa 1 del plan): `multiple_drivers`, `undriven_signal`.
 
 ## Añadir un fixture
 

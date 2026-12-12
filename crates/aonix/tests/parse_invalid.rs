@@ -176,6 +176,29 @@ fn rejects_duplicate_identifier_with_specific_error() {
 }
 
 #[test]
+fn rejects_two_gates_producing_the_same_signal() {
+    match try_parse("multiple_drivers.aoncir") {
+        Err(AonixError::MultipleDrivers {
+            signal,
+            first_gate,
+            second_gate,
+        }) => {
+            assert_eq!(signal, "combined");
+            assert_eq!((first_gate.as_str(), second_gate.as_str()), ("g_and", "g_or"));
+        }
+        other => panic!("expected MultipleDrivers, got {other:?}"),
+    }
+}
+
+#[test]
+fn rejects_an_output_fed_by_a_signal_without_producer() {
+    match try_parse("undriven_signal.aoncir") {
+        Err(AonixError::UndrivenSignal { signal }) => assert_eq!(signal, "floating"),
+        other => panic!("expected UndrivenSignal, got {other:?}"),
+    }
+}
+
+#[test]
 fn rejects_unknown_field_with_toml_syntax_error() {
     // `#[serde(deny_unknown_fields)]` causes deserialization to fail
     // when [meta].ghost_field is present.

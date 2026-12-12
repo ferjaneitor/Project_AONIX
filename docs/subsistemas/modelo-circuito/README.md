@@ -36,5 +36,6 @@ existe todavía.
 
 ## Problemas conocidos
 
-H-02, H-03, H-04, H-07, H-14 (y H-23 en el formato) en
+H-02, H-03, H-04 y H-07 se resolvieron en la Etapa 1. Quedan H-14 (recursión en
+evaluador y validador) y H-23 en el formato, en
 [revision/2026-12/02-hallazgos.md](../../revision/2026-12/02-hallazgos.md).

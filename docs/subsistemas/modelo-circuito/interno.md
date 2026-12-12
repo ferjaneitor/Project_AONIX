@@ -69,17 +69,19 @@ pub enum SignalReference {
     InternalSignal(SignalIdentifier),        // señal interna
 }                                            // no hay constantes (decisión T-04)
 
-pub struct Gate {
-    pub identifier: GateIdentifier,
-    pub kind: GateKind,
-    pub inputs: Vec<SignalReference>,
-    pub output: SignalIdentifier,
+pub struct Gate {                            // campos privados
+    identifier: GateIdentifier,
+    kind: GateKind,
+    inputs: Vec<SignalReference>,
+    output: SignalIdentifier,
 }
 ```
 
 `Gate::new` impone la aridad: NOT = 1, AND = 2, OR = 2 → si no,
-`InvalidGateArity`. **Los campos son `pub`**, así que la aridad se puede saltar
-creando el struct directamente (hallazgo H-04).
+`InvalidGateArity`. Es la **única** forma de crear una compuerta (un doctest
+`compile_fail` lo garantiza). Lectura: `identifier()`, `kind()`, `inputs()`,
+`output()`. Para recablear existe `inputs_mut()`, que devuelve un *slice* y por
+tanto no puede cambiar la aridad.
 
 ## 6. Grupos semánticos
 
@@ -89,9 +91,26 @@ pub struct SemanticGroup { identifier, kind, members: Vec<SemanticGroupMember>, 
 ```
 
 `is_ordered()` es verdadero para `Bus`, `AddressBus`, `DataBus`, `SelectBus` y
-`Operand` (exigen `bit_position`). El modelo **no valida** los grupos: lo hace
-el validador del documento `.aoncir` (ver
-[formatos/aoncir/interno.md](../../formatos/aoncir/interno.md) §3).
+`Operand` (exigen `bit_position`). `accepts(tag)` dice qué etiquetas admite cada
+tipo (tabla de docs/24 §C.3).
+
+`validate_groups` (en `semantic_group.rs`) la llama `CircuitBuilder::finish`, así
+que vale para cualquier circuito, venga de un archivo, de acciones o del
+optimizador:
+
+| Regla | Qué comprueba | Error |
+|-------|---------------|-------|
+| A1 | `id` de grupo único | `DuplicateIdentifier { scope: "semantic_groups" }` |
+| A3 | Cada miembro existe como puerto o señal | `GroupMemberNotFound` |
+| A4 | `width` = número de miembros | `GroupWidthMismatch` |
+| A5 | En grupos ordenados todo miembro tiene `bit_position` (las señales internas no pueden tenerlo) | `MissingBitPosition` |
+| A6 | `bit_position` único dentro del grupo | `DuplicateBitPosition` |
+| A7 | Posiciones exactamente `0..width` (LSB-first) | `NonContiguousBitPosition` |
+| B1 | Todo `group` citado por un puerto o señal está declarado | `UndeclaredGroupReference` |
+| B2 | La etiqueta del miembro es compatible con el tipo; sin etiqueta, siempre | `GroupTagInconsistency` |
+
+La regla A2 (tipos de grupo cerrados) la impone el propio enum
+(`UnknownGroupKind` al convertir el nombre).
 
 ## 7. `Circuit`
 
@@ -127,27 +146,28 @@ Comprobaciones **inmediatas** (al añadir):
 | `add_signal` | nombre único | `DuplicateIdentifier` |
 | `add_gate` | nombre único (la aridad ya la comprobó `Gate::new`) | `DuplicateIdentifier` |
 | `assign_output` | una sola asignación por puerto | `DuplicateOutputAssignment` |
-| `add_semantic_group` | nada | — |
+| `add_semantic_group` | nada (lo comprueba `finish`) | — |
 
 Comprobaciones de `finish()`, en este orden:
 
-0. Al menos un puerto de salida → `RequiredListEmpty { what: "ports.outputs" }`.
-1. Ninguna entrada de compuerta lee un puerto de salida (regla C1) →
+0. Grupos semánticos coherentes (§6).
+1. Al menos un puerto de salida → `RequiredListEmpty { what: "ports.outputs" }`.
+2. Ninguna entrada de compuerta lee un puerto de salida (regla C1) →
    `GateInputReferencesOutputPort`.
-2. Toda entrada de compuerta es un puerto de entrada o una señal declarada →
+3. Toda entrada de compuerta es un puerto de entrada o una señal declarada →
    `UndefinedIdentifier`.
-3. Todo puerto de salida tiene asignación y su fuente existe →
+4. Todo puerto de salida tiene asignación y su fuente existe →
    `UnassignedOutputPort` / `UndefinedIdentifier`.
-4. No hay asignaciones a puertos no declarados → `UndefinedIdentifier`.
-5. La salida de toda compuerta es una señal declarada → `UndefinedIdentifier`.
-6. El grafo es acíclico: DFS **recursivo** de tres colores sobre
-   "señal → compuerta productora" → `CycleDetected`.
+5. No hay asignaciones a puertos no declarados → `UndefinedIdentifier`.
+6. La salida de toda compuerta es una señal declarada → `UndefinedIdentifier`.
+7. Cada señal tiene **a lo sumo un** productor → `MultipleDrivers`.
+8. Toda señal **leída** (por una compuerta o por una salida) tiene productor →
+   `UndrivenSignal`. Una señal declarada que nadie produce ni lee es legal
+   (señal muerta).
+9. El grafo es acíclico: búsqueda en profundidad con **pila explícita**
+   (`ensure_acyclic`), que no desborda en cadenas largas → `CycleDetected`.
 
-**No comprueba** (hallazgos H-02, H-03, H-07):
-- que cada señal tenga **un único** productor (si hay dos, el mapa se queda con
-  el último);
-- que cada señal referenciada tenga **algún** productor;
-- la coherencia de los grupos semánticos.
+Consecuencia: todo `Circuit` que existe se puede simular.
 
 ## 9. Errores (`AonixError`)
 
@@ -158,7 +178,7 @@ Enum único con `thiserror`, `Clone`, `PartialEq`. Grupos de variantes:
 | Identificadores | `InvalidIdentifierSyntax`, `DuplicateIdentifier`, `UndefinedIdentifier` |
 | Compuertas | `InvalidGateArity`, `UnknownGateKind` |
 | Etiquetas | `UnknownSemanticTag` |
-| Grafo | `CycleDetected`, `UnassignedOutputPort`, `DuplicateOutputAssignment`, `RequiredListEmpty`, `PortRoleMismatch`, `GateInputReferencesOutputPort`, `GateOutputCollidesWithPort` |
+| Grafo | `MultipleDrivers`, `UndrivenSignal`, `CycleDetected`, `UnassignedOutputPort`, `DuplicateOutputAssignment`, `RequiredListEmpty`, `PortRoleMismatch`, `GateInputReferencesOutputPort`, `GateOutputCollidesWithPort` |
 | Formato | `TomlSyntax`, `UnsupportedFormatVersion` |
 | Grupos | `InvalidBitPosition`, `UnknownGroupKind`, `GroupMemberNotFound`, `GroupWidthMismatch`, `MissingBitPosition`, `DuplicateBitPosition`, `NonContiguousBitPosition`, `UndeclaredGroupReference`, `GroupTagInconsistency` |
 | Simulación | `InputVectorLengthMismatch`, `ExhaustiveInputTooLarge` |
@@ -168,7 +188,9 @@ Las variantes se alinean con el nivel de rechazo L3 de
 
 ## 10. Tests
 
-- Unitarios en cada archivo del módulo (84 en todo `aonix-core`, incluido el
-  formato).
+- Unitarios en cada archivo del módulo (83 en todo `aonix-core`, incluido el
+  formato) y 1 doctest `compile_fail` sobre `Gate`.
+- `crates/aonix/tests/hermetic_core.rs` (8): grupos, optimizador, cadena de
+  50 000 compuertas, todos los fixtures válidos se simulan.
 - Integración: `crates/aonix/tests/semantic_groups_model.rs` (9),
   `parse_valid.rs` (13), `parse_invalid.rs` (13), `roundtrip.rs` (15).

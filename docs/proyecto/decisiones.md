@@ -27,6 +27,8 @@ decisiones de la revisión de 2026-12 (D-1 … D-9) están detalladas en
 | T-17 | 2026-12-11 | **CI en GitHub Actions** (D-8): tests, clippy y doc sin warnings en `windows-latest` con Rust `1.89.0` | Que la verificación no dependa de ejecutarla a mano | `.github/workflows/ci.yml` |
 | T-18 | 2026-12-11 | El hash canónico **no incluye `predecessor`** (D-10) | Si lo incluyera, el mismo circuito tendría hashes distintos según su historia y la deduplicación de docs/19 dejaría de funcionar | [docs/21](../formatos/aoncir/21-sintaxis.md) |
 | T-19 | 2026-12-11 | Contradicciones de la norma resueltas según D-11 (circuitos sin compuertas, borrado de señales y compuertas, campos de puerto opcionales, límite exhaustivo 20, decisiones ya tomadas) | Que la norma diga una sola cosa | docs/03, 05, 08, 11, 17, 21 |
+| T-20 | 2026-12-11 | Las reglas de grupos semánticos viven en el **modelo** (`CircuitBuilder::finish`); el documento TOML solo comprueba C1/C2 | Un circuito construido sin pasar por el parser tenía grupos sin validar | `circuit_model/semantic_group.rs` |
+| T-21 | 2026-12-11 | El optimizador no borra la compuerta de una señal agrupada | El grupo nombraría una señal sin valor | `aonix-opt` |
 
 ### Registro de cambios a la norma (docs/25)
 

@@ -10,7 +10,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use aonix_core::circuit_model::{
     AonixResult, Circuit, CircuitBuilder, Gate, GateIdentifier, GateKind, GroupIdentifier, Port,
-    PortIdentifier, SemanticTag, Signal, SignalIdentifier, SignalReference,
+    PortIdentifier, SemanticGroup, SemanticTag, Signal, SignalIdentifier, SignalReference,
 };
 
 use crate::action::{Action, ActionKind};
@@ -43,6 +43,7 @@ pub struct BuildState {
     gates: BTreeMap<String, GateRecord>,
     assignments: BTreeMap<String, String>,
     used_ids: BTreeSet<String>,
+    semantic_groups: Vec<SemanticGroup>,
 }
 
 impl BuildState {
@@ -73,12 +74,20 @@ impl BuildState {
             gates: BTreeMap::new(),
             assignments: BTreeMap::new(),
             used_ids,
+            semantic_groups: Vec::new(),
         }
     }
 
     // --- counts (read-only introspection) ---
 
     /// Number of declared internal signals.
+    /// Declares the semantic groups of the interface. Like the ports, they
+    /// come from the task, not from actions.
+    pub fn with_semantic_groups(mut self, groups: Vec<SemanticGroup>) -> Self {
+        self.semantic_groups = groups;
+        self
+    }
+
     pub fn signal_count(&self) -> usize {
         self.signals.len()
     }
@@ -371,6 +380,9 @@ impl BuildState {
         }
         for (port, source) in &self.assignments {
             builder.assign_output(PortIdentifier::new(port.clone())?, self.resolve_reference(source)?)?;
+        }
+        for group in &self.semantic_groups {
+            builder.add_semantic_group(group.clone());
         }
         builder.finish()
     }

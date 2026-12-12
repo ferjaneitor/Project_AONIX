@@ -210,7 +210,7 @@ fn simulate_never_uses_forbidden_gate_kinds() {
     ] {
         let circuit = load_aoncir(fixture);
         for gate in circuit.gates() {
-            let name = gate.kind.canonical_name();
+            let name = gate.kind().canonical_name();
             assert!(
                 matches!(name, "AND" | "OR" | "NOT"),
                 "{fixture} contains unexpected gate kind {name}"
@@ -243,7 +243,7 @@ fn simulate_has_no_primitive_constants() {
     ] {
         let circuit = load_aoncir(fixture);
         for gate in circuit.gates() {
-            for input_reference in &gate.inputs {
+            for input_reference in gate.inputs() {
                 match input_reference {
                     SignalReference::Port(_) | SignalReference::InternalSignal(_) => {}
                 }

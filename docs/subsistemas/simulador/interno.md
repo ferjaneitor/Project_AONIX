@@ -11,9 +11,8 @@ Código: `crates/aonix-sim/src/simulation/`
 
 `compute_topological_order(circuit)`:
 
-1. Mapa productor: `señal → compuerta que la produce` (si dos compuertas
-   producen la misma señal, gana la última en orden de identificador —
-   hallazgo H-02).
+1. Mapa productor: `señal → compuerta que la produce` (un `Circuit` nunca tiene
+   dos productores para una señal).
 2. Conjunto de aristas únicas `(productora, consumidora)` en un `BTreeSet`
    (deduplica `AND(s, s)`).
 3. Grado de entrada de cada compuerta.
@@ -43,8 +42,8 @@ Evaluación (`evaluate_primitive_gate`), `match` exhaustivo sobre `GateKind`:
 
 Confía en que la aridad es correcta (no comprueba longitudes).
 
-Errores defensivos: `UnassignedOutputPort`, `UndefinedIdentifier` (aparece de
-verdad con una señal sin productor — hallazgo H-03), `CycleDetected`.
+Errores defensivos, inalcanzables con un `Circuit` construido:
+`UnassignedOutputPort`, `UndefinedIdentifier`, `CycleDetected`.
 
 ## 3. `simulate_batch(circuit, inputs)`
 

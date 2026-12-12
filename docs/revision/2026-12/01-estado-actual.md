@@ -9,7 +9,7 @@ Fotografía tomada el 2026-12-11 sobre `master` (commit `8a4cd58`, 11 commits).
 | Documentación normativa (`docs/00`–`25`, glosario, PROGRESS) | ~9 100 |
 | Código Rust (fuente + tests, 10 crates) | ~9 850 |
 | Tests | 233, todos en verde (`cargo test --workspace`) |
-| Fixtures `.aoncir` | 9 válidos + 23 inválidos |
+| Fixtures `.aoncir` | 9 válidos + 24 inválidos |
 | CI | **no existe** (no hay `.github/` ni equivalente) |
 
 La documentación describe 15 capas y 10 tipos de memoria; el código implementa

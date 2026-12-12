@@ -36,12 +36,19 @@ que A.1 la elimina.
 
 ## 2. Edición (`rewrite.rs`)
 
-`Working` guarda puertos, señales, compuertas y asignaciones en `Vec`. Ofrece
+`Working` guarda puertos, señales, compuertas, asignaciones y grupos en `Vec`.
+Ofrece
 `producers()`, `reachable_signal_ids()`, `redirect(from, to)` (reescribe
 entradas de compuertas y asignaciones), `remove_gate(id)`,
 `eliminate_dead()`. `into_circuit()` reconstruye con `CircuitBuilder`.
 
-**No guarda grupos semánticos**: el circuito resultante sale sin ellos (H-05).
+Los grupos semánticos se conservan. Una señal que pertenece a un grupo cuenta
+como **viva** aunque no llegue a ninguna salida, y ninguna transformación borra
+la compuerta que la produce (`is_grouped`). Límite: CSE solo borra el duplicado
+posterior, así que si ese es el agrupado no se fusiona.
+
+Pendiente (docs/24 §U.3): una señal con etiqueta pero **sin grupo** puede
+desaparecer al fusionarse con otra que no lleva la etiqueta.
 
 ## 3. Equivalencia (`equivalence.rs`)
 
@@ -96,3 +103,4 @@ pub enum StepOutcome { Accepted, RejectedNoImprovement, RejectedRegression { cou
   redundante de 1 bit se optimiza al canónico (14 → 13 compuertas, mismo hash);
   CSE fusiona una subexpresión duplicada; el resultado solo contiene
   AND/OR/NOT.
+- `hermetic_core.rs`: conserva los grupos y las compuertas de señales agrupadas.
