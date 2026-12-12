@@ -252,3 +252,20 @@ fn the_search_agent_leaves_a_task_with_memory_alone() {
     let log = LearningLog::from_toml(&std::fs::read_to_string(&result.log).unwrap()).unwrap();
     assert!(log.steps.is_empty());
 }
+
+/// A training loop leaves thousands of records of one task behind.
+#[test]
+fn a_record_takes_the_number_after_the_last_one() {
+    let data = folder("numbers");
+    let records = data.join("learning/inverter");
+    std::fs::create_dir_all(&records).unwrap();
+    for number in 1..=37 {
+        std::fs::write(records.join(format!("search-{number}.aonclg")), "kept").unwrap();
+    }
+    let result = Coordinator::new(&data)
+        .run(inverter(), &mut SearchAgent::new("search"))
+        .unwrap();
+    assert!(result.log.ends_with("search-38.aonclg"), "{:?}", result.log);
+    let first = std::fs::read_to_string(records.join("search-1.aonclg")).unwrap();
+    assert_eq!(first, "kept");
+}

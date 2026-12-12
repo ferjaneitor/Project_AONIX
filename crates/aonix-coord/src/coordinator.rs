@@ -239,7 +239,27 @@ impl Coordinator {
     /// Writes the record under the next free number.
     fn write_log(&self, log: &LearningLog) -> Result<PathBuf, CoordinatorError> {
         let folder = self.data.join("learning").join(&log.task);
-        for number in 1.. {
+        let taken = |number: u32| {
+            folder
+                .join(format!("{}-{number}.aonclg", log.agent))
+                .exists()
+        };
+        // Numbers are handed out in order, so the first free one is found by
+        // doubling and halving: a training loop leaves thousands behind.
+        let mut free = 1;
+        while taken(free) {
+            free *= 2;
+        }
+        let mut last = free / 2;
+        while last + 1 < free {
+            let middle = last + (free - last) / 2;
+            if taken(middle) {
+                last = middle;
+            } else {
+                free = middle;
+            }
+        }
+        for number in free.. {
             let file = folder.join(format!("{}-{number}.aonclg", log.agent));
             match log.write_new(&file) {
                 Ok(()) => return Ok(file),

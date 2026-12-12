@@ -33,6 +33,13 @@ arquitectura objetivo está en
 | — | Facade | `aonix` | Re-exporta todo; aloja los tests de integración |
 | — | Interfaz | `aonix-cli` | Binario `aonix-cli` |
 
+## Lo que queda fuera: la IA
+
+AONIX no contiene ningún modelo ni dependencia de aprendizaje. La IA es otro
+proyecto que arranca `aonix-cli serve` y habla el
+[protocolo](../formatos/protocolo.md). `aonix-trans-ai` es la traducción (estado,
+acciones, recompensa, registro), no una IA.
+
 ## Dependencias entre crates
 
 Tomado de cada `Cargo.toml`:
@@ -49,7 +56,7 @@ Tomado de cada `Cargo.toml`:
 | `aonix-curriculum` | `aonix-core`, `aonix-sim`, `aonix-validate`, `aonix-verify`, `aonix-eval`, `aonix-memory`, `aonix-trans-human` | `serde`, `toml`, `thiserror` |
 | `aonix-trans-human` | `aonix-core`, `aonix-sim`, `aonix-eval`, `aonix-verify`, `aonix-opt` | — |
 | `aonix-trans-ai` | `aonix-core`, `aonix-sim`, `aonix-validate`, `aonix-verify`, `aonix-eval`, `aonix-trans-human` | `serde`, `toml`, `thiserror` |
-| `aonix-coord` | `aonix-core`, `aonix-validate`, `aonix-verify`, `aonix-eval`, `aonix-opt`, `aonix-memory`, `aonix-curriculum`, `aonix-trans-ai` | `thiserror` |
+| `aonix-coord` | `aonix-core`, `aonix-validate`, `aonix-verify`, `aonix-eval`, `aonix-opt`, `aonix-memory`, `aonix-curriculum`, `aonix-trans-ai` | `serde`, `serde_json`, `thiserror` |
 | `aonix-vis` | `aonix-core`, `aonix-sim` | — |
 | `aonix` (facade) | los 12 anteriores | — |
 | `aonix-viewer` | `aonix` | `wgpu` (solo Vulkan), `winit` |

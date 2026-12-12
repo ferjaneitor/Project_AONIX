@@ -26,6 +26,7 @@ rust-version = "1.89"
 [workspace.dependencies]
 blake3 = "1.5"
 toml = "0.8"
+serde_json = "1.0"
 serde = { version = "1.0", features = ["derive"] }
 thiserror = "1.0"
 aonix-core = { path = "crates/aonix-core" }

@@ -10,3 +10,6 @@ path = "src/main.rs"
 
 [dependencies]
 aonix.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true

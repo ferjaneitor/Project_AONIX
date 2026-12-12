@@ -16,6 +16,7 @@
 //! aonix play         <agent> [--data <folder>] play levels 0-5, one command per line
 //! aonix explain      <file.aoncir> [bits]     say what it computes, or why for one input
 //! aonix run          <task> [--agent search|stdin] [--name <agent>] [--data <folder>]
+//! aonix serve        [--data <folder>]      JSON lines for a program in another project
 //! aonix view         <file.aoncir> <page.html> [--compare <other.aoncir>]
 //! aonix help                                  show this help
 //! ```
@@ -26,7 +27,7 @@ use std::process::ExitCode;
 
 use aonix::agent::Goal;
 use aonix::circuit_model::{Bit, Circuit, InputVector};
-use aonix::coord::{Agent, Coordinator, SearchAgent, StreamAgent, catalog_task};
+use aonix::coord::{Agent, Coordinator, SearchAgent, StreamAgent, catalog_task, serve};
 use aonix::curriculum::{Catalog, Session};
 use aonix::explain::{describe, why};
 use aonix::format::aoncir::{hash_canonical, parse, parse_document, write_document};
@@ -59,6 +60,7 @@ fn run(args: &[String]) -> Result<(), String> {
         Some("play") => cmd_play(args.get(2..).unwrap_or_default()),
         Some("explain") => cmd_explain(args.get(2), args.get(3)),
         Some("run") => cmd_run(args.get(2..).unwrap_or_default()),
+        Some("serve") => cmd_serve(args.get(2..).unwrap_or_default()),
         Some("view") => cmd_view(args.get(2..).unwrap_or_default()),
         Some("help") | Some("--help") | Some("-h") | None => {
             print_usage();
@@ -375,6 +377,22 @@ fn cmd_run(args: &[String]) -> Result<(), String> {
     Ok(())
 }
 
+/// The contract of `docs/formatos/protocolo.md`: nothing else may reach
+/// standard output.
+fn cmd_serve(args: &[String]) -> Result<(), String> {
+    let data = match args {
+        [] => "aonix-data",
+        [flag, data] if flag == "--data" => data.as_str(),
+        _ => return Err("usage: aonix-cli serve [--data <folder>]".into()),
+    };
+    serve(
+        &Coordinator::new(data),
+        std::io::stdin().lock(),
+        std::io::stdout().lock(),
+    )
+    .map_err(|error| error.to_string())
+}
+
 /// Writes the interactive drawing of a circuit, or of two versions.
 fn cmd_view(args: &[String]) -> Result<(), String> {
     const USAGE: &str =
@@ -497,6 +515,7 @@ fn print_usage() {
     println!("  play         <agent> [--data <dir>] play levels 0-5 (default folder: aonix-data)");
     println!("  explain      <file.aoncir> [bits]   say what it computes, or why for one input");
     println!("  run          <task> [--agent search|stdin] [--name <agent>] [--data <dir>]");
+    println!("  serve        [--data <dir>]         JSON lines for a program in another project");
     println!("  view         <file.aoncir> <page.html> [--compare <other.aoncir>]");
     println!("  help                                show this help");
 }

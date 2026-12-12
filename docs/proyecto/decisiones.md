@@ -75,6 +75,7 @@ decisiones de la revisión de 2026-12 (D-1 … D-9) están detalladas en
 | T-65 | 2026-12-12 | Identidad, aniquilación, absorción y constantes se resuelven con una sola regla por tabla de verdad (A.2, ≤ 16 entradas); solo se escriben aparte las reescrituras que crean compuertas (C.2, D.2, D.4) | Menos código y más alcance que una regla por ley; el verificador sigue comparando contra el original | `aonix-opt/src/transform.rs` |
 | T-66 | 2026-12-12 | Un `.aonclg` se reproduce sobre su circuito final: aparece lo que cada línea creó | Dibujar estados a medias pediría una disposición para circuitos incompletos; así se reutiliza la misma escena | `Viewer::replaying` |
 | T-67 | 2026-12-12 | La coherencia de endianness y los espacios de nombres no necesitan código: la convención es única y no hay ninguno registrado. Los avisos de U.2 quedan sin hacer | El parser ya rechaza ambos (fijado con tests); U.2 pide la familia del circuito, que el modelo no declara | `tag_levels.rs` |
+| T-68 | 2026-12-12 | La IA se hace en **otro proyecto**; AONIX no contiene modelos. Se comunican por JSON por líneas en `stdin`/`stdout` (`aonix-cli serve`), con un número de protocolo | Decidido por el usuario (separarlas). El transporte lo propone Claude: sin puertos ni credenciales, desde cualquier lenguaje, y cada repositorio evoluciona por su cuenta | [protocolo](../formatos/protocolo.md), `aonix-coord/src/protocol.rs` |
 
 ### Registro de cambios a la norma (docs/25)
 

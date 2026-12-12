@@ -69,7 +69,7 @@ pub struct EpisodeTask {
 }
 
 /// The answer to one action.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Step {
     pub accepted: bool,
     pub feedback: String,

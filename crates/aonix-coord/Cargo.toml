@@ -18,3 +18,5 @@ aonix-memory.workspace = true
 aonix-curriculum.workspace = true
 aonix-trans-ai.workspace = true
 thiserror.workspace = true
+serde.workspace = true
+serde_json.workspace = true

@@ -30,6 +30,16 @@ especificación por dentro.
 `spec <bits>` es la consulta de caja negra que [16](../traduccion-ia/16-limites-de-visibilidad.md)
 permite: la salida esperada para una entrada.
 
+## La IA de otro proyecto
+
+`serve` (`protocol.rs`, `aonix-cli serve`) atiende el
+[protocolo](../../formatos/protocolo.md): cada episodio es un `Agent` más, cuyas
+líneas llegan por JSON, así que pasa por el mismo ciclo que cualquier otro. Un
+proceso juega muchos episodios seguidos.
+
+El número del `.aonclg` se busca duplicando y bisecando, no probando desde 1: un
+bucle de entrenamiento deja miles de registros por tarea.
+
 ## Concurrencia
 
 La memoria ya promociona con un bloqueo por clave. El progreso de un agente se

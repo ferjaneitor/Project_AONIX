@@ -138,3 +138,34 @@ fn a_task_with_memory_needs_another_agent() {
     let (success, printed) = run(&["sr_latch"], &folder("memory"), "");
     assert!(!success && printed.contains("--agent stdin"), "{printed}");
 }
+
+#[test]
+fn another_program_is_served_json_lines() {
+    let mut child = Command::new(env!("CARGO_BIN_EXE_aonix-cli"))
+        .args(["serve", "--data"])
+        .arg(folder("serve"))
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .unwrap();
+    let script = concat!(
+        r#"{"cmd":"hello"}"#,
+        "\n",
+        r#"{"cmd":"start","task":"inverter","agent":"model"}"#,
+        "\n",
+    );
+    child
+        .stdin
+        .take()
+        .unwrap()
+        .write_all(script.as_bytes())
+        .unwrap();
+    let output = child.wait_with_output().unwrap();
+    assert!(output.status.success());
+    // Nothing but the replies: the other side parses every line.
+    let printed = String::from_utf8(output.stdout).unwrap();
+    let lines: Vec<&str> = printed.lines().collect();
+    assert_eq!(lines.len(), 2, "{printed}");
+    assert!(lines.iter().all(|line| line.starts_with('{')), "{printed}");
+    assert!(lines[0].contains("\"protocol\":1"), "{printed}");
+}

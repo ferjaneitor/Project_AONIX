@@ -4,6 +4,8 @@
 
 mod agent;
 mod coordinator;
+mod protocol;
 
 pub use agent::{Agent, SearchAgent, StreamAgent};
 pub use coordinator::{Coordinator, CoordinatorError, EpisodeResult, Limits, catalog_task};
+pub use protocol::{PROTOCOL, serve};

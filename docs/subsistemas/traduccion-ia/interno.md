@@ -100,8 +100,9 @@ completarse.
 
 ## Fuera de alcance
 
-Protocolo por proceso externo (lo pone el coordinador, Fase 10), modos de
-estudio, rasgos estructurales por estado y marcas de tiempo.
+Modos de estudio, rasgos estructurales por estado y marcas de tiempo. El
+protocolo para otro proceso está en
+[protocolo](../../formatos/protocolo.md) y lo sirve el coordinador.
 
 [04]: ../../formatos/aonclg/04-especificacion.md
 [12]: ../curriculo/12-especificacion-de-tareas.md

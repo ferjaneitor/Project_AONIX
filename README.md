@@ -8,6 +8,8 @@ AONIX es una plataforma determinista, 2D, escalable, verificable y visual donde 
 
 AONIX no es la IA. AONIX es el mundo formal donde la IA aprende.
 
+La IA es **otro proyecto**: aquí no hay ningún modelo. Se conecta con `aonix-cli serve` y el [protocolo](docs/formatos/protocolo.md).
+
 ---
 
 ## Reglas absolutas

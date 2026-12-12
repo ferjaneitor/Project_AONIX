@@ -24,6 +24,10 @@ es una IA ni una herramienta CAD: es el entorno.
 
 > **«La IA propone, pero AONIX determina la verdad técnica.»**
 
+**La IA es otro proyecto** (decidido por el usuario, T-68). Aquí no entra ningún
+modelo, entrenamiento ni dependencia de ML; lo único compartido es el
+[protocolo](docs/formatos/protocolo.md) (`aonix-cli serve`) y los formatos.
+
 Reglas absolutas (nunca se relajan):
 
 - **R1:** el mundo es 2D.
@@ -48,7 +52,7 @@ Reglas absolutas (nunca se relajan):
 
 | | |
 |---|---|
-| Rama de trabajo | `relevo-sesion`: contiene todo |
+| Rama de trabajo | `protocolo-ia`: contiene todo |
 | `master` | `0c529e2` (hecho por el usuario), subido a `origin`; **no tiene** lo de las ramas de abajo |
 | CI | **Verde** en `0c529e2`. Solo corre en `master` y en PRs: las ramas se han verificado en local con los cuatro comandos de §6 |
 | Tests | 396 en verde, 6 omitidos a propósito |
@@ -68,12 +72,13 @@ subidas. Sin PR ni merge porque el usuario no lo ha pedido:
 | `fase-14-optimizador` | Fuzzing del optimizador y de tareas con memoria |
 | `optimizador-profundidad` | F.1 |
 | `optimizador-escala` | Coste cuadrático corregido |
-| `relevo-sesion` | Conteos, README y este archivo |
+| `relevo-sesion` | Conteos, README y relevo |
+| `protocolo-ia` | `aonix-cli serve`: el contrato con el proyecto de la IA |
 
 Para llevarlo todo a `master`:
 
 ```powershell
-git switch master; git merge --ff-only relevo-sesion; git push
+git switch master; git merge --ff-only protocolo-ia; git push
 ```
 
 Las ramas antiguas (`etapa-*`, `etapas-5-a-7`, `fase-7` … `fase-13`,
@@ -96,6 +101,7 @@ locales `refs/snapshots/etapa-5` y `etapa-6`, ya inútiles.
 | 8 | Explicaciones | `aonix-trans-human` | `aonix-cli explain <archivo> [bits]` |
 | 9 | Interfaz para IA (jugadas descritas, tareas con memoria) y registro `.aonclg` | `aonix-trans-ai` | |
 | 10 | Coordinador | `aonix-coord` | `aonix-cli run func2_6`; `run sr_latch --agent stdin` |
+| — | Protocolo para la IA de otro proyecto | `aonix-coord` (`protocol.rs`) | `aonix-cli serve` |
 | 11 | Visor Vulkan (caminos, reproducción) y página HTML | `aonix-vis`, `aonix-viewer` | `aonix-viewer <archivo o .aonclg>`, `aonix-cli view` |
 | 12 | Niveles 6–10 (buses, aritmética, flags, ALU) | en el currículo | `play`, `tasks` |
 | 13 | Tiempo: latches, flip-flops, memoria, CPU mínima | en el currículo y el simulador | `aonix-cli simulate <cpu> 01 11 00 10` |
@@ -129,7 +135,7 @@ No hay nada a medias: el código compila y los tests pasan.
 - **Optimizador:** faltan 12 de 25 ([23](docs/subsistemas/optimizador/23-transformaciones.md)):
   B.5, C.1, C.3, D.1, D.3, E.2, F.2, F.3, G.2, H.2, I.1 (H.1 está deshabilitada a
   propósito). A.2 solo mira hasta 16 entradas.
-- **IA:** modos de estudio; un programa externo solo puede conectarse por `stdin`.
+- **IA:** modos de estudio. La IA en sí es **otro proyecto** y no va aquí.
 - **Visor:** disposiciones a mano, «puentes» en cruces, modos de memoria y
   currículo, otras disposiciones, nivel de detalle para 10⁵ nodos.
 - **Verificación:** propiedades, casos límite por familia
@@ -146,9 +152,10 @@ No hay nada a medias: el código compila y los tests pasan.
 ### 5.4 Por dónde seguiría (recomendación, no decidido)
 
 1. Fusionar en `master` y ver el CI.
-2. Versión y hash por tarea en el `.aonclg`: sin eso, un cambio del catálogo deja
-   registros que ya no se reproducen y no se sabe por qué.
-3. Modos de estudio para agentes.
+2. Empezar el proyecto de la IA en su propio repositorio, a partir de
+   [protocolo.md](docs/formatos/protocolo.md).
+3. Aquí, versión y hash por tarea (en `tasks` y en el `.aonclg`): la IA sabrá si
+   el catálogo cambió entre dos entrenamientos.
 
 ## 6. Entorno y comandos
 
@@ -237,6 +244,8 @@ superior.** `aonix` es la fachada que lo reexporta todo y aloja los tests.
 7. `hash_canonical` identifica el archivo; `hash_form` (sin nombres internos)
    evita guardar dos veces lo mismo.
 8. La visualización observa: no escribe en la memoria ni decide nada.
+9. AONIX no contiene la IA. Lo que otro programa ve es el protocolo: no quitar
+   ni renombrar nada de él sin subir `PROTOCOL`.
 
 ## 9. Formatos y datos en disco
 
@@ -298,7 +307,7 @@ Todos en `crates/aonix/tests/` (la CLI en `crates/aonix-cli/tests/`). Por tema:
 | Quiero saber… | Archivo |
 |---------------|---------|
 | Estado y bitácora | [docs/proyecto/progreso.md](docs/proyecto/progreso.md) |
-| Decisiones (la última es T-67) | [docs/proyecto/decisiones.md](docs/proyecto/decisiones.md) |
+| Decisiones (la última es T-68) | [docs/proyecto/decisiones.md](docs/proyecto/decisiones.md) |
 | Hallazgos (el último es H-32) | [docs/revision/2026-12/02-hallazgos.md](docs/revision/2026-12/02-hallazgos.md) |
 | Fases | [docs/proyecto/11-roadmap.md](docs/proyecto/11-roadmap.md) |
 | Cómo funciona una parte | `docs/subsistemas/<parte>/interno.md` (temporal: [temporal.md](docs/subsistemas/simulador/temporal.md)) |

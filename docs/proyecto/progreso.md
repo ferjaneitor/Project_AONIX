@@ -113,6 +113,13 @@ encadenada, con verificación exhaustiva y este historial por cada cambio**.
 
 ## Bitácora (entradas, más reciente arriba)
 
+### 2026-12-12 — La IA va aparte: protocolo `serve`
+`aonix-cli serve` atiende a otro programa en JSON por líneas, muchos episodios
+por proceso, con lista de tareas y versión del protocolo (T-68). El cliente
+Python del documento se ha ejecutado tal cual; 6 procesos sobre la misma carpeta
+dejaron 600 registros de 600. De paso, el número del registro ya no se busca
+probando desde 1.
+
 ### 2026-12-12 — Optimizador: coste cuadrático corregido
 Las reglas que miran quién lee cada señal recorrían el circuito entero por cada
 operando. Ahora lo indexan una vez por llamada: un circuito de 600 compuertas y
