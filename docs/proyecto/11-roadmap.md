@@ -7,8 +7,8 @@
 >
 > | Sección o regla | Estado | Nota |
 > |-----------------|--------|------|
-> | Fases 1–6 | 🟡 | Implementadas, pero los criterios de las Fases 2, 5 y 6 se validaron con circuitos de 1 bit en lugar de 4 y 8 bits (H-20) |
-> | Fase 7 | ⏸ | En pausa por la revisión estructural |
+> | Fases 1–6 | ✅ | Criterios re-ejecutados a 4 y 8 bits (H-20) |
+> | Fase 7 | ⬜ | La siguiente |
 > | Fases 8–14 | ⬜ | — |
 >
 > ✅ implementado · 🟡 parcial · ❌ el código lo incumple · ⬜ sin implementar · ⏸ en pausa · ⚠️ texto desactualizado

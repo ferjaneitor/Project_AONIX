@@ -169,6 +169,12 @@ Comprobaciones de `finish()`, en este orden:
 
 Consecuencia: todo `Circuit` que existe se puede simular.
 
+### Editar un circuito
+
+`CircuitBuilder::from_circuit(&c)` copia todo (grupos y etiquetas incluidos) y
+permite `redirect(señal, por)`, `remove_gate(id)` y `remove_signal(id)`;
+`finish` vuelve a validar el resultado.
+
 ## 9. Errores (`AonixError`)
 
 Enum único con `thiserror`, `Clone`, `PartialEq`. Grupos de variantes:
@@ -213,6 +219,7 @@ de la compuerta `g`.
 | `levels()` | Profundidad: entradas 0; compuerta = 1 + máximo de sus operandos |
 | `fan_out()` | Cuántas entradas de compuerta y puertos de salida leen cada nodo |
 | `live()` | Si el nodo llega a algún puerto de salida |
+| `cone(raíces)` | De qué nodos dependen las raíces, ellas incluidas |
 | `input_count()`, `node_count()` | Tamaños |
 
 El orden es el de Kahn con la cola de listas ordenada por identificador, así que

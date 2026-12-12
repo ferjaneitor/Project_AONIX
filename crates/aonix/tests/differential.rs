@@ -6,7 +6,9 @@ mod common;
 
 use std::collections::HashMap;
 
-use aonix::circuit_model::{Bit, Circuit, Gate, GateKind, InputVector, SignalReference};
+use aonix::circuit_model::{
+    Bit, Circuit, CircuitBuilder, Gate, GateKind, InputVector, SignalReference,
+};
 use aonix::simulation::{simulate, simulate_batch, simulate_exhaustive};
 use aonix::verify::{ReferenceFunction, Specification, verify};
 use common::{gate_chain, random_circuit};
@@ -149,4 +151,13 @@ fn the_verifier_reports_the_failing_combinations_in_order() {
         .map(|case| number(&case.input))
         .collect();
     assert_eq!(failing, [70, 200]);
+}
+
+#[test]
+fn a_circuit_taken_into_a_builder_comes_out_the_same() {
+    for seed in 0..CIRCUITS {
+        let circuit = random_circuit(seed);
+        let rebuilt = CircuitBuilder::from_circuit(&circuit).finish().unwrap();
+        assert_eq!(rebuilt, circuit, "seed {seed}");
+    }
 }

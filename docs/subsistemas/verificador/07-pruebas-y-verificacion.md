@@ -10,9 +10,9 @@
 > | Exhaustiva (≤ 20 entradas) | ✅ | Coincide con la tabla de umbrales |
 > | Aleatoria reproducible | ✅ | `SplitMix64` con semilla |
 > | Casos límite | 🟡 | Solo los universales; por familia no (docs/22) |
-> | Regresión automática | 🟡 | Solo dentro del proceso; no se persiste |
+> | Regresión automática | ✅ | `run_recorded_suite` la guarda en un archivo |
 > | Propiedades, modular, incremental, por señal semántica, temporal | ⬜ | — |
-> | Umbrales de cobertura aleatoria | ❌ | El optimizador usa 4 096 vectores por encima de 20 entradas, menos de lo exigido (H-10) |
+> | Umbrales de cobertura aleatoria | ✅ | El optimizador usa los mínimos por encima de 20 entradas y lo declara |
 > | Composición de la decisión final | ⬜ | Necesita tareas (suites requeridas, propiedades, regresión contra oficial) |
 > | Matriz por nivel | ⬜ | Necesita currículo |
 >

@@ -28,9 +28,11 @@
 //! chaining is a memory/versioning concern (Phase 4), not a property of the
 //! circuit graph.
 
+use std::collections::BTreeMap;
 use std::fmt::Write as _;
 
 use crate::circuit_model::{Circuit, GateKind, Port, SignalReference};
+use crate::netlist::Netlist;
 
 /// Algorithm prefix of every canonical hash string, per `docs/21`
 /// (`<algorithm>:<hex>`).
@@ -152,6 +154,94 @@ fn signal_reference_name(reference: &SignalReference) -> &str {
         SignalReference::Port(port) => port.as_str(),
         SignalReference::InternalSignal(signal) => signal.as_str(),
     }
+}
+
+/// Hash of the circuit's **shape**: the same for two circuits that differ only
+/// in the names of gates and internal signals. Port names, gate kinds, tags,
+/// groups and the way values are shared all count, so it is not functional
+/// equivalence. Memory uses it to recognise a circuit it already holds;
+/// [`hash_canonical`] identifies the exact file.
+pub fn hash_form(circuit: &Circuit) -> String {
+    let netlist = Netlist::new(circuit);
+    let inputs = netlist.input_count();
+    let label = |text: &str| blake3::hash(text.as_bytes()).to_hex().to_string();
+    let port = |port: &Port| {
+        let mut line = String::new();
+        write_port_line(&mut line, port);
+        line
+    };
+
+    // One name-independent label per node, operands before their readers.
+    let mut labels: Vec<String> = circuit
+        .inputs_in_order()
+        .iter()
+        .map(|input| label(&port(input)))
+        .collect();
+    let mut signal_labels = BTreeMap::new();
+    for (position, gate) in netlist.gates().iter().enumerate() {
+        let id = &netlist.gate_ids()[position];
+        let output = circuit.gate(id).expect("gate of this circuit").output();
+        let signal = circuit.signal(output).expect("a gate output is declared");
+        let mut operands = vec![labels[gate.a].as_str()];
+        if gate.kind != GateKind::Not {
+            operands.push(labels[gate.b].as_str());
+        }
+        operands.sort_unstable();
+        // The number of readers tells apart wirings of otherwise equal twins.
+        let node = label(&format!(
+            "{}|{}|{}|{}|{}",
+            gate_kind_name(gate.kind),
+            signal.semantic_tag.map(|tag| tag.canonical_name()).unwrap_or(""),
+            signal.group.as_ref().map(|group| group.as_str()).unwrap_or(""),
+            netlist.fan_out()[inputs + position],
+            operands.join(",")
+        ));
+        signal_labels.insert(output.as_str(), node.clone());
+        labels.push(node);
+    }
+
+    let mut form = String::from("AONIX-FORM-v1\n");
+    for input in circuit.inputs_in_order() {
+        form.push_str(&port(input));
+    }
+    for (output, &node) in circuit.outputs_in_order().iter().zip(netlist.outputs()) {
+        form.push_str(&port(output));
+        let _ = writeln!(form, "from {}", labels[node]);
+    }
+    let mut gates = labels.split_off(inputs);
+    gates.sort_unstable();
+    let _ = writeln!(form, "gates {}", gates.join(","));
+    // Declared signals no gate produces still count: they are dead signals.
+    let mut idle: Vec<&str> = circuit
+        .signals()
+        .filter(|signal| !signal_labels.contains_key(signal.identifier.as_str()))
+        .map(|signal| signal.semantic_tag.map(|tag| tag.canonical_name()).unwrap_or(""))
+        .collect();
+    idle.sort_unstable();
+    let _ = writeln!(form, "idle {}", idle.join(","));
+    let mut groups: Vec<_> = circuit.semantic_groups().iter().collect();
+    groups.sort_by(|left, right| left.identifier.cmp(&right.identifier));
+    for group in groups {
+        let mut members: Vec<&str> = group
+            .members
+            .iter()
+            .map(|member| match signal_labels.get(member.as_str()) {
+                Some(node) => node.as_str(),
+                None => member.as_str(),
+            })
+            .collect();
+        members.sort_unstable();
+        let _ = writeln!(
+            form,
+            "group {}|{}|{}|{}",
+            group.identifier.as_str(),
+            group.kind.canonical_name(),
+            group.width,
+            members.join(",")
+        );
+    }
+
+    format!("{HASH_ALGORITHM_PREFIX}:{}", label(&form))
 }
 
 #[cfg(test)]

@@ -20,8 +20,6 @@
 //! is a closed enum and re-verification is mandatory.
 
 pub mod error;
-mod rewrite;
-mod equivalence;
 pub mod transform;
 pub mod optimize;
 

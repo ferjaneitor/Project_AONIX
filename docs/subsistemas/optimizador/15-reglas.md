@@ -9,11 +9,11 @@
 > |-----------------|--------|------|
 > | Transformaciones legítimas | 🟡 | A.1, A.3, B.1, E.1 (ver docs/23) |
 > | Transformaciones prohibidas | ✅ | Imposibles por tipos |
-> | Garantía de preservación | 🟡 | Equivalencia contra el original: exhaustiva ≤ 20 entradas, muestreo de 4 096 por encima (H-10) |
+> | Garantía de preservación | 🟡 | Contra el original: exhaustiva ≤ 20 entradas; muestreo declarado por encima |
 > | Pipeline — orden "eliminaciones primero" | ⚠️ | El código aplica A.3, B.1, E.1 y después A.1 |
 > | Pipeline — punto fijo, retroceso ante regresión | ✅ | Tope de 1 000 iteraciones |
 > | Memoria de optimización | 🟡 | Solo `OptReport.log` en memoria del proceso |
-> | Conservación de etiquetas y grupos | 🟡 | Grupos sí; una etiqueta de señal sin grupo puede perderse |
+> | Conservación de etiquetas y grupos | ✅ | — |
 > | Optimización temporal | ⬜ | — |
 >
 > ✅ implementado · 🟡 parcial · ❌ el código lo incumple · ⬜ sin implementar · ⏸ en pausa · ⚠️ texto desactualizado

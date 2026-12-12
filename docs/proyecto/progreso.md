@@ -10,13 +10,13 @@
 
 ## Estado actual (resumen)
 
-- **Fase del roadmap:** Fases 1–6 **implementadas**; los criterios de aceptación de
-  las Fases 2, 5 y 6 se validaron con circuitos de 1 bit y quedan por re-certificar.
-  **Fase 7 en pausa** por la [revisión estructural](../revision/2026-12/00-README.md)
-  (30 hallazgos; los 4 críticos resueltos en las Etapas 1 y 4).
+- **Fase del roadmap:** Fases 1–6 **implementadas** y re-certificadas con sumadores
+  de 4 y 8 bits. La [revisión estructural](../revision/2026-12/00-README.md)
+  (etapas 0–7) está aplicada. **Siguiente: Fase 7 (currículo).** Falta ver el CI
+  en verde: todavía no se ha ejecutado.
 - **Estructura:** **workspace Cargo multi-crate** (9 crates).
 - **Salud (2026-12-11, `rustc 1.89`):** `cargo build`, `cargo test --workspace`
-  (**281 tests** en verde, 3 ignorados), `cargo clippy -D warnings` y
+  (**293 tests** en verde, 3 ignorados), `cargo clippy -D warnings` y
   `cargo doc -D warnings` limpios.
 - **Reglas absolutas:** R2 (solo AND/OR/NOT) blindada por tipos, en el tipo de
   compuerta y en su aridad. R1 (2D) aún no tiene representación geométrica que
@@ -26,7 +26,7 @@
 
 ```bash
 cargo build --workspace
-cargo test  --workspace            # 281 tests, 0 fallos
+cargo test  --workspace            # 293 tests, 0 fallos
 cargo clippy --workspace --all-targets -- -D warnings   # 0 warnings
 RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps   # 0 warnings
 # CLI:
@@ -68,12 +68,12 @@ facade `aonix` mantiene estables las rutas `aonix::circuit_model`, `aonix::forma
 |------|--------|--------|
 | 0 | Fundación documental | ✅ completa |
 | 1 | Núcleo lógico mínimo | ✅ **completa y verificada** |
-| 2 | Validador de acciones + verificador exhaustivo | ✅ completa y verificada (criterio validado con 1 bit; re-certificar en la Etapa 7) |
+| 2 | Validador de acciones + verificador exhaustivo | ✅ completa y verificada (re-certificada a tamaño original el 2026-12-11) |
 | 3 | Evaluador estructural | ✅ **completa y verificada** |
 | 4 | Memoria canónica e histórica | ✅ **completa y verificada** (flat-file) |
-| 5 | Pruebas escalables | ✅ completa y verificada (criterio validado con 1 bit; re-certificar en la Etapa 7) |
-| 6 | Optimizador estructural | ✅ completa y verificada, MVP (criterio validado con 1 bit; re-certificar en la Etapa 7) |
-| 7 | Currículo y tareas (0–5) | ⏸ en pausa hasta cerrar la revisión estructural |
+| 5 | Pruebas escalables | ✅ completa y verificada (re-certificada a tamaño original el 2026-12-11) |
+| 6 | Optimizador estructural | ✅ completa y verificada, MVP (re-certificada a tamaño original el 2026-12-11) |
+| 7 | Currículo y tareas (0–5) | ⏳ **siguiente** |
 | 8 | Traducción humana | ⬜ pendiente |
 | 9 | Traducción para IA | ⬜ pendiente |
 | 10 | Coordinador central | ⬜ pendiente |
@@ -111,6 +111,33 @@ encadenada, con verificación exhaustiva y este historial por cada cambio**.
 ---
 
 ## Bitácora (entradas, más reciente arriba)
+
+### 2026-12-11 — Etapa 7: criterios originales re-ejecutados
+- Fase 2: sumador de 4 bits construido acción por acción y verificado en sus
+  512 entradas. Fase 4: promovido, reemplazado y recuperado. Fase 5: sumador
+  de 8 bits con exhaustiva del submódulo, aleatoria, casos límite y regresión
+  guardada en disco (y además sus 2¹⁷ entradas). Fase 6: sumador redundante de
+  4 bits al canónico.
+- Nuevo: `RegressionSuite::load` / `save` y `run_recorded_suite`.
+- Plan de la revisión cerrado. Quedan: CI sin ejecutar, D-6, D-12, H-19,
+  H-26, H-29 y las recursiones y copias de grafo del validador (H-12, H-14).
+
+### 2026-12-11 — Etapa 6: memoria robusta
+- La promoción se hace con la clave bloqueada (`File::lock`), con `sync_all`
+  antes del `rename`; `historical` solo acepta un hash (H-18).
+- `hash_form`: el mismo circuito con otros nombres es `AlreadyActive` (H-16,
+  D-2).
+- El test de 8 escritores a la vez fallaba antes (un escritor renombraba el
+  temporal de otro) y ahora pasa 100 rondas de 100.
+
+### 2026-12-11 — Etapa 5: optimizador fiel
+- Las transformaciones editan con `CircuitBuilder::from_circuit` y comparan con
+  `aonix_verify::compare_behaviour`; se borraron `rewrite.rs` y
+  `equivalence.rs`.
+- Una oportunidad rechazada ya no tapa las siguientes (H-17); una etiqueta no
+  se pierde al fusionar (docs/24 §U.3); el informe declara si la comparación
+  fue exhaustiva o muestreada (D-1, H-10).
+- Criterio: un sumador redundante de 4 bits vuelve al canónico (mismo hash).
 
 ### 2026-12-11 — Etapa 4: solo lo verificado llega a memoria
 - `certify` devuelve `Verified` (campos privados) solo si pasan **todas** las

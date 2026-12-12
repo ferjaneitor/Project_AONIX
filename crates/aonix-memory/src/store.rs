@@ -1,12 +1,12 @@
 //! Flat-file canonical/historical memory store.
 
-use std::fs;
-use std::io;
+use std::fs::{self, File};
+use std::io::{self, Write as _};
 use std::path::{Path, PathBuf};
 
 use aonix_core::circuit_model::{AonixError, Circuit};
 use aonix_core::format::aoncir::{
-    hash_canonical, parse, parse_document, write_document, CircuitDocument,
+    hash_canonical, hash_form, parse, parse_document, write_document, CircuitDocument,
 };
 use aonix_eval::{evaluate, is_strictly_better, Criterion, DEFAULT_RANKING};
 use aonix_verify::{verify, Specification, Verified, VerifyError};
@@ -84,6 +84,8 @@ pub enum MemoryError {
     /// A key token was empty or contained unsafe characters.
     #[error("invalid memory key: {detail}")]
     InvalidKey { detail: String },
+    #[error("not a canonical hash: {hex:?}")]
+    InvalidHash { hex: String },
     #[error("comparing with the official version: {0}")]
     Verification(#[from] VerifyError),
 }
@@ -131,6 +133,8 @@ impl MemoryStore {
         verified: &Verified,
         ranking: &[Criterion],
     ) -> Result<PromotionOutcome, MemoryError> {
+        // Read, compare and write as one step.
+        let _lock = self.lock(key)?;
         let circuit = verified.circuit();
         let candidate_hash = hash_canonical(circuit);
         let candidate_metrics = evaluate(circuit);
@@ -152,10 +156,9 @@ impl MemoryStore {
         };
         let mut active = parse_document(&active_text)?;
         let active_hash = hash_canonical(&active.circuit);
-        if active_hash == candidate_hash {
-            return Ok(PromotionOutcome::AlreadyActive {
-                hash: candidate_hash,
-            });
+        // The same circuit under other names is the one already held.
+        if hash_form(&active.circuit) == hash_form(circuit) {
+            return Ok(PromotionOutcome::AlreadyActive { hash: active_hash });
         }
         if circuit.inputs_in_order() != active.circuit.inputs_in_order()
             || circuit.outputs_in_order() != active.circuit.outputs_in_order()
@@ -195,6 +198,20 @@ impl MemoryStore {
             new_hash: candidate_hash,
             archived_hash: active_hash,
         })
+    }
+
+    /// Holds the key's lock until dropped: one writer at a time, across threads
+    /// and processes. The operating system releases it if the process dies.
+    fn lock(&self, key: &CircuitKey) -> Result<File, MemoryError> {
+        let directory = self.key_dir(key);
+        fs::create_dir_all(&directory)?;
+        let file = File::options()
+            .create(true)
+            .truncate(false)
+            .write(true)
+            .open(directory.join(".lock"))?;
+        file.lock()?;
+        Ok(file)
     }
 
     fn install(
@@ -245,6 +262,13 @@ impl MemoryStore {
     /// Recovers an archived circuit by its hash-hex, if present (`docs/19`
     /// §"Cualquier versión histórica puede consultarse").
     pub fn historical(&self, key: &CircuitKey, hash_hex: &str) -> Result<Option<Circuit>, MemoryError> {
+        // Only a hash: the argument becomes part of a path.
+        let is_hex = |byte: u8| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte);
+        if hash_hex.len() != 64 || !hash_hex.bytes().all(is_hex) {
+            return Err(MemoryError::InvalidHash {
+                hex: hash_hex.to_string(),
+            });
+        }
         match self.read_optional(&self.history_dir(key).join(format!("{hash_hex}.aoncir")))? {
             Some(text) => Ok(Some(parse(&text)?)),
             None => Ok(None),
@@ -324,8 +348,13 @@ fn write_atomic(path: &Path, content: &str) -> io::Result<()> {
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent)?;
     }
+    // Writers of one key are serialised by its lock, so the name can be fixed.
     let temp = path.with_extension("tmp");
-    fs::write(&temp, content)?;
+    let mut file = File::create(&temp)?;
+    file.write_all(content.as_bytes())?;
+    // On disk before the rename makes it visible.
+    file.sync_all()?;
+    drop(file);
     fs::rename(&temp, path)?;
     Ok(())
 }
@@ -458,6 +487,67 @@ mod tests {
         // Historical recovery without loss.
         let recovered = store.historical(&key, &archived_hex).unwrap().unwrap();
         assert_eq!(hash_canonical(&recovered), hash_canonical(&inverter(3)));
+    }
+
+    /// Many writers at once: one first install, every replaced version
+    /// archived, and the leanest circuit ends up official.
+    #[test]
+    fn concurrent_promotions_keep_one_official_and_a_complete_history() {
+        let candidates: Vec<Verified> = [15, 13, 11, 9, 7, 5, 3, 1]
+            .into_iter()
+            .map(|nots| proof(inverter(nots)))
+            .collect();
+        let key = CircuitKey::simple("inverter").unwrap();
+        for round in 0..100 {
+            let root = temp_root(&format!("race_{round}"));
+            let store = MemoryStore::open(&root);
+            let barrier = std::sync::Barrier::new(candidates.len());
+            let outcomes: Vec<_> = std::thread::scope(|scope| {
+                let writers: Vec<_> = candidates
+                    .iter()
+                    .map(|candidate| {
+                        scope.spawn(|| {
+                            barrier.wait();
+                            store.promote(&key, candidate)
+                        })
+                    })
+                    .collect();
+                writers
+                    .into_iter()
+                    .map(|writer| writer.join().unwrap().unwrap())
+                    .collect()
+            });
+            let count = |wanted: fn(&PromotionOutcome) -> bool| {
+                outcomes.iter().filter(|&outcome| wanted(outcome)).count()
+            };
+            let installed = count(|o| matches!(o, PromotionOutcome::InstalledFirst { .. }));
+            let replaced = count(|o| matches!(o, PromotionOutcome::Replaced { .. }));
+            assert_eq!(installed, 1, "round {round}: {outcomes:?}");
+            assert_eq!(
+                store.history_hexes(&key).unwrap().len(),
+                replaced,
+                "round {round}: {outcomes:?}"
+            );
+            assert_eq!(
+                store.active_hash(&key).unwrap().unwrap(),
+                hash_canonical(&inverter(1)),
+                "round {round}"
+            );
+            let _ = fs::remove_dir_all(root);
+        }
+    }
+
+    #[test]
+    fn a_historical_lookup_only_takes_a_hash() {
+        let store = MemoryStore::open(temp_root("hex"));
+        let key = CircuitKey::simple("inverter").unwrap();
+        for hex in ["../../secret", "abc", &"F".repeat(64)] {
+            assert!(
+                matches!(store.historical(&key, hex), Err(MemoryError::InvalidHash { .. })),
+                "{hex}"
+            );
+        }
+        assert!(store.historical(&key, &"0".repeat(64)).unwrap().is_none());
     }
 
     #[test]

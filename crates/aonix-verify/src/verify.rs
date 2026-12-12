@@ -9,7 +9,8 @@ use aonix_sim::simulation::{
     eval_block, exhaustive_blocks, lane_bits, simulate_batch, MAX_EXHAUSTIVE_INPUT_BITS,
 };
 
-use crate::report::{Decision, FailingCase, VerificationReport, VerifyError};
+use crate::generators::{edge_cases, random};
+use crate::report::{Decision, FailingCase, Guarantee, VerificationReport, VerifyError};
 use crate::spec::{Coverage, Specification, TruthTable};
 
 /// Verifies `circuit` against `spec`, returning a binary [`VerificationReport`].
@@ -32,20 +33,24 @@ pub fn verify(
         Specification::TruthTable(table) => verify_truth_table(circuit, table),
         Specification::ReferenceFunction(function) => {
             check_arity(circuit, function.input_arity(), function.output_arity())?;
-            verify_exhaustively(circuit, |words, lanes| {
-                (0..lanes)
+            verify_exhaustively(circuit, |words, lanes, _| {
+                let expected = (0..lanes)
                     .map(|lane| function.evaluate(&lane_bits(words, lane).collect::<Vec<_>>()))
-                    .collect()
+                    .collect();
+                Some(expected)
             })
         }
         Specification::ReferenceCircuit(reference) => {
             check_arity(circuit, reference.input_count(), reference.output_count())?;
             let reference = Netlist::new(reference);
-            verify_exhaustively(circuit, |words, lanes| {
-                let outputs = eval_block(&reference, words);
-                (0..lanes)
-                    .map(|lane| lane_bits(&outputs, lane).collect())
-                    .collect()
+            verify_exhaustively(circuit, |words, lanes, produced| {
+                let wanted = eval_block(&reference, words);
+                // A block that matches word for word needs no unpacking.
+                (wanted != produced).then(|| {
+                    (0..lanes)
+                        .map(|lane| lane_bits(&wanted, lane).collect())
+                        .collect()
+                })
             })
         }
     }
@@ -149,11 +154,12 @@ fn run_cases(
     Ok(finish(cases_evaluated, failing_cases, coverage))
 }
 
-/// Walks every input combination. `expected_lanes` gives the wanted output of
-/// each meaningful lane of a block.
+/// Walks every input combination. Given a block's input words, its number of
+/// meaningful lanes and what the circuit produced, `expected_lanes` returns the
+/// wanted output of each lane, or `None` if the whole block is right.
 fn verify_exhaustively(
     circuit: &Circuit,
-    expected_lanes: impl Fn(&[u64], usize) -> Vec<Vec<bool>>,
+    expected_lanes: impl Fn(&[u64], usize, &[u64]) -> Option<Vec<Vec<bool>>>,
 ) -> Result<VerificationReport, VerifyError> {
     let input_count = circuit.input_count();
     if input_count > MAX_EXHAUSTIVE_INPUT_BITS {
@@ -167,7 +173,10 @@ fn verify_exhaustively(
     let mut failing_cases = Vec::new();
     for (words, lanes) in exhaustive_blocks(input_count) {
         let outputs = eval_block(&netlist, &words);
-        for (lane, expected) in expected_lanes(&words, lanes).into_iter().enumerate() {
+        let Some(expected) = expected_lanes(&words, lanes, &outputs) else {
+            continue;
+        };
+        for (lane, expected) in expected.into_iter().enumerate() {
             let produced: Vec<bool> = lane_bits(&outputs, lane).collect();
             if produced != expected {
                 failing_cases.push(FailingCase {
@@ -213,6 +222,42 @@ fn finish(
         cases_evaluated,
         failing_cases,
     }
+}
+
+/// Seed of the sample used past the exhaustive limit: the comparison is
+/// reproducible.
+const SAMPLE_SEED: u64 = 0x1234_5678_9ABC_DEF0;
+
+/// Whether `candidate` behaves like `reference`, which must have the same
+/// number of ports: every combination is tried up to
+/// [`MAX_EXHAUSTIVE_INPUT_BITS`] inputs; beyond it, the edge cases and the
+/// random sample of `docs/07` (decision D-1).
+///
+/// Returns what was covered and, if they differ, an input that shows it.
+pub fn compare_behaviour(
+    reference: &Circuit,
+    candidate: &Circuit,
+) -> Result<(Guarantee, Option<Vec<bool>>), VerifyError> {
+    let specification = Specification::ReferenceCircuit(Box::new(reference.clone()));
+    let inputs = reference.input_count();
+    let (guarantee, report) = if inputs <= MAX_EXHAUSTIVE_INPUT_BITS {
+        (Guarantee::Exhaustive, verify(candidate, &specification)?)
+    } else {
+        // Minimum random vectors by width (docs/07 §Umbrales).
+        let sample = match inputs {
+            ..=24 => 10_000,
+            25..=32 => 20_000,
+            _ => 50_000,
+        };
+        let mut vectors = edge_cases(inputs);
+        vectors.extend(random(inputs, sample, SAMPLE_SEED));
+        let guarantee = Guarantee::Sampled {
+            vectors: vectors.len(),
+        };
+        (guarantee, verify_inputs(candidate, &specification, &vectors)?)
+    };
+    let counterexample = report.failing_cases.into_iter().next().map(|case| case.input);
+    Ok((guarantee, counterexample))
 }
 
 /// Proof that a circuit passed a full verification. [`certify`] is the only way

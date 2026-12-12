@@ -141,4 +141,15 @@ Propiedades:
 - Excluye `[meta]` (incluido `predecessor`, decisión T-18) y las secciones
   opacas.
 
-Tests: `crates/aonix/tests/hash.rs` (5) y tests unitarios del módulo.
+Tests: `crates/aonix/tests/hash.rs` (7) y tests unitarios del módulo.
+
+### `hash_form(circuit)`: la forma, sin nombres (D-2)
+
+Igual para dos circuitos que solo difieren en los **nombres de compuertas y
+señales internas**. Cada nodo de la `Netlist` recibe una etiqueta calculada
+de su tipo, etiqueta semántica, grupo, número de lectores y las etiquetas de
+sus operandos (ordenadas); la forma reúne los puertos con sus nombres, de qué
+nodo sale cada uno, el conjunto de compuertas, las señales sin productor y los
+grupos. **No** es equivalencia funcional: dos estructuras distintas que
+calculan lo mismo siguen siendo distintas. La memoria la usa para deduplicar;
+`hash_canonical` sigue identificando el archivo exacto.

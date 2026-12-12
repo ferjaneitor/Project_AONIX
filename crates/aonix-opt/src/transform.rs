@@ -1,17 +1,19 @@
 //! The closed catalog of behaviour-preserving transformations (Phase-6 MVP).
 //!
 //! Each [`Transform`] is a pure detector+rewriter over an immutable
-//! [`Circuit`]: [`Transform::apply_once`] finds **one** opportunity, applies
+//! [`Circuit`]: [`Transform::apply`] takes the `skip`-th opportunity, applies
 //! the algebraically-sound rewrite, and returns the rebuilt circuit (or
 //! `None`). It never decides whether the rewrite is *worth* it — that, and the
 //! mandatory re-verification, is the [`optimize`](crate::optimize()) driver's job.
 
-use std::collections::HashMap;
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 
-use aonix_core::circuit_model::{Circuit, Gate, GateKind, SignalIdentifier, SignalReference};
+use aonix_core::circuit_model::{
+    Circuit, CircuitBuilder, Gate, GateIdentifier, GateKind, SignalIdentifier, SignalReference,
+};
+use aonix_core::netlist::Netlist;
 
 use crate::error::OptError;
-use crate::rewrite::Working;
 
 /// Closed identity of each implemented transformation, mirroring `docs/23`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -38,16 +40,17 @@ impl TransformId {
     }
 }
 
-/// A behaviour-preserving rewrite over a circuit.
+/// A behaviour-preserving rewrite. It only proposes: the driver compares every
+/// candidate with the original before accepting it.
 pub trait Transform {
-    /// The catalog identity of this transformation.
     fn id(&self) -> TransformId;
-    /// Finds one opportunity and returns the rewritten circuit, or `None`.
-    fn apply_once(&self, circuit: &Circuit) -> Result<Option<Circuit>, OptError>;
+
+    /// `circuit` rewritten at the `skip`-th place (from 0) where this transform
+    /// applies, or `None` when there are no more.
+    fn apply(&self, circuit: &Circuit, skip: usize) -> Result<Option<Circuit>, OptError>;
 }
 
-/// The MVP transformations, in the recommended pipeline order (cheap
-/// structural rewrites first, dead-signal cleanup last each round).
+/// The transforms of the MVP, in the order the driver tries them.
 pub fn mvp_transforms() -> Vec<Box<dyn Transform>> {
     vec![
         Box::new(DoubleNegationElimination),
@@ -57,7 +60,42 @@ pub fn mvp_transforms() -> Vec<Box<dyn Transform>> {
     ]
 }
 
-/// A.1 — dead-signal elimination.
+/// Whether `signal` belongs to a semantic group.
+fn is_grouped(circuit: &Circuit, signal: &SignalIdentifier) -> bool {
+    circuit
+        .semantic_groups()
+        .iter()
+        .flat_map(|group| &group.members)
+        .any(|member| member.as_str() == signal.as_str())
+}
+
+/// Whether `removed` may be dropped in favour of `by` without losing meaning: it
+/// belongs to no group (whose member must keep its driver) and its tag, if it
+/// has one, is also on `by` (`docs/24` §U.3).
+fn may_replace(circuit: &Circuit, removed: &SignalIdentifier, by: &SignalReference) -> bool {
+    let tag = circuit.signal(removed).and_then(|signal| signal.semantic_tag);
+    let replacement_tag = match by {
+        SignalReference::Port(port) => circuit
+            .inputs_in_order()
+            .iter()
+            .find(|input| &input.identifier == port)
+            .and_then(|input| input.semantic_tag),
+        SignalReference::InternalSignal(signal) => {
+            circuit.signal(signal).and_then(|signal| signal.semantic_tag)
+        }
+    };
+    !is_grouped(circuit, removed) && (tag.is_none() || tag == replacement_tag)
+}
+
+/// `circuit` without `gate`, with whatever read its output reading `by`.
+fn replace(circuit: &Circuit, gate: &Gate, by: &SignalReference) -> Result<Option<Circuit>, OptError> {
+    let mut builder = CircuitBuilder::from_circuit(circuit);
+    builder.redirect(gate.output(), by);
+    builder.remove_gate(gate.identifier());
+    Ok(Some(builder.finish()?))
+}
+
+/// A.1: removes gates and signals that reach no output and no group.
 pub struct DeadSignalElimination;
 
 impl Transform for DeadSignalElimination {
@@ -65,17 +103,46 @@ impl Transform for DeadSignalElimination {
         TransformId::DeadSignalElimination
     }
 
-    fn apply_once(&self, circuit: &Circuit) -> Result<Option<Circuit>, OptError> {
-        let mut working = Working::from_circuit(circuit);
-        if working.eliminate_dead() {
-            Ok(Some(working.into_circuit()?))
-        } else {
-            Ok(None)
+    fn apply(&self, circuit: &Circuit, skip: usize) -> Result<Option<Circuit>, OptError> {
+        // All the dead parts go at once: there is a single place to apply.
+        if skip > 0 {
+            return Ok(None);
         }
+        let netlist = Netlist::new(circuit);
+        let inputs = netlist.input_count();
+        let driver = |id: &GateIdentifier| circuit.gate(id).expect("gate of this circuit").output();
+        let grouped_nodes = netlist
+            .gate_ids()
+            .iter()
+            .enumerate()
+            .filter(|(_, id)| is_grouped(circuit, driver(id)))
+            .map(|(position, _)| inputs + position);
+        let live = netlist.cone(netlist.outputs().iter().copied().chain(grouped_nodes));
+
+        let mut builder = CircuitBuilder::from_circuit(circuit);
+        let mut driven = BTreeSet::new();
+        for (position, id) in netlist.gate_ids().iter().enumerate() {
+            if live[inputs + position] {
+                driven.insert(driver(id));
+            } else {
+                builder.remove_gate(id);
+            }
+        }
+        let mut removed = driven.len() < circuit.gate_count();
+        for signal in circuit.signals() {
+            if !driven.contains(&signal.identifier) && !is_grouped(circuit, &signal.identifier) {
+                builder.remove_signal(&signal.identifier);
+                removed = true;
+            }
+        }
+        if !removed {
+            return Ok(None);
+        }
+        Ok(Some(builder.finish()?))
     }
 }
 
-/// A.3 — `NOT(NOT(x)) → x`.
+/// A.3: `NOT(NOT x)` becomes `x`.
 pub struct DoubleNegationElimination;
 
 impl Transform for DoubleNegationElimination {
@@ -83,44 +150,31 @@ impl Transform for DoubleNegationElimination {
         TransformId::DoubleNegationElimination
     }
 
-    fn apply_once(&self, circuit: &Circuit) -> Result<Option<Circuit>, OptError> {
-        let mut working = Working::from_circuit(circuit);
-        let opportunity = {
-            let producers = working.producers();
-            let mut found = None;
-            for outer in working.gates() {
-                if outer.kind() != GateKind::Not
-                    || working.is_grouped(outer.output().as_str())
-                {
-                    continue;
-                }
-                if let SignalReference::InternalSignal(inner_signal) = &outer.inputs()[0]
-                    && let Some(inner) = producers.get(inner_signal.as_str())
+    fn apply(&self, circuit: &Circuit, skip: usize) -> Result<Option<Circuit>, OptError> {
+        let producers: BTreeMap<&SignalIdentifier, &Gate> =
+            circuit.gates().map(|gate| (gate.output(), gate)).collect();
+        let opportunity = circuit
+            .gates()
+            .filter_map(|outer| {
+                let SignalReference::InternalSignal(inner_signal) = &outer.inputs()[0] else {
+                    return None;
+                };
+                let inner = producers.get(inner_signal)?;
+                let source = &inner.inputs()[0];
+                (outer.kind() == GateKind::Not
                     && inner.kind() == GateKind::Not
-                {
-                    // outer == NOT(NOT(x)); its output is equivalent to x.
-                    found = Some((
-                        outer.output().as_str().to_string(),
-                        inner.inputs()[0].clone(),
-                        outer.identifier().as_str().to_string(),
-                    ));
-                    break;
-                }
-            }
-            found
-        };
+                    && may_replace(circuit, outer.output(), source))
+                .then_some((outer, source))
+            })
+            .nth(skip);
         match opportunity {
-            Some((output_id, x_reference, gate_id)) => {
-                working.redirect(&output_id, &x_reference);
-                working.remove_gate(&gate_id);
-                Ok(Some(working.into_circuit()?))
-            }
+            Some((outer, source)) => replace(circuit, outer, source),
             None => Ok(None),
         }
     }
 }
 
-/// B.1 — `AND(x, x) → x`, `OR(x, x) → x`.
+/// B.1: `AND(x, x)` and `OR(x, x)` become `x`.
 pub struct Idempotence;
 
 impl Transform for Idempotence {
@@ -128,40 +182,23 @@ impl Transform for Idempotence {
         TransformId::Idempotence
     }
 
-    fn apply_once(&self, circuit: &Circuit) -> Result<Option<Circuit>, OptError> {
-        let mut working = Working::from_circuit(circuit);
-        let opportunity = {
-            let mut found = None;
-            for gate in working.gates() {
-                if matches!(gate.kind(), GateKind::And | GateKind::Or)
-                    && gate.inputs().len() == 2
+    fn apply(&self, circuit: &Circuit, skip: usize) -> Result<Option<Circuit>, OptError> {
+        let opportunity = circuit
+            .gates()
+            .filter(|gate| {
+                matches!(gate.kind(), GateKind::And | GateKind::Or)
                     && gate.inputs()[0] == gate.inputs()[1]
-                    && !working.is_grouped(gate.output().as_str())
-                {
-                    found = Some((
-                        gate.output().as_str().to_string(),
-                        gate.inputs()[0].clone(),
-                        gate.identifier().as_str().to_string(),
-                    ));
-                    break;
-                }
-            }
-            found
-        };
+                    && may_replace(circuit, gate.output(), &gate.inputs()[0])
+            })
+            .nth(skip);
         match opportunity {
-            Some((output_id, input_reference, gate_id)) => {
-                working.redirect(&output_id, &input_reference);
-                working.remove_gate(&gate_id);
-                Ok(Some(working.into_circuit()?))
-            }
+            Some(gate) => replace(circuit, gate, &gate.inputs()[0]),
             None => Ok(None),
         }
     }
 }
 
-/// E.1 — common subexpression elimination: two gates with the same kind and
-/// the same inputs (commutatively, for AND/OR) compute the same value, so the
-/// later one is redirected to the earlier one and removed.
+/// E.1: two gates of the same kind over the same operands become one.
 pub struct CommonSubexpressionElimination;
 
 impl Transform for CommonSubexpressionElimination {
@@ -169,37 +206,24 @@ impl Transform for CommonSubexpressionElimination {
         TransformId::CommonSubexpressionElimination
     }
 
-    fn apply_once(&self, circuit: &Circuit) -> Result<Option<Circuit>, OptError> {
-        let mut working = Working::from_circuit(circuit);
-        let opportunity = {
-            let mut seen: HashMap<(GateKind, Vec<String>), String> = HashMap::new();
-            let mut found = None;
-            for gate in working.gates() {
+    fn apply(&self, circuit: &Circuit, skip: usize) -> Result<Option<Circuit>, OptError> {
+        let mut first_seen: HashMap<(GateKind, Vec<String>), &SignalIdentifier> = HashMap::new();
+        let opportunity = circuit
+            .gates()
+            .filter_map(|gate| {
                 let key = (gate.kind(), normalized_inputs(gate));
-                if let Some(keeper_output) = seen.get(&key) {
-                    // shortcut: only the later duplicate is removed, so a grouped one
-                    // is kept even if the earlier twin could go instead.
-                    if working.is_grouped(gate.output().as_str()) {
-                        continue;
-                    }
-                    found = Some((
-                        gate.output().as_str().to_string(),
-                        keeper_output.clone(),
-                        gate.identifier().as_str().to_string(),
-                    ));
-                    break;
-                }
-                seen.insert(key, gate.output().as_str().to_string());
-            }
-            found
-        };
+                let Some(&keeper) = first_seen.get(&key) else {
+                    first_seen.insert(key, gate.output());
+                    return None;
+                };
+                let by = SignalReference::InternalSignal(keeper.clone());
+                // shortcut: only the later twin is removed, so one that must
+                // stay is kept even if the earlier one could go instead.
+                may_replace(circuit, gate.output(), &by).then_some((gate, by))
+            })
+            .nth(skip);
         match opportunity {
-            Some((duplicate_output, keeper_output, duplicate_gate_id)) => {
-                let to = SignalReference::InternalSignal(SignalIdentifier::new(keeper_output)?);
-                working.redirect(&duplicate_output, &to);
-                working.remove_gate(&duplicate_gate_id);
-                Ok(Some(working.into_circuit()?))
-            }
+            Some((gate, by)) => replace(circuit, gate, &by),
             None => Ok(None),
         }
     }

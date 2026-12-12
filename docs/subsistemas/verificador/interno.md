@@ -75,6 +75,12 @@ clave de memoria. Por eso la memoria compara además con la versión oficial.
 Nada con más de 20 entradas puede certificarse hoy (el muestreo de docs/07 no
 cuenta como cobertura completa).
 
+## 5 bis. `compare_behaviour`
+
+`compare_behaviour(referencia, candidato) -> (Guarantee, Option<contraejemplo>)`:
+todas las entradas hasta 20; por encima, casos límite y muestra de docs/07 con
+semilla fija, declarada como `Sampled { vectors }`. La usa el optimizador.
+
 ## 6. Tests
 
 - Unitarios: 8 (`spec.rs` 5, `generators.rs` 3).

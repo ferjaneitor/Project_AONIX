@@ -134,6 +134,53 @@ impl CircuitBuilder {
         Self::default()
     }
 
+    /// A builder holding everything `circuit` holds, to edit it. Nothing is
+    /// trusted: [`CircuitBuilder::finish`] checks the result again.
+    pub fn from_circuit(circuit: &Circuit) -> Self {
+        let all_identifiers = circuit
+            .inputs_in_order
+            .iter()
+            .chain(&circuit.outputs_in_order)
+            .map(|port| port.identifier.as_str().to_string())
+            .chain(circuit.signals.keys().map(|id| id.as_str().to_string()))
+            .chain(circuit.gates.keys().map(|id| id.as_str().to_string()))
+            .collect();
+        Self {
+            inputs_in_order: circuit.inputs_in_order.clone(),
+            outputs_in_order: circuit.outputs_in_order.clone(),
+            signals: circuit.signals.clone(),
+            gates: circuit.gates.clone(),
+            output_assignments: circuit.output_assignments.clone(),
+            semantic_groups: circuit.semantic_groups.clone(),
+            all_identifiers,
+        }
+    }
+
+    /// Makes every gate input and output port that reads `signal` read `by`.
+    pub fn redirect(&mut self, signal: &SignalIdentifier, by: &SignalReference) {
+        let reads_signal = |reference: &SignalReference| matches!(reference, SignalReference::InternalSignal(read) if read == signal);
+        let gate_inputs = self.gates.values_mut().flat_map(|gate| gate.inputs_mut());
+        for reference in gate_inputs.chain(self.output_assignments.values_mut()) {
+            if reads_signal(reference) {
+                *reference = by.clone();
+            }
+        }
+    }
+
+    /// Removes a gate. Its output signal stays declared.
+    pub fn remove_gate(&mut self, identifier: &GateIdentifier) {
+        if self.gates.remove(identifier).is_some() {
+            self.all_identifiers.remove(identifier.as_str());
+        }
+    }
+
+    /// Removes a signal declaration.
+    pub fn remove_signal(&mut self, identifier: &SignalIdentifier) {
+        if self.signals.remove(identifier).is_some() {
+            self.all_identifiers.remove(identifier.as_str());
+        }
+    }
+
     /// Registers an input port. The port must have [`PortRole::Input`].
     /// Input ports are appended in order; that order is the contract of
     /// the future [`super::InputVector`].

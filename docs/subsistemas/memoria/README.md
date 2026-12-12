@@ -33,7 +33,8 @@ las reglas absolutas.
 | Una sola versión oficial activa por (circuito, parámetros) | ✅ |
 | Las anteriores no se borran | ✅ |
 | Reemplazo solo por mejora estricta; empate gana el titular | ✅ |
-| Promoción atómica | 🟡 el reemplazo del archivo sí; el conjunto leer-comparar-escribir no — H-18 |
+| Promoción atómica | ✅ con bloqueo por clave, `fsync` y `rename` |
+| El mismo circuito con otros nombres no se guarda dos veces | ✅ |
 | Solo se promueve lo verificado, con la misma interfaz y función | ✅ |
 | Se conservan los metadatos (`predecessor`, `status`…) | ✅ |
 | El oficial activo no tiene señales muertas | ✅ |

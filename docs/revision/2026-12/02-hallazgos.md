@@ -26,15 +26,15 @@ código).
 | H-07 | S2 | Leído | Grupos semánticos validados solo desde TOML | ✅ Etapa 1 |
 | H-08 | S2 | Comprobado | Una tabla de verdad parcial da PASA | ✅ Etapa 4 |
 | H-09 | S2 | Leído | La especificación no es serializable | 🟡 Etapa 4: circuito de referencia; resto en la Fase 7 |
-| H-10 | S2 | Leído | Equivalencia del optimizador muestreada sobre 16 entradas, por debajo de docs/07 | Etapa 5 (límite 20 desde la Etapa 2) |
+| H-10 | S2 | Leído | Equivalencia del optimizador muestreada sobre 16 entradas, por debajo de docs/07 | ✅ Etapa 5 |
 | H-11 | S2 | Leído | Ranking por defecto distinto de la norma | ✅ Etapa 4 |
-| H-12 | S3 | Leído | Lógica de grafo implementada cinco veces | ✅ Etapa 2 en simulador y evaluador; quedan optimizador (Etapa 5) y validador |
+| H-12 | S3 | Leído | Lógica de grafo implementada cinco veces | ✅ Etapas 2 y 5; queda el validador |
 | H-13 | S3 | Comprobado | Rendimiento: 11,8 s para 20 entradas | ✅ Etapa 2 |
 | H-14 | S3 | Comprobado | Recursión sin límite | Validador (builder ✅ Etapa 1, evaluador ✅ Etapa 2) |
 | H-15 | S3 | Leído | Constantes y PRNG duplicados | ✅ Etapa 2 |
-| H-16 | S3 | Comprobado | El hash depende de los nombres internos | Etapa 6 (D-2) |
-| H-17 | S3 | Leído | El optimizador se atasca con la primera oportunidad | Etapa 5 |
-| H-18 | S3 | Leído | Memoria sin bloqueo, temporal fijo, sin fsync | Etapa 6 |
+| H-16 | S3 | Comprobado | El hash depende de los nombres internos | ✅ Etapa 6 |
+| H-17 | S3 | Leído | El optimizador se atasca con la primera oportunidad | ✅ Etapa 5 |
+| H-18 | S3 | Leído | Memoria sin bloqueo, temporal fijo, sin fsync | ✅ Etapa 6 |
 | H-19 | S3 | Leído | No hay lista explícita de acciones legales | Fase 9 (fuera del plan) |
 | H-20 | S4 | Leído | Documentación desalineada | ✅ Etapa 0 (salvo el mapeo de docs/02, anotado en su bloque de estado) |
 | H-21 | S4 | Leído | Sin CI | ✅ Etapa 0 (falta la primera ejecución) |
@@ -129,6 +129,8 @@ compuerta de una señal agrupada. Queda (leído, para la Etapa 5): una señal co
 etiqueta y sin grupo puede desaparecer al fusionarse con otra sin etiqueta
 (docs/24 §U.3).
 
+La pérdida de etiquetas quedó cerrada en la Etapa 5.
+
 ### H-06. `[meta]` se pierde en todo el pipeline
 `Circuit` no transporta `[meta]`; `write()` emite placeholders fijos
 (`write.rs:62`: `name = "unnamed_circuit"`, `level = 0`). Como la memoria
@@ -201,6 +203,9 @@ probabilística. Además 4 096 vectores **incumplen** los mínimos de `docs/07`
 **En parte (Etapa 2):** la comprobación es exhaustiva hasta 20 entradas. Por
 encima sigue muestreando 4 096 vectores sin declararlo.
 
+**Resuelto (Etapa 5):** muestra con los mínimos de docs/07 y declarada en el
+informe (`Guarantee::Sampled`).
+
 ### H-11. El ranking por defecto contradice la norma
 `compare.rs:32`: `GateCount, Depth, DeadSignals, Reuse`.
 `docs/13` §28 y `docs/19`: `gate_count, depth, dead_signals, fan_out_max, …`.
@@ -231,6 +236,8 @@ Cada copia es una oportunidad de divergencia (H-02 aparece en cuatro de ellas).
 equivalencia usan `Netlist`. Quedan las copias de `aonix-opt/src/rewrite.rs`
 (Etapa 5) y `aonix-validate/src/state.rs`; la del builder es necesaria, porque
 se ejecuta antes de que exista un `Circuit`.
+
+La copia del optimizador desapareció en la Etapa 5.
 
 ### H-13. Rendimiento: el simulador no escala a lo que promete el roadmap
 `simulate` (`evaluation.rs:54`) recalcula el orden topológico y construye
@@ -288,12 +295,18 @@ será prácticamente nula.
 promoverlo sobre el original no da `AlreadyActive` sino `RejectedNotBetter`
 (empate de métricas) y se guarda como copia en `experimental/`.
 
+**Resuelto (Etapa 6):** la memoria deduplica por `hash_form`; el hash
+canónico no cambia.
+
 ### H-17. El optimizador se atasca con la primera oportunidad
 Cada transformación devuelve solo la primera oportunidad que encuentra. Si esa
 se rechaza (no mejora), en la siguiente iteración vuelve a encontrar la misma y
 las demás oportunidades de esa transformación nunca se prueban. Hoy no se nota
 porque las 4 transformaciones siempre reducen compuertas; con De Morgan o
 reasociación (catálogo de `docs/23`) sí. **Leído.**
+
+**Resuelto (Etapa 5):** `apply(circuito, omitir)` y el bucle prueba cada
+oportunidad.
 
 ### H-18. Memoria: concurrencia y durabilidad
 - Leer-comparar-escribir no es atómico como conjunto: dos `promote`
@@ -303,6 +316,10 @@ reasociación (catálogo de `docs/23`) sí. **Leído.**
 - Sin `fsync` antes del `rename`.
 - `historical(key, hash_hex)` no valida `hash_hex` (rutas tipo `../`). Hoy no
   lo expone la CLI.
+
+**Resuelto (Etapa 6):** bloqueo por clave, `sync_all` antes del `rename` y
+validación del hash que se usa como ruta. No se sincroniza el directorio (no
+es posible en Windows).
 
 ### H-19. El validador de acciones no da "la lista explícita"
 `legal_action_kinds` (`state.rs:302`) devuelve tipos (`CreateGate`, …), no
@@ -323,6 +340,8 @@ elegirá. Además no existe acción para reasignar una salida ni para deshacer.
 - `docs/11` sigue diciendo "Fase 0 en curso" y lista decisiones "a negociar
   antes de Fase 1" ya tomadas.
 - `docs/02` propone 14 crates; el workspace real tiene otra partición.
+
+**Cerrado (Etapa 7):** los criterios se re-ejecutaron a 4 y 8 bits.
 
 ### H-21. Sin CI
 Las afirmaciones "clippy y doc sin warnings" dependen de que alguien lo

@@ -11,4 +11,6 @@ pub enum OptError {
     /// A circuit reconstruction or simulation returned a model error.
     #[error("optimizer internal model error: {0}")]
     Internal(#[from] aonix_core::circuit_model::AonixError),
+    #[error("optimizer could not compare a candidate: {0}")]
+    Verification(#[from] aonix_verify::VerifyError),
 }

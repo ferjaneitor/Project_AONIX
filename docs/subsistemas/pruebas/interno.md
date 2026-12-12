@@ -55,6 +55,15 @@ fallaron: `record`, `record_failures(&SuiteReport)`, `cases`, `contains`,
 `len`. Para que un caso "reaparezca" hay que pasar `suite.cases()` como
 `SuiteConfig::regression` en la siguiente ejecución. **No se guarda en disco.**
 
+### En disco
+
+`RegressionSuite::load(archivo)` / `save(archivo)`: un vector de `0`/`1` por
+línea; sin archivo no hay casos. `save` escribe un temporal y renombra.
+`run_recorded_suite(circuit, spec, config, archivo)` carga los casos, los
+añade a la suite, apunta los fallos nuevos y guarda: un caso que falló una
+vez vuelve en todas las ejecuciones siguientes. Sin bloqueo: dos ejecuciones
+que compartan archivo no deben solaparse.
+
 ## 5. Tests
 
 - Unitarios: 3 (`generators.rs`); los 2 del PRNG están en `aonix-sim`.

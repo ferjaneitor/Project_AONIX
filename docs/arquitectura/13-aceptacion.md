@@ -23,7 +23,7 @@
 > | 27 (sin regresión contra oficial activo) | ✅ | Debe computar lo mismo en todas las entradas |
 > | 28 (mejora estricta por `ranking_order`) | 🟡 | Mejora estricta y ranking por defecto de la norma; no hay tareas que declaren el suyo |
 > | 29 (re-verificación tras optimizar) | 🟡 | El optimizador comprueba equivalencia con el original; la memoria no re-verifica |
-> | 30 (reemplazo atómico) | 🟡 | Rename atómico; sin bloqueo ni fsync (H-18) |
+> | 30 (reemplazo atómico) | ✅ | Bloqueo por clave, `sync_all` y `rename` |
 > | 31 (primera versión: basta puertas 1 y 2) | 🟡 | Verificada y sin señales muertas; no hay tarea que fije su especificación |
 >
 > ✅ implementado · 🟡 parcial · ❌ el código lo incumple · ⬜ sin implementar · ⏸ en pausa · ⚠️ texto desactualizado

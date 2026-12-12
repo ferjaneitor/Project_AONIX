@@ -243,3 +243,20 @@ fn a_hand_edited_memory_file_is_reported() {
     ));
     let _ = std::fs::remove_dir_all(&root);
 }
+
+#[test]
+fn the_same_circuit_under_other_names_is_not_stored_twice() {
+    let (root, store, key) = empty_store("renamed");
+    store.promote(&key, &certified(&full_adder())).unwrap();
+
+    let renamed = full_adder()
+        .replace("hash_canonical", "# hash_canonical")
+        .replace("\"operand_a_negated\"", "\"first_inverse\"");
+    let outcome = store.promote(&key, &certified(&renamed)).unwrap();
+    assert!(
+        matches!(outcome, PromotionOutcome::AlreadyActive { .. }),
+        "{outcome:?}"
+    );
+    assert!(store.experimental_hexes(&key).unwrap().is_empty());
+    let _ = std::fs::remove_dir_all(&root);
+}

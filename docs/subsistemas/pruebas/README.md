@@ -26,7 +26,7 @@ el verificador decide."
 | Aleatoria reproducible con semilla | ✅ `SplitMix64` |
 | Casos límite genéricos (todo-0, todo-1, un bit, alternados) | ✅ |
 | Casos límite **por familia** (docs/22) | ⬜ |
-| Regresión que reaparece en futuras ejecuciones | 🟡 solo dentro del mismo proceso; no se persiste |
+| Regresión que reaparece en futuras ejecuciones | ✅ `run_recorded_suite` la guarda en un archivo |
 | Exhaustiva **y** aleatoria combinadas | 🟡 la aleatoria solo se usa si la exhaustiva no es posible |
 | Matriz por nivel (docs/07) | ⬜ necesita el currículo |
 

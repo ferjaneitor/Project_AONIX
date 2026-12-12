@@ -135,6 +135,8 @@ verificar; los tests rojos están verdes.
 
 ## Etapa 5 — Optimizador fiel (M) · H-05, H-10, H-17
 
+**Estado (2026-12-11):** completa.
+
 1. (Los grupos ya se conservan desde la Etapa 1; queda la etiqueta de señales
    sin grupo, docs/24 §U.3.) Tests rojos: una
    transformación cuya primera oportunidad se rechaza prueba la siguiente.
@@ -148,6 +150,9 @@ conserva grupos; el reporte dice `Exhaustive`.
 
 ## Etapa 6 — Memoria robusta e identidad funcional (M) · H-16, H-18
 
+**Estado (2026-12-11):** completa. El temporal conserva un nombre fijo: el
+bloqueo por clave ya serializa a los escritores (T-34).
+
 1. Bloqueo por clave, temporal único, `fsync`, validación de `hash_hex`.
 2. Test de concurrencia: N hilos promoviendo a la vez → histórico completo,
    un único activo.
@@ -158,6 +163,9 @@ conserva grupos; el reporte dice `Exhaustive`.
 **Hecho cuando:** el test de concurrencia pasa 100 de 100 ejecuciones.
 
 ## Etapa 7 — Re-certificación (S)
+
+**Estado (2026-12-11):** completa (`recertification.rs` y
+`optimizer_fidelity.rs`). Faltaba persistir la regresión: se añadió.
 
 Re-ejecutar los criterios **originales** del roadmap:
 

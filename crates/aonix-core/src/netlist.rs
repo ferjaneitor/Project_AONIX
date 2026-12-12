@@ -118,28 +118,37 @@ impl Netlist {
                 fan_out[gate.b] += 1;
             }
         }
-        let mut live = vec![false; levels.len()];
         for &output in &outputs {
             fan_out[output] += 1;
-            live[output] = true;
-        }
-        // Readers come after what they read, so one backward pass is enough.
-        for (position, gate) in gates.iter().enumerate().rev() {
-            if live[input_count + position] {
-                live[gate.a] = true;
-                live[gate.b] = true;
-            }
         }
 
-        Self {
+        let mut netlist = Self {
             input_count,
             gates,
             gate_ids,
             outputs,
             levels,
             fan_out,
-            live,
+            live: Vec::new(),
+        };
+        netlist.live = netlist.cone(netlist.outputs.iter().copied());
+        netlist
+    }
+
+    /// Which nodes the `roots` depend on, the roots included.
+    pub fn cone(&self, roots: impl IntoIterator<Item = usize>) -> Vec<bool> {
+        let mut inside = vec![false; self.node_count()];
+        for root in roots {
+            inside[root] = true;
         }
+        // Readers come after what they read, so one backward pass is enough.
+        for (position, gate) in self.gates.iter().enumerate().rev() {
+            if inside[self.input_count + position] {
+                inside[gate.a] = true;
+                inside[gate.b] = true;
+            }
+        }
+        inside
     }
 
     pub fn input_count(&self) -> usize {

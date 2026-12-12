@@ -51,7 +51,7 @@ En este orden:
 |------|----------|-----------|-------------|
 | 1. Sin señales muertas (docs/13 regla 26) | | `RejectedDeadSignals` | en `experimental/` |
 | 2. No hay activo → se instala | | `InstalledFirst` | en `active` |
-| 3. Hash distinto del activo | | `AlreadyActive` | no |
+| 3. Forma distinta de la del activo (`hash_form`) | | `AlreadyActive` | no |
 | 4. Mismos puertos (orden, nombres, etiquetas, grupos, `bit_position`) | | `RejectedInterfaceMismatch` | no |
 | 5. Misma función que el activo (todas las entradas; regla 27) | | `RejectedRegression { failing_input }` | no |
 | 6. Estrictamente mejor según el ranking | | `RejectedNotBetter` | en `experimental/` |
@@ -61,9 +61,13 @@ En este orden:
 Hoy nada comprueba que sea la que la clave promete; eso lo hará el catálogo de
 tareas (Fase 7).
 
-Escritura atómica (`write_atomic`): crea directorios, escribe `<archivo>.tmp` y
-`rename` sobre el destino. Sin `fsync`, con nombre de temporal fijo y sin
-bloqueo entre procesos (H-18, Etapa 6). `write_if_absent` no sobrescribe nunca.
+Toda la promoción (leer, comparar, escribir) ocurre con la clave **bloqueada**:
+`File::lock` sobre `<clave>/.lock`, válido entre hilos y procesos y liberado
+por el sistema si el proceso muere.
+
+Escritura atómica (`write_atomic`): escribe `<archivo>.tmp`, `sync_all` y
+`rename` sobre el destino. El nombre del temporal puede ser fijo porque el
+bloqueo serializa a los escritores. `write_if_absent` no sobrescribe nunca.
 
 ## 4. Lectura
 
@@ -72,7 +76,7 @@ bloqueo entre procesos (H-18, Etapa 6). `write_if_absent` no sobrescribe nunca.
 | `active(key)` | `Option<Circuit>` |
 | `active_hash(key)` | `Option<String>` (recalculado al leer) |
 | `history_hexes(key)`, `experimental_hexes(key)` | Hexes ordenados de los `.aoncir` del directorio |
-| `historical(key, hex)` | `Option<Circuit>` (no valida `hex`) |
+| `historical(key, hex)` | `Option<Circuit>`; `hex` debe ser 64 hexadecimales en minúsculas |
 | `list()` | Todas las `CircuitKey`, ordenadas |
 
 ## 5. Errores
@@ -82,14 +86,16 @@ pub enum MemoryError {
     Io(io::Error),
     Parse(AonixError),          // un archivo guardado ya no se puede leer
     InvalidKey { detail: String },
+    InvalidHash { hex: String },
     Verification(VerifyError),  // al comparar con la versión oficial
 }
 ```
 
 ## 6. Tests
 
-- Unitarios: 6 (con directorios temporales).
+- Unitarios: 8 (con directorios temporales), entre ellos 8 escritores a la vez
+  durante 100 rondas.
 - Doctest `compile_fail`: un `Circuit` sin verificar no se puede promover.
-- Integración: `crates/aonix/tests/phase4_memory.rs` (6): ciclo completo;
+- Integración: `crates/aonix/tests/phase4_memory.rs` (7): ciclo completo;
   interfaz distinta; función distinta; señales muertas; meta y linaje
-  conservados; archivo alterado.
+  conservados; archivo alterado; mismo circuito con otros nombres.

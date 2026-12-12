@@ -12,7 +12,7 @@
 > | Regla 5 (entrada = puerto o salida de otro nodo) | ✅ | `UndrivenSignal` |
 > | Regla 7 (DAG) | ✅ | — |
 > | Regla 8 (sin muertas en oficial activo) | ✅ | — |
-> | Hash canónico | ✅ | `blake3:`; depende de nombres internos (H-16) |
+> | Hash canónico | ✅ | `blake3:`; la memoria deduplica además por forma |
 > | Operativa 1 (un oficial activo, pasa el verificador) | ✅ | — |
 > | Operativa 2 (`predecessor`) | ✅ | La memoria lo escribe |
 > | Operativas 3–4 | ✅ | Histórico append-only, reemplazo atómico |

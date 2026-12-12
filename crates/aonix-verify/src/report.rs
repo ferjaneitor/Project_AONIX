@@ -50,6 +50,15 @@ impl VerificationReport {
 /// are distinct from a `Fail` decision: the spec does not match the
 /// circuit's interface, or the input space is too large for exhaustive
 /// verification.
+/// How much of the input space a behavioural comparison covered.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Guarantee {
+    /// Every input combination was compared: the behaviour is the same.
+    Exhaustive,
+    /// Only some inputs were compared (decision D-1).
+    Sampled { vectors: usize },
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Error)]
 pub enum VerifyError {
     /// The circuit's input-port count differs from the specification's.

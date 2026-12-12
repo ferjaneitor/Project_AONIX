@@ -39,6 +39,11 @@ decisiones de la revisión de 2026-12 (D-1 … D-9) están detalladas en
 | T-29 | 2026-12-11 | Un reemplazo debe computar lo mismo que la versión oficial en todas las entradas; la primera versión define la función de la clave | Un `Verified` contra otra especificación no debe poder cambiar lo que la clave significa | `aonix-memory` |
 | T-30 | 2026-12-11 | `aonix-test` se fusiona en `aonix-verify` (D-4); ranking por defecto de la norma (D-5) | Una sola responsabilidad y una sola regla | `aonix-verify`, `aonix-eval` |
 | T-31 | 2026-12-11 | `aonix-cli mem promote` toma como especificación un `.aoncir` de referencia (`--spec`) | No hace falta otro formato de archivo hasta que existan las tareas | `aonix-cli` |
+| T-32 | 2026-12-11 | El optimizador declara `Guarantee::Exhaustive` o `Sampled { vectors }` (D-1); la muestra usa los mínimos de docs/07 | Sin SAT, por encima de 20 entradas no hay prueba: hay que decirlo | `aonix-verify`, `aonix-opt` |
+| T-33 | 2026-12-11 | `Transform::apply(circuito, omitir)` sustituye a `apply_once` | Permite probar cada oportunidad por separado | `aonix-opt` |
+| T-34 | 2026-12-11 | Un bloqueo del sistema operativo por clave (`File::lock`); el temporal puede tener nombre fijo | Sin dependencias, sin bloqueos huérfanos | `aonix-memory` |
+| T-35 | 2026-12-11 | La memoria deduplica por `hash_form` (D-2) y conserva `hash_canonical` como identidad del archivo | Con agentes que inventan nombres, el hash estructural no deduplica | `aonix-core`, `aonix-memory` |
+| T-36 | 2026-12-11 | La regresión se guarda en un archivo de texto, un vector por línea | Legible, sin formato nuevo; el coordinador decidirá dónde vive cada archivo | `aonix-verify/src/suite.rs` |
 
 ### Registro de cambios a la norma (docs/25)
 
@@ -51,7 +56,7 @@ decisiones de la revisión de 2026-12 (D-1 … D-9) están detalladas en
 
 | Id | Decisión | Bloquea | Detalle |
 |----|----------|---------|---------|
-| D-1, D-2, D-6, D-12 | Decisiones de la revisión estructural | Etapas 0–6 del plan | [06-decisiones-abiertas](../revision/2026-12/06-decisiones-abiertas.md) |
+| D-6, D-12 | Decisiones de la revisión estructural | Etapas 0–6 del plan | [06-decisiones-abiertas](../revision/2026-12/06-decisiones-abiertas.md) |
 | P-01 | Backend de Vulkan: `ash`, `wgpu` o `vulkano` | Fase 11 | [docs/09](../subsistemas/visualizacion/09-visualizacion-vulkan.md) |
 | P-02 | Licencia del proyecto | Publicación | — |
 | P-03 | Representación física de `.aonclg` | Fase 9 | [docs/04](../formatos/aonclg/04-especificacion.md) |

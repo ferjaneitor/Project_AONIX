@@ -4,10 +4,11 @@
 mod common;
 
 use aonix::circuit_model::Circuit;
-use aonix::format::aoncir::{parse, parse_document};
+use aonix::format::aoncir::{parse, parse_document, write};
 use aonix::testing::{SuiteConfig, run_suite};
 use aonix::verify::{
-    Coverage, Specification, TruthTable, VerifyError, certify, verify, verify_inputs,
+    Coverage, Guarantee, Specification, TruthTable, VerifyError, certify, compare_behaviour,
+    verify, verify_inputs,
 };
 use common::ripple_carry_adder;
 
@@ -148,4 +149,29 @@ fn nothing_is_certified_beyond_the_exhaustive_limit() {
         ),
         "{result:?}"
     );
+}
+
+#[test]
+fn comparing_behaviour_says_what_it_covered_and_shows_a_difference() {
+    let and = fixture("two_input_and");
+    assert_eq!(
+        compare_behaviour(&and, &fixture("two_input_or")).unwrap(),
+        (Guarantee::Exhaustive, Some(vec![true, false]))
+    );
+
+    // 21 inputs: sampled. Swapping two outputs of the adder is still found.
+    let adder = ripple_carry_adder(10);
+    let (guarantee, difference) = compare_behaviour(&adder, &adder).unwrap();
+    assert!(matches!(guarantee, Guarantee::Sampled { vectors } if vectors > 10_000));
+    assert_eq!(difference, None);
+    let swapped = write(&adder)
+        .replace("hash_canonical", "# hash_canonical")
+        .replace("source = \"carry_internal_9\"", "source = \"held\"")
+        .replace(
+            "source = \"sum_internal_0\"",
+            "source = \"carry_internal_9\"",
+        )
+        .replace("source = \"held\"", "source = \"sum_internal_0\"");
+    let (_, difference) = compare_behaviour(&adder, &parse(&swapped).unwrap()).unwrap();
+    assert_eq!(difference.expect("the circuits differ").len(), 21);
 }

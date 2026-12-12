@@ -46,8 +46,8 @@ pub mod memory {
 pub mod testing {
     pub use aonix_sim::{prng, SplitMix64};
     pub use aonix_verify::{
-        edge_cases, exhaustive, generators, random, run_suite, suite, RegressionSuite,
-        SuiteConfig, SuiteReport, EXHAUSTIVE_LIMIT,
+        edge_cases, exhaustive, generators, random, run_recorded_suite, run_suite, suite,
+        RegressionSuite, SuiteConfig, SuiteError, SuiteReport, EXHAUSTIVE_LIMIT,
     };
 }
 

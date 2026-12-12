@@ -3,7 +3,7 @@
 <!-- estado:inicio -->
 > **Estado de implementación** — revisado el 2026-12-11.
 >
-> Vigente como diseño. Nada implementado (Fase 7, en pausa).
+> Vigente como diseño. Nada implementado (Fase 7, la siguiente).
 >
 > Ver también: [hallazgos](../../revision/2026-12/02-hallazgos.md).
 <!-- estado:fin -->

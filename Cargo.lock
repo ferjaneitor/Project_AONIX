@@ -55,7 +55,7 @@ version = "0.1.0"
 dependencies = [
  "aonix-core",
  "aonix-eval",
- "aonix-sim",
+ "aonix-verify",
  "thiserror",
 ]
 

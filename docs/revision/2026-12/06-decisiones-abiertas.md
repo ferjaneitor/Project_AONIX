@@ -5,8 +5,8 @@ antes de empezar la etapa indicada; el resto puede esperar.
 
 | # | Decisión | Bloquea | Recomendación |
 |---|----------|---------|---------------|
-| D-1 | Garantía por encima del límite exhaustivo | Etapa 5 | (a) ahora |
-| D-2 | Hash independiente de nombres para deduplicar | Etapa 6 | Sí |
+| D-1 | Garantía por encima del límite exhaustivo | — | **Aceptada y aplicada** el 2026-12-11: muestreo declarado |
+| D-2 | Hash independiente de nombres para deduplicar | — | **Aceptada y aplicada** el 2026-12-11 |
 | D-3 | Qué formas de especificación de docs/12 implementar primero | — | **Aceptada y aplicada** el 2026-12-11 |
 | D-4 | Fusionar `aonix-test` en `aonix-verify` | — | **Aceptada y aplicada** el 2026-12-11 |
 | D-5 | Ranking por defecto | — | **Aceptada y aplicada** el 2026-12-11: según la norma |

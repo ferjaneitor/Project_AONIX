@@ -3,8 +3,8 @@
 use aonix_core::circuit_model::Circuit;
 use aonix_core::format::aoncir::hash_canonical;
 use aonix_eval::{evaluate, is_strictly_better, Criterion, Metrics, DEFAULT_RANKING};
+use aonix_verify::{compare_behaviour, Guarantee};
 
-use crate::equivalence::behaviourally_equivalent;
 use crate::error::OptError;
 use crate::transform::{mvp_transforms, Transform, TransformId};
 
@@ -49,6 +49,8 @@ pub struct OptReport {
     pub metrics_final: Metrics,
     /// Every transformation attempt, in order.
     pub log: Vec<OptStep>,
+    /// How thoroughly the result was compared with the original.
+    pub guarantee: Guarantee,
 }
 
 /// Optimizes `original` with the MVP catalog and default ranking.
@@ -76,39 +78,55 @@ pub fn optimize_with(
     let mut current_metrics = metrics_initial;
     let mut log = Vec::new();
     let mut iterations = 0;
+    let mut guarantee = Guarantee::Exhaustive;
 
     while iterations < MAX_ITERATIONS {
         let mut changed = false;
         for transform in transforms {
-            let Some(candidate) = transform.apply_once(&current)? else {
-                continue;
-            };
-            let metrics_before = current_metrics;
-            let metrics_after = evaluate(&candidate);
-            let hash_before = hash_canonical(&current);
-            let hash_after = hash_canonical(&candidate);
+            // Opportunity by opportunity, until one is accepted. A transform
+            // cannot have more places to act than the circuit has gates.
+            for skip in 0..=current.gate_count() {
+                let Some(candidate) = transform.apply(&current, skip)? else {
+                    break;
+                };
+                let metrics_before = current_metrics;
+                let metrics_after = evaluate(&candidate);
+                let hash_before = hash_canonical(&current);
+                let hash_after = hash_canonical(&candidate);
 
-            // Verification guarantee: differential equivalence to the ORIGINAL.
-            let (equivalent, counterexample) = behaviourally_equivalent(original, &candidate);
-            let outcome = if !equivalent {
-                StepOutcome::RejectedRegression { counterexample }
-            } else if is_strictly_better(&metrics_after, &metrics_before, ranking) {
-                current = candidate;
-                current_metrics = metrics_after;
-                changed = true;
-                StepOutcome::Accepted
-            } else {
-                StepOutcome::RejectedNoImprovement
-            };
+                // Always against the original, so errors cannot accumulate.
+                let same_ports = candidate.input_count() == original.input_count()
+                    && candidate.output_count() == original.output_count();
+                let (covered, counterexample) = if same_ports {
+                    compare_behaviour(original, &candidate)?
+                } else {
+                    (Guarantee::Exhaustive, None)
+                };
+                let outcome = if !same_ports || counterexample.is_some() {
+                    StepOutcome::RejectedRegression { counterexample }
+                } else if is_strictly_better(&metrics_after, &metrics_before, ranking) {
+                    current = candidate;
+                    current_metrics = metrics_after;
+                    guarantee = covered;
+                    changed = true;
+                    StepOutcome::Accepted
+                } else {
+                    StepOutcome::RejectedNoImprovement
+                };
 
-            log.push(OptStep {
-                transform: transform.id(),
-                hash_before,
-                hash_after,
-                metrics_before,
-                metrics_after,
-                outcome,
-            });
+                let accepted = outcome == StepOutcome::Accepted;
+                log.push(OptStep {
+                    transform: transform.id(),
+                    hash_before,
+                    hash_after,
+                    metrics_before,
+                    metrics_after,
+                    outcome,
+                });
+                if accepted {
+                    break;
+                }
+            }
         }
         iterations += 1;
         if !changed {
@@ -124,6 +142,7 @@ pub fn optimize_with(
         metrics_initial,
         metrics_final: current_metrics,
         log,
+        guarantee,
     })
 }
 
@@ -211,7 +230,10 @@ mod tests {
         fn id(&self) -> TransformId {
             TransformId::Idempotence
         }
-        fn apply_once(&self, _circuit: &Circuit) -> Result<Option<Circuit>, OptError> {
+        fn apply(&self, _circuit: &Circuit, skip: usize) -> Result<Option<Circuit>, OptError> {
+            if skip > 0 {
+                return Ok(None);
+            }
             // Same interface (1 in, 1 out) but the opposite behaviour: out = NOT a.
             let mut b = CircuitBuilder::new();
             b.add_input_port(input_port("a")).unwrap();

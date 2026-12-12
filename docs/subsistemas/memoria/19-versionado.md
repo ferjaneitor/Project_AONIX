@@ -16,8 +16,8 @@
 > | V.7 versiones paramétricas independientes | ✅ | `CircuitKey { name, parameters }` |
 > | V.8 coherencia de familia | ⬜ | — |
 > | Ranking por defecto (`…, fan_out_max, …`) | ✅ | Sin `complexity_visual` |
-> | Concurrencia | ⬜ | H-18 |
-> | Hashing y deduplicación | ✅ | Por hash estructural (depende de nombres, H-16) |
+> | Concurrencia | ✅ | Bloqueo por clave |
+> | Hashing y deduplicación | ✅ | Por `hash_form`: no depende de nombres internos |
 > | Re-verificación periódica, estados `degraded`/`withdrawn` | ⬜ | — |
 >
 > ✅ implementado · 🟡 parcial · ❌ el código lo incumple · ⬜ sin implementar · ⏸ en pausa · ⚠️ texto desactualizado

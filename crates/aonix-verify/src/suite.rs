@@ -1,6 +1,8 @@
 //! Combining the suites into one aggregate PASA/FALLA run.
 
 use std::collections::BTreeSet;
+use std::io;
+use std::path::Path;
 
 use aonix_core::circuit_model::Circuit;
 
@@ -148,4 +150,72 @@ impl RegressionSuite {
     pub fn contains(&self, input: &[bool]) -> bool {
         self.cases.contains(input)
     }
+}
+
+/// What can go wrong running a suite whose regression cases live in a file.
+#[derive(Debug, thiserror::Error)]
+pub enum SuiteError {
+    #[error("regression file: {0}")]
+    Io(#[from] std::io::Error),
+    #[error(transparent)]
+    Verify(#[from] VerifyError),
+}
+
+impl RegressionSuite {
+    /// Reads the cases kept in `file`, one vector of `0`/`1` per line. A file
+    /// that does not exist holds no cases.
+    pub fn load(file: &Path) -> io::Result<Self> {
+        let text = match std::fs::read_to_string(file) {
+            Ok(text) => text,
+            Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(Self::new()),
+            Err(error) => return Err(error),
+        };
+        let bit = |character| match character {
+            '0' => Ok(false),
+            '1' => Ok(true),
+            other => Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                format!("not a bit: {other:?}"),
+            )),
+        };
+        let mut suite = Self::new();
+        for line in text.lines() {
+            suite.record(line.chars().map(bit).collect::<io::Result<_>>()?);
+        }
+        Ok(suite)
+    }
+
+    /// Writes every case to `file`, replacing it only once it is fully written.
+    pub fn save(&self, file: &Path) -> io::Result<()> {
+        let text: String = self
+            .cases
+            .iter()
+            .map(|case| {
+                let bits = case.iter().map(|&bit| if bit { '1' } else { '0' });
+                bits.chain(['\n']).collect::<String>()
+            })
+            .collect();
+        let temporary = file.with_extension("tmp");
+        std::fs::write(&temporary, text)?;
+        std::fs::rename(temporary, file)
+    }
+}
+
+/// [`run_suite`] with the regression cases kept in `file`: the ones already
+/// there are checked again and new failures are added, so a case that once
+/// failed comes back in every later run.
+// shortcut: no lock on the file; runs sharing one must not overlap.
+pub fn run_recorded_suite(
+    circuit: &Circuit,
+    spec: &Specification,
+    config: &SuiteConfig,
+    file: &Path,
+) -> Result<SuiteReport, SuiteError> {
+    let mut history = RegressionSuite::load(file)?;
+    let mut config = config.clone();
+    config.regression.extend(history.cases());
+    let report = run_suite(circuit, spec, &config)?;
+    history.record_failures(&report);
+    history.save(file)?;
+    Ok(report)
 }

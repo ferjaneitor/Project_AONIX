@@ -1,8 +1,7 @@
 # Currículo y tareas (capa 10)
 
 **Crate previsto:** `aonix-curriculum`.
-**Estado:** sin implementar. Era la **Fase 7** (siguiente del roadmap); está en
-pausa hasta cerrar la [revisión estructural](../../revision/2026-12/00-README.md).
+**Estado:** sin implementar. Es la **Fase 7**, la siguiente del roadmap.
 
 ## Qué es
 
@@ -31,6 +30,8 @@ proponiendo acciones y recibiendo retroalimentación.
 
 ## Dependencias con la revisión
 
-- Necesita una `Specification` **serializable** (H-09, decisión D-3).
-- Necesita que la memoria exija verificación (H-01).
+- `ReferenceCircuit` ya es serializable; faltan el formato de archivo de las
+  tablas y las funciones por id de catálogo (H-09).
+- La memoria ya exige verificación; las tareas fijarán qué especificación
+  corresponde a cada clave.
 - Las suites por nivel necesitan casos límite por familia (docs/22).

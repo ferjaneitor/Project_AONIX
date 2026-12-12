@@ -4,6 +4,23 @@
 > real del repositorio, qué se mantiene, qué se cambia y en qué orden. Nada de
 > lo descrito aquí está implementado todavía.
 
+## Estado al 2026-12-11: plan aplicado
+
+Las etapas 0–7 están hechas. Los documentos 01 (estado) y 02 (hallazgos)
+describen lo que había **antes**; cada hallazgo dice si se resolvió.
+
+Queda abierto:
+
+| Qué | Dónde |
+|-----|-------|
+| El CI no se ha ejecutado nunca (falta un pull request) | Etapa 0 |
+| Copias y recursión de grafo en el validador de acciones | H-12, H-14 |
+| Lista explícita de acciones legales | H-19, Fase 9 |
+| Reglas de etiquetas por nivel y categoría 8 | H-26, Fases 12–13 |
+| Formato de archivo para tablas y funciones por id | H-09, Fase 7 |
+| Código anterior sin formatear con `rustfmt` | H-29 |
+| Tests de integración por crate; reglas de `docs/21 §gates` | D-6, D-12 |
+
 ## Por qué existe esta revisión
 
 Las fases 1–6 están marcadas como "completas y verificadas" y los 233 tests
