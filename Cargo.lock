@@ -12,6 +12,7 @@ dependencies = [
  "aonix-memory",
  "aonix-opt",
  "aonix-sim",
+ "aonix-trans-human",
  "aonix-validate",
  "aonix-verify",
 ]
@@ -41,6 +42,7 @@ dependencies = [
  "aonix-eval",
  "aonix-memory",
  "aonix-sim",
+ "aonix-trans-human",
  "aonix-validate",
  "aonix-verify",
  "serde",
@@ -80,6 +82,17 @@ name = "aonix-sim"
 version = "0.1.0"
 dependencies = [
  "aonix-core",
+]
+
+[[package]]
+name = "aonix-trans-human"
+version = "0.1.0"
+dependencies = [
+ "aonix-core",
+ "aonix-eval",
+ "aonix-opt",
+ "aonix-sim",
+ "aonix-verify",
 ]
 
 [[package]]

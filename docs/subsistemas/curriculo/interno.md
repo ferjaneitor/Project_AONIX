@@ -103,6 +103,7 @@ del-gate <compuerta>
 del-signal <señal>
 show             el circuito parcial
 test <bits>      simula; exige todas las salidas conectadas
+why <bits>       por qué cada salida vale eso (capa 11)
 stop             terminar y verificar
 quit             abandonar
 ```

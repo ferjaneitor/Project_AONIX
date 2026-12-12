@@ -24,7 +24,7 @@ arquitectura objetivo está en
 | 8 | Pruebas escalables | `aonix-verify` (`suite`) | Implementada (básica) |
 | 9 | Memoria | `aonix-memory` | Canónica, histórica y experimental; resto pendiente |
 | 10 | Currículo | `aonix-curriculum` | Niveles 0–5 |
-| 11 | Traducción humana | — | Pendiente (Fase 8) |
+| 11 | Traducción humana | `aonix-trans-human` | Implementada |
 | 12 | Traducción para IA | — | Pendiente (Fase 9) |
 | 13 | Visualización 2D | — | Pendiente (Fase 11) |
 | 14 | Experimentación y auditoría | — | Pendiente |
@@ -46,8 +46,9 @@ Tomado de cada `Cargo.toml`:
 | `aonix-verify` | `aonix-core`, `aonix-sim` | `thiserror` |
 | `aonix-memory` | `aonix-core`, `aonix-eval`, `aonix-verify` | `thiserror` |
 | `aonix-opt` | `aonix-core`, `aonix-sim`, `aonix-eval` | `thiserror` |
-| `aonix-curriculum` | `aonix-core`, `aonix-sim`, `aonix-validate`, `aonix-verify`, `aonix-eval`, `aonix-memory` | `serde`, `toml`, `thiserror` |
-| `aonix` (facade) | los 8 anteriores | — |
+| `aonix-curriculum` | `aonix-core`, `aonix-sim`, `aonix-validate`, `aonix-verify`, `aonix-eval`, `aonix-memory`, `aonix-trans-human` | `serde`, `toml`, `thiserror` |
+| `aonix-trans-human` | `aonix-core`, `aonix-sim`, `aonix-eval`, `aonix-verify`, `aonix-opt` | — |
+| `aonix` (facade) | los 9 anteriores | — |
 | `aonix-cli` | `aonix` | — |
 
 ```
@@ -58,7 +59,8 @@ aonix-core ◄── aonix-sim ◄── aonix-verify ◄── aonix-memory ─
     │  └───── aonix-validate
     └──────── (todos dependen de aonix-core)
 
-aonix-curriculum ──► core, sim, validate, verify, eval, memory
+aonix-curriculum ──► core, sim, validate, verify, eval, memory, trans-human
+aonix-trans-human ──► core, sim, eval, verify, opt
 ```
 
 Versiones de las dependencias externas: `[workspace.dependencies]` del

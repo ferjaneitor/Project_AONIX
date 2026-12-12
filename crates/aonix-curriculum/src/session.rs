@@ -8,6 +8,7 @@ use aonix_core::circuit_model::{Circuit, SignalIdentifier};
 use aonix_core::format::aoncir::CircuitDocument;
 use aonix_eval::evaluate;
 use aonix_memory::{CircuitKey, MemoryStore, PromotionOutcome};
+use aonix_trans_human::{explain_failure, explain_replacement};
 use aonix_verify::{Specification, VerificationReport, certify, verify};
 
 use crate::catalog::{BuildTask, Catalog, CatalogError, Level, Task, TaskKind};
@@ -208,7 +209,11 @@ impl Session {
             Err(error) => return (error.to_string(), false),
         };
         if !report.passed() {
-            return (failures(build, &report), true);
+            let mut text = failures(build, &report);
+            if let Some(case) = report.failing_cases.first() {
+                let _ = write!(text, "\n{}", explain_failure(&circuit, case));
+            }
+            return (text, true);
         }
         let metrics = evaluate(&circuit);
         if metrics.dead_signals > 0 {
@@ -402,20 +407,28 @@ fn offer(
     task: &Task,
     circuit: &Circuit,
     specification: &Specification,
-) -> Result<&'static str, String> {
+) -> Result<String, String> {
     let key = CircuitKey::simple(task.id.clone()).map_err(|error| error.to_string())?;
     let verified = certify(CircuitDocument::from(circuit.clone()), specification)
         .map_err(|error| error.to_string())?;
+    let previous = memory.active(&key).map_err(|error| error.to_string())?;
     let outcome = memory
         .promote(&key, &verified)
         .map_err(|error| error.to_string())?;
-    Ok(match outcome {
+    let text = match outcome {
         PromotionOutcome::InstalledFirst { .. } => "installed as the official version",
-        PromotionOutcome::Replaced { .. } => "it replaces the official version",
+        PromotionOutcome::Replaced { .. } => {
+            let why = previous.map(|old| explain_replacement(&old, circuit));
+            return Ok(format!(
+                "it replaces the official version. {}",
+                why.unwrap_or_default()
+            ));
+        }
         PromotionOutcome::AlreadyActive { .. } => "it is already the official version",
         PromotionOutcome::RejectedNotBetter { .. } => "the official version is as good or better",
         PromotionOutcome::RejectedDeadSignals { .. } => "refused: unused signals",
         PromotionOutcome::RejectedInterfaceMismatch { .. } => "refused: different ports",
         PromotionOutcome::RejectedRegression { .. } => "refused: differs from the official version",
-    })
+    };
+    Ok(text.to_string())
 }

@@ -16,6 +16,6 @@
 pub mod evaluation;
 
 pub use evaluation::{
-    MAX_EXHAUSTIVE_INPUT_BITS, eval_block, exhaustive_blocks, lane_bits, simulate, simulate_batch,
+    MAX_EXHAUSTIVE_INPUT_BITS, eval_block, eval_nodes, exhaustive_blocks, lane_bits, simulate, simulate_batch,
     simulate_exhaustive,
 };

@@ -15,6 +15,7 @@ aonix-validate.workspace = true
 aonix-verify.workspace = true
 aonix-eval.workspace = true
 aonix-memory.workspace = true
+aonix-trans-human.workspace = true
 serde.workspace = true
 thiserror.workspace = true
 toml.workspace = true

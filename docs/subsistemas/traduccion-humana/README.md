@@ -1,7 +1,12 @@
 # Traducción humana (capa 11)
 
-**Crate previsto:** `aonix-trans-human`.
-**Estado:** sin implementar (**Fase 8**).
+**Crate:** `aonix-trans-human`.
+**Estado:** implementada (Fase 8).
+**Cómo funciona:** [interno.md](interno.md).
+
+```powershell
+cargo run -q -p aonix-cli -- explain crates/aonix/tests/data/one_bit_full_adder.aoncir
+```
 
 ## Qué es
 
@@ -20,14 +25,3 @@ No tiene documento propio. Su responsabilidad está en
 **Criterio de aceptación:** para cualquier `.aoncir` válido, genera un párrafo
 legible que describe correctamente su comportamiento.
 
-## Insumos que ya existen
-
-| Explicación | Dato de origen |
-|-------------|----------------|
-| Qué hace | `simulate_exhaustive` (tabla de verdad) |
-| Por qué falló | `VerificationReport.failing_cases` |
-| Qué se optimizó | `OptReport.log` |
-| Por qué hubo reemplazo | `PromotionOutcome` + `Metrics` + `compare` |
-
-Faltan: trazas de propagación (modo de simulación "para visualización") y
-análisis de conos lógicos.

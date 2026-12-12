@@ -41,11 +41,33 @@ fn a_game_is_played_through_standard_input_and_remembered() {
     // No `quit`: the end of the input is a normal way out.
     let (success, printed) = play("tester", &data, "status\n");
     assert!(success, "{printed}");
-    assert!(printed.contains("Level 0 [open]: 1 of 4 mastered"), "{printed}");
+    assert!(
+        printed.contains("Level 0 [open]: 1 of 4 mastered"),
+        "{printed}"
+    );
 }
 
 #[test]
 fn a_bad_agent_name_is_reported() {
     let (success, printed) = play("../elsewhere", &folder("name"), "");
     assert!(!success && printed.contains("snake_case"), "{printed}");
+}
+
+#[test]
+fn a_circuit_is_explained() {
+    let adder = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../aonix/tests/data/one_bit_full_adder.aoncir"
+    );
+    let explain = |extra: &[&str]| {
+        let output = Command::new(env!("CARGO_BIN_EXE_aonix-cli"))
+            .args(["explain", adder])
+            .args(extra)
+            .output()
+            .unwrap();
+        assert!(output.status.success());
+        String::from_utf8(output.stdout).unwrap()
+    };
+    assert!(explain(&[]).contains("3 inputs"));
+    assert!(explain(&["101"]).contains("because"));
 }

@@ -4,6 +4,7 @@
 use aonix_core::circuit_model::{Bit, Circuit, InputVector};
 use aonix_core::netlist::Netlist;
 use aonix_sim::simulation::simulate;
+use aonix_trans_human::why;
 use aonix_validate::{Action, BuildState, ValidationError};
 
 use crate::catalog::BuildTask;
@@ -14,7 +15,7 @@ const FORBIDDEN: [&str; 6] = ["xor", "xnor", "nand", "nor", "mux", "buffer"];
 
 const COMMANDS: &str = "signal <id> | and|or <gate> <output> <input> <input> | \
                         not <gate> <output> <input> | out <port> <source> | del-gate <gate> | \
-                        del-signal <id> | show | test <bits> | stop | quit";
+                        del-signal <id> | show | test <bits> | why <bits> | stop | quit";
 
 pub(crate) struct Episode {
     pub(crate) state: BuildState,
@@ -78,7 +79,8 @@ impl Episode {
         match verb {
             "show" => return self.state.to_string(),
             "help" => return COMMANDS.to_string(),
-            "test" => return self.test(arguments),
+            "test" => return self.on_finished("test <bits>", arguments, run),
+            "why" => return self.on_finished("why <bits>", arguments, explain),
             _ => {}
         }
         match parse(verb, arguments) {
@@ -101,27 +103,38 @@ impl Episode {
         }
     }
 
-    fn test(&self, arguments: &[&str]) -> String {
+    /// Runs `command` on the circuit, once it is complete.
+    fn on_finished(
+        &self,
+        usage: &str,
+        arguments: &[&str],
+        command: fn(&Circuit, &str) -> String,
+    ) -> String {
         let [bits] = arguments else {
-            return "usage: test <bits>".to_string();
+            return format!("usage: {usage}");
         };
         match self.state.finalize() {
-            Ok(circuit) => run(&circuit, bits),
+            Ok(circuit) => command(&circuit, bits),
             Err(error) => format!("not finished: {error}"),
         }
     }
 }
 
-/// Simulates `bits` and names each output, or says what was expected.
-pub(crate) fn run(circuit: &Circuit, bits: &str) -> String {
+/// The input vector `bits` for `circuit`, or what was expected.
+fn input_of(circuit: &Circuit, bits: &str) -> Result<Vec<bool>, String> {
     let inputs = circuit.input_count();
-    let Some(input) = parse_bits(bits).filter(|input| input.len() == inputs) else {
-        return format!("expected {inputs} bit(s), each 0 or 1");
+    parse_bits(bits)
+        .filter(|input| input.len() == inputs)
+        .ok_or_else(|| format!("expected {inputs} bit(s), each 0 or 1"))
+}
+
+/// Simulates `bits` and names each output.
+pub(crate) fn run(circuit: &Circuit, bits: &str) -> String {
+    let input = match input_of(circuit, bits) {
+        Ok(input) => InputVector::new(input.into_iter().map(Bit).collect()),
+        Err(expected) => return expected,
     };
-    match simulate(
-        circuit,
-        &InputVector::new(input.into_iter().map(Bit).collect()),
-    ) {
+    match simulate(circuit, &input) {
         Ok(output) => circuit
             .outputs_in_order()
             .iter()
@@ -131,6 +144,18 @@ pub(crate) fn run(circuit: &Circuit, bits: &str) -> String {
             .join(" "),
         Err(error) => error.to_string(),
     }
+}
+
+/// Why each output has its value for `bits`.
+fn explain(circuit: &Circuit, bits: &str) -> String {
+    let input = match input_of(circuit, bits) {
+        Ok(input) => input,
+        Err(expected) => return expected,
+    };
+    (0..circuit.output_count())
+        .flat_map(|output| why(circuit, &input, output).steps)
+        .collect::<Vec<_>>()
+        .join("\n")
 }
 
 pub(crate) fn parse_bits(text: &str) -> Option<Vec<bool>> {

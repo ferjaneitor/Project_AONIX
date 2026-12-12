@@ -48,6 +48,8 @@ decisiones de la revisión de 2026-12 (D-1 … D-9) están detalladas en
 | T-38 | 2026-12-11 | En los niveles 1–5 la tabla de verdad completa sustituye a las suites y propiedades nombradas | Ninguna tarea pasa de 6 entradas | `aonix-curriculum` |
 | T-39 | 2026-12-11 | Resuelta = verificador PASA sin señales muertas; dominada = además dentro del factor de compuertas, que es un criterio de avance | [06](../subsistemas/curriculo/06-sistema-curricular.md) pone el umbral en el avance, no en la tarea | `progress.rs` |
 | T-40 | 2026-12-11 | Los mensajes del juego van en inglés, como el resto de la CLI; los nombres de las tareas, como en la norma | Coherencia con el código | `session.rs` |
+| T-41 | 2026-12-12 | La tabla reducida es una cobertura por Quine-McCluskey: correcta, no necesariamente mínima; con más de 12 entradas no se tabula | Lo que se promete es describir bien, no minimizar | `aonix-trans-human` |
+| T-42 | 2026-12-12 | Una causa cita solo los operandos que bastan para fijar el resultado | Explicación corta y comprobable: cambiando lo no citado la salida no cambia | `why.rs` |
 
 ### Registro de cambios a la norma (docs/25)
 

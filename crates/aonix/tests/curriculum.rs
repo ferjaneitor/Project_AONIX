@@ -470,3 +470,31 @@ fn passing_a_level_says_that_the_next_one_opened() {
     assert!(last.contains("Level 2 is now open"), "{last}");
     assert!(!solve(&mut session, "inverter", "t not a; out y t").contains("now open"));
 }
+
+#[test]
+fn the_game_explains_why_and_what_replaced_what() {
+    let mut session = open(&folder("explained"));
+    pass_up_to(&mut session, 1);
+
+    say(&mut session, "play func2_1");
+    assert!(say(&mut session, "why 11").contains("not finished"));
+    say(&mut session, "out y a");
+    let why = say(&mut session, "why 10");
+    assert!(why.contains("y = 1") && why.contains("input a"), "{why}");
+    let failed = say(&mut session, "stop");
+    assert!(
+        failed.contains("wired") && failed.contains("was expected"),
+        "{failed}"
+    );
+
+    solve(
+        &mut session,
+        "func2_1",
+        "p and a b; q not p; t not q; out y t",
+    );
+    let reply = solve(&mut session, "func2_1", "t and a b; out y t");
+    assert!(
+        reply.contains("replaces the official version") && reply.contains("wins on gate count"),
+        "{reply}"
+    );
+}

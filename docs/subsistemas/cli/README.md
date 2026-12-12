@@ -1,7 +1,7 @@
 # CLI (`aonix-cli`)
 
 **Crate:** `aonix-cli` (`crates/aonix-cli/src/main.rs`), binario `aonix-cli`.
-**Estado:** implementada (Fases 1, 4 y 7).
+**Estado:** implementada (Fases 1, 4, 7 y 8).
 **Funcionamiento interno:** [interno.md](interno.md).
 
 Interfaz de línea de comandos para humanos. Depende solo de la facade `aonix`.
@@ -26,6 +26,7 @@ cargo run -q -p aonix-cli -- help
 | `mem history` | `<root> <name> [params]` | Hashes archivados |
 | `mem promote` | `<root> <name> <params> <file> --spec <reference.aoncir>` | Verifica contra el circuito de referencia y, si pasa, promueve |
 | `play` | `<agente> [--data <carpeta>]` | Partida de los niveles 0–5, una orden por línea (carpeta por defecto `aonix-data`) |
+| `explain` | `<file.aoncir> [bits]` | Sin bits, un párrafo con lo que calcula; con bits, por qué cada salida vale lo que vale |
 | `help`, `--help`, `-h` | — | Ayuda |
 
 Ejemplo:

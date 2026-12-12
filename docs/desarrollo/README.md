@@ -23,7 +23,7 @@ Compilar todo:
 cargo build --workspace
 ```
 
-Ejecutar los tests (314):
+Ejecutar los tests (322):
 
 ```powershell
 cargo test --workspace

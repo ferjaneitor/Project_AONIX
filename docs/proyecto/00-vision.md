@@ -10,7 +10,8 @@
 > | Módulos deterministas (validador, simulador, verificador, evaluador, pruebas, memoria) | 🟡 | Existen; el coordinador no |
 > | "Si pasa, gana. Si no pasa, no entra" | ✅ | La memoria solo acepta `Verified` |
 > | AONIX funciona sin IA | ✅ | Todo es determinista; no hay ninguna dependencia de IA |
-> | Visualización, traducciones, currículo | ⬜ | Fases 7–11 |
+> | Currículo y traducción humana | ✅ | Fases 7 y 8 |
+> | Traducción para IA y visualización | ⬜ | Fases 9 y 11 |
 >
 > ✅ implementado · 🟡 parcial · ❌ el código lo incumple · ⬜ sin implementar · ⏸ en pausa · ⚠️ texto desactualizado
 >

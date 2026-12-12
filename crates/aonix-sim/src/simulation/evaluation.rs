@@ -25,6 +25,17 @@ use aonix_core::netlist::Netlist;
 ///
 /// If `inputs` does not hold one word per input port.
 pub fn eval_block(netlist: &Netlist, inputs: &[u64]) -> Vec<u64> {
+    let nodes = eval_nodes(netlist, inputs);
+    netlist.outputs().iter().map(|&node| nodes[node]).collect()
+}
+
+/// [`eval_block`] keeping every node (the inputs, then each gate): what is
+/// needed to explain an output, not only to read it.
+///
+/// # Panics
+///
+/// If `inputs` does not hold one word per input port.
+pub fn eval_nodes(netlist: &Netlist, inputs: &[u64]) -> Vec<u64> {
     assert_eq!(
         inputs.len(),
         netlist.input_count(),
@@ -40,7 +51,7 @@ pub fn eval_block(netlist: &Netlist, inputs: &[u64]) -> Vec<u64> {
             GateKind::Not => !a,
         });
     }
-    netlist.outputs().iter().map(|&node| nodes[node]).collect()
+    nodes
 }
 
 /// Every input combination of `input_count` ports, 64 at a time and in ascending

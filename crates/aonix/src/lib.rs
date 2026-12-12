@@ -56,6 +56,11 @@ pub mod opt {
     pub use aonix_opt::*;
 }
 
+/// Explanations for people (layer 11) — see `aonix_trans_human`.
+pub mod explain {
+    pub use aonix_trans_human::*;
+}
+
 /// Levels, tasks and the game that plays them (layer 10) — see `aonix_curriculum`.
 pub mod curriculum {
     pub use aonix_curriculum::*;

@@ -14,6 +14,7 @@
 //! aonix simulate     <file.aoncir> <bits>     simulate one input vector (e.g. 101)
 //! aonix truth-table  <file.aoncir>            print the full truth table
 //! aonix play         <agent> [--data <folder>] play levels 0-5, one command per line
+//! aonix explain      <file.aoncir> [bits]     say what it computes, or why for one input
 //! aonix help                                  show this help
 //! ```
 
@@ -23,6 +24,7 @@ use std::process::ExitCode;
 
 use aonix::circuit_model::{Bit, Circuit, InputVector};
 use aonix::curriculum::Session;
+use aonix::explain::{describe, why};
 use aonix::format::aoncir::{hash_canonical, parse, parse_document, write_document};
 use aonix::memory::{CircuitKey, MemoryStore, PromotionOutcome};
 use aonix::simulation::{simulate, simulate_exhaustive};
@@ -51,6 +53,7 @@ fn run(args: &[String]) -> Result<(), String> {
         Some("truth-table") => cmd_truth_table(args.get(2)),
         Some("mem") => cmd_mem(args),
         Some("play") => cmd_play(args.get(2..).unwrap_or_default()),
+        Some("explain") => cmd_explain(args.get(2), args.get(3)),
         Some("help") | Some("--help") | Some("-h") | None => {
             print_usage();
             Ok(())
@@ -280,6 +283,26 @@ fn mem_promote(args: &[String]) -> Result<(), String> {
     Ok(())
 }
 
+/// Without bits, what the circuit computes; with them, why each output has its
+/// value for that input.
+fn cmd_explain(path: Option<&String>, bits: Option<&String>) -> Result<(), String> {
+    let circuit = load(path)?;
+    let Some(bits) = bits else {
+        println!("{}", describe(&circuit));
+        return Ok(());
+    };
+    let input: Vec<bool> = parse_bits(bits)?.iter().map(|bit| bit.is_one()).collect();
+    if input.len() != circuit.input_count() {
+        return Err(format!("expected {} input bit(s)", circuit.input_count()));
+    }
+    for output in 0..circuit.output_count() {
+        for step in why(&circuit, &input, output).steps {
+            println!("{step}");
+        }
+    }
+    Ok(())
+}
+
 /// `play <agent> [--data <folder>]`: one command per line, from a terminal or
 /// a pipe. Everything about the game lives in `aonix::curriculum`.
 fn cmd_play(args: &[String]) -> Result<(), String> {
@@ -349,5 +372,6 @@ fn print_usage() {
     println!("  mem promote  <root> <name> <params> <file> --spec <reference.aoncir>");
     println!("                                                 verify, then promote");
     println!("  play         <agent> [--data <dir>] play levels 0-5 (default folder: aonix-data)");
+    println!("  explain      <file.aoncir> [bits]   say what it computes, or why for one input");
     println!("  help                                show this help");
 }

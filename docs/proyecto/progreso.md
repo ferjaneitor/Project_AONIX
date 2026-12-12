@@ -10,13 +10,13 @@
 
 ## Estado actual (resumen)
 
-- **Fase del roadmap:** Fases 1–7 **implementadas** (la 7, niveles 0–5, jugables
-  con `aonix-cli play`). La [revisión estructural](../revision/2026-12/00-README.md)
-  (etapas 0–7) está aplicada. **Siguiente: Fase 8 (traducción humana).** Falta ver
+- **Fase del roadmap:** Fases 1–8 **implementadas** (niveles 0–5 jugables con
+  `aonix-cli play`; explicaciones con `aonix-cli explain`). La [revisión estructural](../revision/2026-12/00-README.md)
+  (etapas 0–7) está aplicada. **Siguiente: Fase 9 (traducción para IA).** Falta ver
   el CI en verde: todavía no se ha ejecutado.
-- **Estructura:** **workspace Cargo multi-crate** (10 crates).
+- **Estructura:** **workspace Cargo multi-crate** (11 crates).
 - **Salud (2026-12-11, `rustc 1.89`):** `cargo build`, `cargo test --workspace`
-  (**314 tests** en verde, 3 ignorados), `cargo clippy -D warnings` y
+  (**322 tests** en verde, 3 ignorados), `cargo clippy -D warnings` y
   `cargo doc -D warnings` limpios.
 - **Reglas absolutas:** R2 (solo AND/OR/NOT) blindada por tipos, en el tipo de
   compuerta y en su aridad. R1 (2D) aún no tiene representación geométrica que
@@ -26,7 +26,7 @@
 
 ```bash
 cargo build --workspace
-cargo test  --workspace            # 314 tests, 0 fallos
+cargo test  --workspace            # 322 tests, 0 fallos
 cargo clippy --workspace --all-targets -- -D warnings   # 0 warnings
 RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps   # 0 warnings
 # CLI:
@@ -74,7 +74,7 @@ facade `aonix` mantiene estables las rutas `aonix::circuit_model`, `aonix::forma
 | 5 | Pruebas escalables | ✅ completa y verificada (re-certificada a tamaño original el 2026-12-11) |
 | 6 | Optimizador estructural | ✅ completa y verificada, MVP (re-certificada a tamaño original el 2026-12-11) |
 | 7 | Currículo y tareas (0–5) | ✅ completa y verificada |
-| 8 | Traducción humana | ⬜ pendiente |
+| 8 | Traducción humana | ✅ completa y verificada |
 | 9 | Traducción para IA | ⬜ pendiente |
 | 10 | Coordinador central | ⬜ pendiente |
 | 11 | Visualización 2D Vulkan | ⬜ pendiente (decisión: backend; requiere GPU) |
@@ -111,6 +111,12 @@ encadenada, con verificación exhaustiva y este historial por cada cambio**.
 ---
 
 ## Bitácora (entradas, más reciente arriba)
+
+### 2026-12-12 — Fase 8: traducción humana
+- Crate `aonix-trans-human`: qué calcula un circuito, por qué una salida vale lo que
+  vale, qué falló, qué se optimizó y por qué una versión reemplazó a otra.
+- `aonix-cli explain`; en el juego, `why <bits>`, las causas del primer fallo y el
+  motivo de un reemplazo.
 
 ### 2026-12-11 — Fase 7: currículo, niveles 0–5
 - Crate `aonix-curriculum`: las 41 tareas en archivos TOML, sesión de juego,
@@ -382,8 +388,7 @@ encadenada, con verificación exhaustiva y este historial por cada cambio**.
 
 ## Siguiente paso concreto
 
-**Fase 8 — Traducción humana:** explicaciones derivadas de la estructura de un
-circuito ([roadmap](11-roadmap.md)). La matriz de avance la recomienda para los
-niveles 4 y 5 y la exige desde el 7.
+**Fase 9 — Traducción para IA:** estado, acciones legales y recompensa
+serializables, y captura de trayectorias `.aonclg` ([roadmap](11-roadmap.md)).
 
-Antes conviene abrir el pull request para ver el CI en verde.
+Sigue pendiente abrir el pull request para ver el CI en verde.

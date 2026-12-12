@@ -9,7 +9,8 @@
 > |-----------------|--------|------|
 > | Fases 1–6 | ✅ | Criterios re-ejecutados a 4 y 8 bits (H-20) |
 > | Fase 7 | ✅ | Niveles 0–5 (`aonix-curriculum`) |
-> | Fases 8–14 | ⬜ | La 8 es la siguiente |
+> | Fase 8 | ✅ | `aonix-trans-human` |
+> | Fases 9–14 | ⬜ | La 9 es la siguiente |
 >
 > ✅ implementado · 🟡 parcial · ❌ el código lo incumple · ⬜ sin implementar · ⏸ en pausa · ⚠️ texto desactualizado
 >

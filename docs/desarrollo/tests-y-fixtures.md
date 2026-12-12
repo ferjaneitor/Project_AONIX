@@ -1,6 +1,6 @@
 # Tests y fixtures
 
-Total: **314 tests** = 132 unitarios (dentro de cada crate) + 179 de
+Total: **322 tests** = 132 unitarios (dentro de cada crate) + 187 de
 integración (en `crates/aonix/tests/` y `crates/aonix-cli/tests/`) + 3 doctests, más 3 marcados `#[ignore]`
 (2 mediciones de rendimiento y la regeneración de la referencia).
 
@@ -15,7 +15,7 @@ integración (en `crates/aonix/tests/` y `crates/aonix-cli/tests/`) + 3 doctests
 | `aonix-memory` | 8 (+1 doctest) | `store.rs` (directorios temporales) |
 | `aonix-verify` | 8 (+1 doctest) | `spec.rs`, `generators.rs` (`verify.rs` y `suite.rs` se prueban en integración) |
 | `aonix-opt` | 4 | `optimize.rs` |
-| `aonix`, `aonix-cli`, `aonix-curriculum` | 0 | Se prueban en integración |
+| `aonix`, `aonix-cli`, `aonix-curriculum`, `aonix-trans-human` | 0 | Se prueban en integración |
 
 ## Tests de integración (`crates/aonix/tests/`)
 
@@ -42,8 +42,9 @@ integración (en `crates/aonix/tests/` y `crates/aonix-cli/tests/`) + 3 doctests
 | `phase5_testing.rs` | 5 | Suites combinadas, regresión, reproducibilidad |
 | `optimizer_fidelity.rs` | 4 | Se prueba la siguiente oportunidad; las etiquetas no se pierden; sumador redundante de 4 bits; garantía declarada |
 | `recertification.rs` | 3 | Criterios originales: sumador de 4 bits por acciones y en memoria; de 8 bits con todas las suites y regresión en disco |
-| `curriculum.rs` | 19 | Catálogo; las 41 tareas resueltas y los seis niveles superados; avance, errores, progreso y memoria |
-| `aonix-cli/tests/play.rs` | 2 | El binario jugado por `stdin` |
+| `curriculum.rs` | 20 | Catálogo; las 41 tareas resueltas y los seis niveles superados; avance, errores, progreso, memoria y explicaciones |
+| `aonix-cli/tests/play.rs` | 3 | El binario jugado por `stdin` y `explain` |
+| `explain.rs` | 6 | Las descripciones coinciden con el simulador y las causas citadas bastan, en circuitos aleatorios |
 | `phase6_optimizer.rs` | 3 | Redundante → canónico; CSE; solo AND/OR/NOT |
 
 Cobertura que **falta** (ver [hallazgos](../revision/2026-12/02-hallazgos.md)):

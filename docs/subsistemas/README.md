@@ -14,7 +14,7 @@ estado), sus documentos normativos `NN-*.md` y, si está implementada, un
 | [Pruebas escalables](pruebas/README.md) | 8 | `aonix-verify` | ✅ Implementado (básico) | [07](verificador/07-pruebas-y-verificacion.md), [22](pruebas/22-casos-limite.md) |
 | [Memoria](memoria/README.md) | 9 | `aonix-memory` | 🟡 3 de 10 memorias | [05](memoria/05-sistema-de-memorias.md), [18](memoria/18-operativa-vs-no-operativa.md), [19](memoria/19-versionado.md) |
 | [Currículo](curriculo/README.md) | 10 | `aonix-curriculum` | 🟡 niveles 0–5 | [06](curriculo/06-sistema-curricular.md), [12](curriculo/12-especificacion-de-tareas.md), [20](curriculo/20-catalogo-tareas-0-5.md) |
-| [Traducción humana](traduccion-humana/README.md) | 11 | — | ⬜ Fase 8 | [02](../arquitectura/02-capas.md) |
+| [Traducción humana](traduccion-humana/README.md) | 11 | `aonix-trans-human` | ✅ | [02](../arquitectura/02-capas.md) |
 | [Traducción para IA](traduccion-ia/README.md) | 12 | — | ⬜ Fase 9 | [16](traduccion-ia/16-limites-de-visibilidad.md), [08](validador/08-acciones-y-recompensas.md) |
 | [Visualización 2D](visualizacion/README.md) | 13 | — | ⬜ Fase 11 | [09](visualizacion/09-visualizacion-vulkan.md) |
 | [Auditoría](auditoria/README.md) | 14 | — | ⬜ | [25](auditoria/25-auditoria-humana.md) |
