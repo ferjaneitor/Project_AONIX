@@ -30,7 +30,7 @@ use aonix::curriculum::{Catalog, Session};
 use aonix::explain::{describe, why};
 use aonix::format::aoncir::{hash_canonical, parse, parse_document, write_document};
 use aonix::memory::{CircuitKey, MemoryStore, PromotionOutcome};
-use aonix::simulation::{simulate, simulate_exhaustive};
+use aonix::simulation::{Sequential, simulate, simulate_exhaustive};
 use aonix::verify::{certify, Specification};
 
 const PROMOTE_USAGE: &str =
@@ -52,7 +52,7 @@ fn run(args: &[String]) -> Result<(), String> {
         Some("validate") => cmd_validate(args.get(2)),
         Some("hash") => cmd_hash(args.get(2)),
         Some("canon") => cmd_canon(args.get(2)),
-        Some("simulate") => cmd_simulate(args.get(2), args.get(3)),
+        Some("simulate") => cmd_simulate(args.get(2), args.get(3..).unwrap_or_default()),
         Some("truth-table") => cmd_truth_table(args.get(2)),
         Some("mem") => cmd_mem(args),
         Some("play") => cmd_play(args.get(2..).unwrap_or_default()),
@@ -104,10 +104,16 @@ fn cmd_canon(path: Option<&String>) -> Result<(), String> {
     Ok(())
 }
 
-fn cmd_simulate(path: Option<&String>, bits: Option<&String>) -> Result<(), String> {
-    let circuit = load(path)?;
-    let bits = bits.ok_or("missing <input-bits> argument, e.g. 101")?;
-    let input = InputVector::new(parse_bits(bits)?);
+fn cmd_simulate(path: Option<&String>, steps: &[String]) -> Result<(), String> {
+    let document =
+        parse_document(&read(path)?).map_err(|error| format!("invalid .aoncir: {error}"))?;
+    let circuit = document.circuit;
+    let first = steps.first().ok_or("missing <input-bits> argument, e.g. 101")?;
+    // A file with feedback wires is run over time: one argument per step.
+    if let Some(temporal) = &document.temporal {
+        return run_steps(&circuit, &temporal.wires(), steps);
+    }
+    let input = InputVector::new(parse_bits(first)?);
     let output = simulate(&circuit, &input).map_err(|error| error.to_string())?;
 
     let labelled: Vec<String> = circuit
@@ -118,6 +124,22 @@ fn cmd_simulate(path: Option<&String>, bits: Option<&String>) -> Result<(), Stri
         .collect();
     println!("out = {}", bits_to_string(output.as_slice()));
     println!("{}", labelled.join("  "));
+    Ok(())
+}
+
+fn run_steps(circuit: &Circuit, wires: &[(&str, &str)], steps: &[String]) -> Result<(), String> {
+    let mut running = Sequential::new(circuit, wires).map_err(|error| error.to_string())?;
+    for (number, step) in steps.iter().enumerate() {
+        let input: Vec<bool> = parse_bits(step)?.iter().map(|bit| bit.is_one()).collect();
+        let outputs = running.step(&input).map_err(|error| error.to_string())?;
+        let named: Vec<String> = circuit
+            .outputs_in_order()
+            .iter()
+            .zip(outputs)
+            .map(|(port, bit)| format!("{}={}", port.identifier.as_str(), u8::from(bit)))
+            .collect();
+        println!("{}: {}", number + 1, named.join(" "));
+    }
     Ok(())
 }
 
@@ -439,7 +461,8 @@ fn print_usage() {
     println!("  validate     <file.aoncir>          parse + validate, print a summary");
     println!("  hash         <file.aoncir>          print the canonical blake3 hash");
     println!("  canon        <file.aoncir>          print the canonical re-serialization");
-    println!("  simulate     <file.aoncir> <bits>   simulate one input vector (e.g. 101)");
+    println!("  simulate     <file.aoncir> <bits>   simulate one input vector (e.g. 101);");
+    println!("                                      a sequential file takes one per step");
     println!("  truth-table  <file.aoncir>          print the full truth table");
     println!("  mem list     <root>                            list circuits in the memory store");
     println!("  mem show     <root> <name> [params]            show the active version");

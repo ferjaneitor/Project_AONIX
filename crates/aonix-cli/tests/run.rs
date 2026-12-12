@@ -75,3 +75,21 @@ fn a_circuit_is_drawn_to_a_page() {
     assert!(std::fs::read_to_string(&page).unwrap().contains("<svg"));
     let _ = std::fs::remove_file(&page);
 }
+
+#[test]
+fn a_sequential_file_is_simulated_step_by_step() {
+    let cpu = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../aonix/tests/data/temporal/minimal_cpu.aoncir"
+    );
+    // clock, reset: one reset cycle, then the first instruction (LDI 5).
+    let output = Command::new(env!("CARGO_BIN_EXE_aonix-cli"))
+        .args(["simulate", cpu, "01", "11", "00", "10"])
+        .output()
+        .unwrap();
+    assert!(output.status.success());
+    let printed = String::from_utf8(output.stdout).unwrap();
+    assert_eq!(printed.lines().count(), 4, "{printed}");
+    let last = printed.lines().last().unwrap();
+    assert!(last.starts_with("4: acc0=1 acc1=0 acc2=1 acc3=0 pc0=1 pc1=0"), "{printed}");
+}

@@ -12,7 +12,7 @@ use crate::progress::LevelStats;
 
 const COMMANDS: &str = "signal <id> | and|or <gate> <output> <input> <input> | \
                         not <gate> <output> <input> | out <port> <source> | del-gate <gate> | \
-                        del-signal <id> | show | test <bits> | why <bits> | spec <bits> | stop | quit";
+                        del-signal <id> | show | test <bits> | why <bits> | spec <bits> | run <bits>... | stop | quit";
 
 pub(crate) struct Episode {
     pub(crate) state: BuildState,

@@ -3,7 +3,7 @@
 <!-- estado:inicio -->
 > **Estado de implementación** — revisado el 2026-12-11.
 >
-> Parcial: niveles 0–10 implementados (Fases 7 y 12); 11–13 sin implementar.
+> Niveles 0–13 implementados (Fases 7, 12 y 13).
 >
 > | Sección o regla | Estado | Nota |
 > |-----------------|--------|------|

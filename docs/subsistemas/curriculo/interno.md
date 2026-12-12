@@ -6,7 +6,7 @@ fija cómo se implementa la Fase 7.
 
 ## Para qué
 
-Que una persona recorra los niveles (0–10, 61 tareas; 0–5 desde la Fase 7) por la CLI: propone
+Que una persona recorra los niveles (0–13, 71 tareas; 0–5 desde la Fase 7) por la CLI: propone
 acciones, recibe respuesta, y su progreso queda guardado. Es el criterio de
 aceptación de la Fase 7 y la base del coordinador (Fase 9).
 
@@ -194,6 +194,10 @@ no usa factor.
 que teclea una persona, con `best_gates` compuertas cada una, y supera los seis
 niveles: si una tabla del catálogo está mal o una tarea no es resoluble, falla.
 `crates/aonix-cli/tests/play.rs` juega por `stdin`.
+
+## Niveles 11–13 (Fase 13)
+
+Tareas secuenciales: ver [temporalidad](../simulador/temporal.md).
 
 ## Niveles 6–10 (Fase 12)
 

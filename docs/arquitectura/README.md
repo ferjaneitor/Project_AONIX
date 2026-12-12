@@ -18,12 +18,12 @@ arquitectura objetivo está en
 | 2 | `.aoncir` | `aonix-core` (`format::aoncir`) | Implementada |
 | 3 | `.aonclg` | — | Pendiente (Fase 9) |
 | 4 | Validador de acciones | `aonix-validate` | Implementada |
-| 5 | Simulador | `aonix-sim` | Implementada (modos único, lote, exhaustivo) |
+| 5 | Simulador | `aonix-sim` | Implementada (único, lote, exhaustivo, temporal) |
 | 6 | Verificador | `aonix-verify` | Implementada (exhaustiva; `Verified`) |
 | 7 | Evaluador estructural | `aonix-eval` | Implementada |
 | 8 | Pruebas escalables | `aonix-verify` (`suite`) | Implementada (básica) |
 | 9 | Memoria | `aonix-memory` | Canónica, histórica y experimental; resto pendiente |
-| 10 | Currículo | `aonix-curriculum` | Niveles 0–10 |
+| 10 | Currículo | `aonix-curriculum` | Niveles 0–13 |
 | 11 | Traducción humana | `aonix-trans-human` | Implementada |
 | 12 | Traducción para IA | `aonix-trans-ai` | Implementada |
 | 13 | Visualización 2D | `aonix-vis` | Modelo visual y visor HTML; Vulkan pendiente |

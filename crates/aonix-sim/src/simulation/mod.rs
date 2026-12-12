@@ -14,6 +14,9 @@
 //! [`aonix_core::netlist::Netlist`].
 
 pub mod evaluation;
+mod temporal;
+
+pub use temporal::{Sequential, TemporalError};
 
 pub use evaluation::{
     MAX_EXHAUSTIVE_INPUT_BITS, eval_block, eval_nodes, exhaustive_blocks, lane_bits, simulate, simulate_batch,

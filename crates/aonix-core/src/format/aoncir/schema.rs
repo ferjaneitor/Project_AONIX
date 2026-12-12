@@ -51,6 +51,10 @@ pub struct AoncirDocument {
     #[serde(default)]
     pub layout: Option<toml::Table>,
 
+    /// Feedback wires of a sequential circuit.
+    #[serde(default)]
+    pub temporal: Option<super::document::Temporal>,
+
     /// Reserved for the ancestor chain. Not validated in Phase 1.B.
     #[serde(default)]
     pub history: Option<toml::Value>,

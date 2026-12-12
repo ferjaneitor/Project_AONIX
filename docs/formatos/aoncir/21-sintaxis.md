@@ -324,6 +324,22 @@ Reglas:
 
 ---
 
+## Sección `[temporal]` (opcional)
+
+Cierra un circuito secuencial. El grafo sigue siendo acíclico; cada entrada de
+`feedback` es un cable de un puerto de salida a un puerto de entrada, que es
+donde el lazo queda roto y documentado ([03](03-especificacion.md) §2).
+
+```toml
+[temporal]
+feedback = [{ from = "q", to = "q_previous" }]
+```
+
+Reglas: `from` es un puerto de salida, `to` un puerto de entrada y ninguna
+entrada recibe dos cables. El hash canónico identifica el circuito combinacional
+y no incluye los cables. Semántica en
+[temporalidad](../../subsistemas/simulador/temporal.md).
+
 ## Sección `[layout]` (opcional)
 
 Posiciones 2D para visualización. No afecta el hash canónico.

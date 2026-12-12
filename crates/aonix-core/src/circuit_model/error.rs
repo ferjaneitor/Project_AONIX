@@ -16,6 +16,11 @@ pub type AonixResult<T> = Result<T, AonixError>;
 /// for downstream tooling to map it to the documented `cause_code`.
 #[derive(Debug, Clone, Error, PartialEq, Eq)]
 pub enum AonixError {
+    /// A `[temporal]` wire that does not go from an output port to a free
+    /// input port.
+    #[error("invalid feedback wire: {detail}")]
+    InvalidFeedback { detail: String },
+
     /// Identifier with invalid syntax (empty or contains characters outside
     /// `[a-z0-9_]`, or does not start with a lowercase letter).
     #[error("invalid identifier syntax: {identifier:?}")]

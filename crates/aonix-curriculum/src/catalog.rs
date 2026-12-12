@@ -8,10 +8,10 @@ use aonix_core::circuit_model::{
     SemanticGroupIdentifier, SemanticGroupKind, SemanticGroupMember, SemanticTag, SignalIdentifier,
 };
 use aonix_core::format::aoncir;
-use aonix_verify::{ReferenceFunction, Specification, TruthTable};
+use aonix_verify::{MachineStep, ReferenceFunction, Specification, TruthTable};
 use serde::Deserialize;
 
-use crate::reference;
+use crate::{machine, reference};
 
 /// A catalog file that cannot be used. Loading is all or nothing.
 #[derive(Debug, thiserror::Error)]
@@ -61,14 +61,22 @@ pub struct BuildTask {
 pub enum TaskSpec {
     Table(TruthTable),
     Reference(fn(&[bool]) -> Vec<bool>),
+    /// A sequential task: feedback wires and the machine it must behave as.
+    Sequential {
+        wires: Vec<(String, String)>,
+        /// Leading outputs the machine says something about.
+        observed: usize,
+        machine: MachineStep,
+    },
 }
 
 impl BuildTask {
-    /// What the outputs must be for `input`.
+    /// What the outputs must be for `input`, in a combinational task.
     ///
     /// # Panics
     ///
-    /// If `input` does not hold one value per input port.
+    /// If `input` does not hold one value per input port, or the task is
+    /// sequential.
     pub fn expected(&self, input: &[bool]) -> Vec<bool> {
         match &self.spec {
             TaskSpec::Table(table) => table
@@ -76,16 +84,18 @@ impl BuildTask {
                 .cloned()
                 .expect("a catalog table is complete"),
             TaskSpec::Reference(function) => function(input),
+            TaskSpec::Sequential { .. } => panic!("a sequential task has no table"),
         }
     }
 
-    /// The same, for the verifier.
-    pub fn specification(&self) -> Specification {
+    /// The same, for the combinational verifier; `None` for a sequential task.
+    pub fn specification(&self) -> Option<Specification> {
         match &self.spec {
-            TaskSpec::Table(table) => Specification::TruthTable(table.clone()),
-            TaskSpec::Reference(function) => Specification::ReferenceFunction(
+            TaskSpec::Table(table) => Some(Specification::TruthTable(table.clone())),
+            TaskSpec::Reference(function) => Some(Specification::ReferenceFunction(
                 ReferenceFunction::new(self.inputs.len(), self.outputs.len(), *function),
-            ),
+            )),
+            TaskSpec::Sequential { .. } => None,
         }
     }
 }
@@ -98,7 +108,7 @@ pub enum QuizKind {
     SignalTypes(Vec<(String, Circuit)>),
 }
 
-const LEVELS: [&str; 11] = [
+const LEVELS: [&str; 14] = [
     include_str!("../catalog/level-0.toml"),
     include_str!("../catalog/level-1.toml"),
     include_str!("../catalog/level-2.toml"),
@@ -110,6 +120,9 @@ const LEVELS: [&str; 11] = [
     include_str!("../catalog/level-8.toml"),
     include_str!("../catalog/level-9.toml"),
     include_str!("../catalog/level-10.toml"),
+    include_str!("../catalog/level-11.toml"),
+    include_str!("../catalog/level-12.toml"),
+    include_str!("../catalog/level-13.toml"),
 ];
 
 const DIDACTIC: [(&str, &str); 6] = [
@@ -209,6 +222,9 @@ struct TaskFile {
     reference: Option<String>,
     width: Option<usize>,
     goal: Option<String>,
+    machine: Option<String>,
+    #[serde(default)]
+    feedback: Vec<(String, String)>,
     best_gates: Option<usize>,
 }
 
@@ -267,6 +283,7 @@ fn parse_task(file: TaskFile) -> Result<Task, CatalogError> {
                 || !file.outputs.is_empty()
                 || file.truth.is_some()
                 || file.reference.is_some()
+                || file.machine.is_some()
             {
                 return Err(fail("a quiz has no interface or table"));
             }
@@ -343,9 +360,15 @@ fn parse_build(file: &TaskFile) -> Result<BuildTask, CatalogError> {
     if inputs.is_empty() || outputs.is_empty() {
         return Err(wrong("needs inputs and outputs"));
     }
+    if file.machine.is_none() && !file.feedback.is_empty() {
+        return Err(wrong("only a machine has feedback"));
+    }
     let spec = match (&file.truth, &file.reference) {
-        (Some(truth), None) => TaskSpec::Table(parse_table(truth, &file.outputs, inputs.len())?),
-        (None, Some(name)) => {
+        (None, None) if file.machine.is_some() => parse_machine(file)?,
+        (Some(truth), None) if file.machine.is_none() => {
+            TaskSpec::Table(parse_table(truth, &file.outputs, inputs.len())?)
+        }
+        (None, Some(name)) if file.machine.is_none() => {
             let found = file
                 .width
                 .and_then(|width| reference::lookup(name, width))
@@ -358,7 +381,7 @@ fn parse_build(file: &TaskFile) -> Result<BuildTask, CatalogError> {
             }
             TaskSpec::Reference(found.function)
         }
-        _ => return Err(wrong("needs a truth table or a reference, one of the two")),
+        _ => return Err(wrong("needs one of: a truth table, a reference, a machine")),
     };
 
     Ok(BuildTask {
@@ -368,6 +391,28 @@ fn parse_build(file: &TaskFile) -> Result<BuildTask, CatalogError> {
         spec,
         goal: file.goal.clone(),
         best_gates: file.best_gates.ok_or_else(|| wrong("missing best_gates"))?,
+    })
+}
+
+fn parse_machine(file: &TaskFile) -> Result<TaskSpec, CatalogError> {
+    let wrong = |detail: &str| CatalogError(detail.to_string());
+    let (observed, step) = file
+        .machine
+        .as_deref()
+        .and_then(machine::lookup)
+        .ok_or_else(|| wrong("unknown machine"))?;
+    let named = |ports: &[PortFile], name: &str| ports.iter().any(|port| port.name == name);
+    let fits = file
+        .feedback
+        .iter()
+        .all(|(from, to)| named(&file.outputs, from) && named(&file.inputs, to));
+    if !fits || file.feedback.is_empty() || observed > file.outputs.len() || file.goal.is_none() {
+        return Err(wrong("a machine needs a goal and wires between its ports"));
+    }
+    Ok(TaskSpec::Sequential {
+        wires: file.feedback.clone(),
+        observed,
+        machine: step,
     })
 }
 

@@ -10,13 +10,13 @@
 
 ## Estado actual (resumen)
 
-- **Fase del roadmap:** Fases 1–10 **implementadas** y la 12; la 11 en parte (niveles 0–5 jugables con
+- **Fase del roadmap:** Fases 1–10 **implementadas** y las 12–13; la 11 en parte (niveles 0–5 jugables con
   `aonix-cli play`; explicaciones con `aonix-cli explain`). La [revisión estructural](../revision/2026-12/00-README.md)
-  (etapas 0–7) está aplicada. **Siguiente: Fase 13 (temporalidad).** Falta ver
+  (etapas 0–7) está aplicada. **Siguiente: Fase 14 (robustez).** Falta ver
   el CI en verde: todavía no se ha ejecutado.
 - **Estructura:** **workspace Cargo multi-crate** (14 crates).
 - **Salud (2026-12-11, `rustc 1.89`):** `cargo build`, `cargo test --workspace`
-  (**345 tests** en verde, 3 ignorados), `cargo clippy -D warnings` y
+  (**353 tests** en verde, 3 ignorados), `cargo clippy -D warnings` y
   `cargo doc -D warnings` limpios.
 - **Reglas absolutas:** R2 (solo AND/OR/NOT) blindada por tipos, en el tipo de
   compuerta y en su aridad. R1 (2D) aún no tiene representación geométrica que
@@ -26,7 +26,7 @@
 
 ```bash
 cargo build --workspace
-cargo test  --workspace            # 345 tests, 0 fallos
+cargo test  --workspace            # 353 tests, 0 fallos
 cargo clippy --workspace --all-targets -- -D warnings   # 0 warnings
 RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps   # 0 warnings
 # CLI:
@@ -79,7 +79,7 @@ facade `aonix` mantiene estables las rutas `aonix::circuit_model`, `aonix::forma
 | 10 | Coordinador central | ✅ completa y verificada |
 | 11 | Visualización 2D Vulkan | 🟡 modelo visual y visor HTML; **Vulkan pendiente** (decisión P-01) |
 | 12 | Niveles avanzados / ALU (6–10) | ✅ completa y verificada |
-| 13 | Temporalidad / CPU mínima | ⬜ pendiente |
+| 13 | Temporalidad / CPU mínima (11–13) | ✅ completa y verificada |
 | 14 | Robustecimiento y benchmarks | ⬜ continua |
 
 ### Detalle Fase 1 (sub-fases)
@@ -111,6 +111,14 @@ encadenada, con verificación exhaustiva y este historial por cada cambio**.
 ---
 
 ## Bitácora (entradas, más reciente arriba)
+
+### 2026-12-12 — Fase 13: temporalidad y niveles 11–13
+- Circuitos secuenciales como grafo acíclico más cables de realimentación
+  declarados en `[temporal]`; ningún elemento de memoria nuevo (R2 intacta).
+- Verificación sobre todas las secuencias, recorriendo los pares de estados, con el
+  contraejemplo más corto.
+- 10 tareas (latches, flip-flops, registros, memoria, contador, decodificador,
+  acumulador) y una CPU mínima de ejemplo que ejecuta su programa.
 
 ### 2026-12-12 — Fase 12: niveles 6–10
 - 20 tareas nuevas: buses, aritmética de 1 a 32 bits, flags y ALU de 4 bits, con
@@ -416,8 +424,8 @@ encadenada, con verificación exhaustiva y este historial por cada cambio**.
 
 ## Siguiente paso concreto
 
-**Fase 13 — Temporalidad y niveles 11–13:** reloj, reset, enable, registros,
-memoria y una CPU mínima ([roadmap](11-roadmap.md)).
+**Fase 14 — Robustecimiento:** rendimiento, *fuzzing* del parser, regresión y
+pendientes de la revisión ([roadmap](11-roadmap.md)).
 
 Pendiente de decisión: backend de Vulkan (P-01). Sigue sin verse el CI: falta el
 pull request.

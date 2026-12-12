@@ -11,10 +11,11 @@ use aonix_memory::{CircuitKey, MemoryStore, PromotionOutcome};
 use aonix_trans_human::{explain_failure, explain_replacement};
 use aonix_verify::{Guarantee, Specification, VerificationReport, certify, check};
 
-use crate::catalog::{BuildTask, Catalog, CatalogError, Level, Task, TaskKind};
+use crate::catalog::{BuildTask, Catalog, CatalogError, Level, Task, TaskKind, TaskSpec};
 use crate::episode::{Episode, parse_bits, shares_a_signal};
 use crate::progress::{Progress, ProgressError, gate_limit};
 use crate::quiz::{Answer, Quiz};
+use crate::sequential;
 
 /// Failing rows shown after a wrong circuit.
 const SHOWN_FAILURES: usize = 5;
@@ -143,6 +144,12 @@ impl Session {
         let (level, task) = (current.level, current.task);
         let (mut text, over) = match &mut current.activity {
             Activity::Build(_) if verb == "spec" => (self.expected(level, task, arguments), false),
+            Activity::Build(episode) if verb == "run" => {
+                let TaskKind::Build(build) = &self.catalog.levels[level].tasks[task].kind else {
+                    unreachable!("only a build task has an episode");
+                };
+                (sequential::run(build, &episode.state, arguments), false)
+            }
             Activity::Build(episode) if verb == "stop" => {
                 let circuit = episode.state.finalize().map_err(|error| error.to_string());
                 self.judge(level, task, circuit)
@@ -204,7 +211,9 @@ impl Session {
             Ok(circuit) => circuit,
             Err(error) => return (format!("not finished: {error}"), false),
         };
-        let specification = build.specification();
+        let Some(specification) = build.specification() else {
+            return judge_sequence(&mut self.progress, level, task, &circuit);
+        };
         let (report, guarantee) = match check(&circuit, &specification) {
             Ok(checked) => checked,
             Err(error) => return (error.to_string(), false),
@@ -218,11 +227,7 @@ impl Session {
         }
         let metrics = evaluate(&circuit);
         if metrics.dead_signals > 0 {
-            let text = format!(
-                "Correct, but {} signal(s) are unused: delete them (del-gate, del-signal) and stop again.",
-                metrics.dead_signals
-            );
-            return (text, false);
+            return (unused(metrics.dead_signals), false);
         }
 
         let gates = metrics.gate_count_total;
@@ -249,11 +254,7 @@ impl Session {
                 }
             }
         }
-        let shares = shares_a_signal(&circuit);
-        let record = self.progress.tasks.entry(task.id.clone()).or_default();
-        record.solved = true;
-        record.best_gates = Some(record.best_gates.map_or(gates, |best| best.min(gates)));
-        record.shares_signal |= shares;
+        record_solved(&mut self.progress, &task.id, &circuit, gates);
         (text, true)
     }
 
@@ -262,6 +263,9 @@ impl Session {
         let TaskKind::Build(build) = &self.catalog.levels[level].tasks[task].kind else {
             unreachable!("only a build task has an episode");
         };
+        if matches!(build.spec, TaskSpec::Sequential { .. }) {
+            return sequential::expected(build, arguments);
+        }
         let count = build.inputs.len();
         let input = match arguments {
             [bits] => parse_bits(bits).filter(|input| input.len() == count),
@@ -375,6 +379,48 @@ impl Session {
     }
 }
 
+/// The same as `judge`, for a sequential task: no memory, which compares
+/// combinational functions.
+fn judge_sequence(
+    progress: &mut Progress,
+    level: &Level,
+    task: &Task,
+    circuit: &Circuit,
+) -> (String, bool) {
+    let TaskKind::Build(build) = &task.kind else {
+        unreachable!("only a build task has an episode");
+    };
+    let checked = match sequential::check(build, circuit) {
+        Ok(checked) => checked,
+        Err(reply) => return reply,
+    };
+    let metrics = evaluate(circuit);
+    if metrics.dead_signals > 0 {
+        return (unused(metrics.dead_signals), false);
+    }
+    let gates = metrics.gate_count_total;
+    let mut text = format!("Solved with {gates} gate(s), checked {checked}.");
+    if let Some(limit) = gate_limit(level, task) {
+        let _ = write!(text, " Limit {limit}.");
+    }
+    record_solved(progress, &task.id, circuit, gates);
+    (text, true)
+}
+
+fn record_solved(progress: &mut Progress, id: &str, circuit: &Circuit, gates: usize) {
+    let shares = shares_a_signal(circuit);
+    let record = progress.tasks.entry(id.to_string()).or_default();
+    record.solved = true;
+    record.best_gates = Some(record.best_gates.map_or(gates, |best| best.min(gates)));
+    record.shares_signal |= shares;
+}
+
+fn unused(count: usize) -> String {
+    format!(
+        "Correct, but {count} signal(s) are unused: delete them (del-gate, del-signal) and stop again."
+    )
+}
+
 /// Above this many inputs the table is not printed.
 const SHOWN_INPUTS: usize = 6;
 
@@ -388,6 +434,9 @@ fn goal(build: &BuildTask) -> String {
             .collect::<Vec<_>>()
             .join(" ")
     };
+    if matches!(build.spec, TaskSpec::Sequential { .. }) {
+        return sequential::goal(build);
+    }
     let inputs = build.inputs.len();
     if inputs > SHOWN_INPUTS {
         let definition = build.goal.as_deref().unwrap_or("see spec");

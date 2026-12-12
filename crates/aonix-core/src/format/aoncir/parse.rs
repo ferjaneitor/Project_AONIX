@@ -25,7 +25,7 @@ use crate::circuit_model::{
     SignalReference,
 };
 
-use super::document::CircuitDocument;
+use super::document::{CircuitDocument, Temporal};
 use super::hash::hash_canonical;
 use super::schema::{
     AoncirDocument, GateEntry, OutputAssignmentEntry, PortEntry, SemanticGroupEntry,
@@ -69,11 +69,38 @@ pub fn parse_document(input: &str) -> AonixResult<CircuitDocument> {
         }
     }
 
+    let temporal = document.temporal;
+    if let Some(temporal) = &temporal {
+        validate_wires(temporal, &circuit)?;
+    }
+
     Ok(CircuitDocument {
         meta,
         layout: document.layout,
         circuit,
+        temporal,
     })
+}
+
+/// Each wire goes from an output port to an input port no other wire drives.
+fn validate_wires(temporal: &Temporal, circuit: &Circuit) -> AonixResult<()> {
+    let named = |ports: &[Port], name: &str| {
+        ports.iter().any(|port| port.identifier.as_str() == name)
+    };
+    let mut driven = HashSet::new();
+    for (from, to) in temporal.wires() {
+        let detail = if !named(circuit.outputs_in_order(), from) {
+            format!("{from:?} is not an output port")
+        } else if !named(circuit.inputs_in_order(), to) {
+            format!("{to:?} is not an input port")
+        } else if !driven.insert(to) {
+            format!("two wires drive {to:?}")
+        } else {
+            continue;
+        };
+        return Err(AonixError::InvalidFeedback { detail });
+    }
+    Ok(())
 }
 
 fn build_circuit(document: &AoncirDocument) -> AonixResult<Circuit> {

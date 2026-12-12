@@ -17,6 +17,33 @@ pub struct CircuitDocument {
     /// are not kept: they are recomputed and could contradict the circuit (D-7).
     pub layout: Option<toml::Table>,
     pub circuit: Circuit,
+    /// `[temporal]`: what closes a sequential circuit.
+    pub temporal: Option<Temporal>,
+}
+
+/// The feedback wires of a sequential circuit, each from an output port to an
+/// input port: the loop is broken, and documented, there (`docs/03` §2).
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Temporal {
+    pub feedback: Vec<Wire>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Wire {
+    pub from: String,
+    pub to: String,
+}
+
+impl Temporal {
+    /// The wires as (output port, input port) pairs.
+    pub fn wires(&self) -> Vec<(&str, &str)> {
+        self.feedback
+            .iter()
+            .map(|wire| (wire.from.as_str(), wire.to.as_str()))
+            .collect()
+    }
 }
 
 impl From<Circuit> for CircuitDocument {
@@ -26,6 +53,7 @@ impl From<Circuit> for CircuitDocument {
             meta: MetaSection::unnamed(),
             layout: None,
             circuit,
+            temporal: None,
         }
     }
 }

@@ -22,8 +22,10 @@ pub mod generators;
 pub mod spec;
 pub mod suite;
 pub mod report;
+mod sequence;
 pub mod verify;
 
+pub use sequence::{MachineStep, SequenceOutcome, verify_sequence};
 pub use report::{Decision, FailingCase, Guarantee, VerificationReport, VerifyError};
 pub use spec::{Coverage, ReferenceFunction, Specification, SpecError, TruthTable};
 pub use generators::{edge_cases, exhaustive, random, EXHAUSTIVE_LIMIT};

@@ -1,7 +1,7 @@
 # Currículo y tareas (capa 10)
 
 **Crate:** `aonix-curriculum`.
-**Estado:** niveles 0–10 implementados (Fases 7 y 12). Niveles 11–13, pendientes.
+**Estado:** niveles 0–13 implementados (Fases 7, 12 y 13).
 **Cómo funciona:** [interno.md](interno.md) · [plan seguido](plan-fase-7.md).
 
 ```powershell
@@ -28,7 +28,6 @@ fallo, y qué ve el agente.
 
 ## Pendiente
 
-- Niveles 11–13 (Fase 13 del [roadmap](../../proyecto/11-roadmap.md)).
 - Versión y hash por tarea, para el registro `.aonclg` (Fase 11).
 - Explicación humana, que la matriz recomienda en los niveles 4 y 5 (Fase 8).
 - Estabilidad por semillas, diversidad y repaso de niveles anteriores.

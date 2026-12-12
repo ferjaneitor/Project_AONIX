@@ -19,7 +19,7 @@ cargo run -q -p aonix-cli -- help
 | `validate` | `<file.aoncir>` | `valid: N input(s), N output(s), N signal(s), N gate(s), N semantic group(s)` |
 | `hash` | `<file.aoncir>` | `blake3:<hex>` |
 | `canon` | `<file.aoncir>` | El `.aoncir` reescrito por el writer canónico (conserva `[meta]` y `[layout]`) |
-| `simulate` | `<file.aoncir> <bits>` | `out = <bits>` y `puerto=bit` por salida; `<bits>` en orden de puertos de entrada, p. ej. `101` |
+| `simulate` | `<file.aoncir> <bits> [<bits> …]` | `out = <bits>` y `puerto=bit` por salida. Con `[temporal]`, un argumento por paso (solo las entradas sin cable) |
 | `truth-table` | `<file.aoncir>` | Cabecera `# entradas \| salidas` y una fila por combinación (LSB-first) |
 | `mem list` | `<root>` | Claves almacenadas |
 | `mem show` | `<root> <name> [params]` | Hash e interfaz del activo |

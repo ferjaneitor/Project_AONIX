@@ -101,6 +101,7 @@ name = "aonix-sim"
 version = "0.1.0"
 dependencies = [
  "aonix-core",
+ "thiserror",
 ]
 
 [[package]]

@@ -1,0 +1,109 @@
+[level]
+id = 12
+name = "Memoria lógica"
+version = "1.0.0"
+required = 3
+max_invalid_percent = 10
+
+[[task]]
+id = "register_4bit"
+name = "Registro de 4 bits"
+inputs = [
+  { name = "d0", tag = "data_bit" },
+  { name = "d1", tag = "data_bit" },
+  { name = "d2", tag = "data_bit" },
+  { name = "d3", tag = "data_bit" },
+  { name = "load", tag = "write_enable" },
+  { name = "clock", tag = "clock" },
+  { name = "m0_previous", tag = "data_bit" },
+  { name = "m1_previous", tag = "data_bit" },
+  { name = "m2_previous", tag = "data_bit" },
+  { name = "m3_previous", tag = "data_bit" },
+  { name = "q0_previous", tag = "data_bit" },
+  { name = "q1_previous", tag = "data_bit" },
+  { name = "q2_previous", tag = "data_bit" },
+  { name = "q3_previous", tag = "data_bit" },
+]
+outputs = [
+  { name = "q0", tag = "data_bit" },
+  { name = "q1", tag = "data_bit" },
+  { name = "q2", tag = "data_bit" },
+  { name = "q3", tag = "data_bit" },
+  { name = "m0", tag = "data_bit" },
+  { name = "m1", tag = "data_bit" },
+  { name = "m2", tag = "data_bit" },
+  { name = "m3", tag = "data_bit" },
+]
+feedback = [["m0", "m0_previous"], ["m1", "m1_previous"], ["m2", "m2_previous"], ["m3", "m3_previous"], ["q0", "q0_previous"], ["q1", "q1_previous"], ["q2", "q2_previous"], ["q3", "q3_previous"]]
+machine = "register_4bit"
+goal = "with load = 1, a rising clock stores d; with load = 0 the register keeps its value"
+best_gates = 39
+
+[[task]]
+id = "register_bank_2x2"
+name = "Banco de 2 registros de 2 bits"
+inputs = [
+  { name = "d0", tag = "data_bit" },
+  { name = "d1", tag = "data_bit" },
+  { name = "address", tag = "data_bit" },
+  { name = "write", tag = "write_enable" },
+  { name = "clock", tag = "clock" },
+  { name = "m00_previous", tag = "data_bit" },
+  { name = "m01_previous", tag = "data_bit" },
+  { name = "m10_previous", tag = "data_bit" },
+  { name = "m11_previous", tag = "data_bit" },
+  { name = "c00_previous", tag = "data_bit" },
+  { name = "c01_previous", tag = "data_bit" },
+  { name = "c10_previous", tag = "data_bit" },
+  { name = "c11_previous", tag = "data_bit" },
+]
+outputs = [
+  { name = "q0", tag = "data_bit" },
+  { name = "q1", tag = "data_bit" },
+  { name = "m00", tag = "data_bit" },
+  { name = "m01", tag = "data_bit" },
+  { name = "m10", tag = "data_bit" },
+  { name = "m11", tag = "data_bit" },
+  { name = "c00", tag = "data_bit" },
+  { name = "c01", tag = "data_bit" },
+  { name = "c10", tag = "data_bit" },
+  { name = "c11", tag = "data_bit" },
+]
+feedback = [["m00", "m00_previous"], ["m01", "m01_previous"], ["m10", "m10_previous"], ["m11", "m11_previous"], ["c00", "c00_previous"], ["c01", "c01_previous"], ["c10", "c10_previous"], ["c11", "c11_previous"]]
+machine = "register_bank_2x2"
+goal = "with write = 1, a rising clock stores d in the register numbered by address; q always shows that register"
+best_gates = 49
+
+[[task]]
+id = "memory_4x1"
+name = "Memoria de 4 palabras de 1 bit"
+inputs = [
+  { name = "d", tag = "data_bit" },
+  { name = "a0", tag = "data_bit" },
+  { name = "a1", tag = "data_bit" },
+  { name = "write", tag = "write_enable" },
+  { name = "clock", tag = "clock" },
+  { name = "m0_previous", tag = "data_bit" },
+  { name = "m1_previous", tag = "data_bit" },
+  { name = "m2_previous", tag = "data_bit" },
+  { name = "m3_previous", tag = "data_bit" },
+  { name = "c0_previous", tag = "data_bit" },
+  { name = "c1_previous", tag = "data_bit" },
+  { name = "c2_previous", tag = "data_bit" },
+  { name = "c3_previous", tag = "data_bit" },
+]
+outputs = [
+  { name = "q", tag = "data_bit" },
+  { name = "m0", tag = "data_bit" },
+  { name = "m1", tag = "data_bit" },
+  { name = "m2", tag = "data_bit" },
+  { name = "m3", tag = "data_bit" },
+  { name = "c0", tag = "data_bit" },
+  { name = "c1", tag = "data_bit" },
+  { name = "c2", tag = "data_bit" },
+  { name = "c3", tag = "data_bit" },
+]
+feedback = [["m0", "m0_previous"], ["m1", "m1_previous"], ["m2", "m2_previous"], ["m3", "m3_previous"], ["c0", "c0_previous"], ["c1", "c1_previous"], ["c2", "c2_previous"], ["c3", "c3_previous"]]
+machine = "memory_4x1"
+goal = "with write = 1, a rising clock stores d at address a1 a0; q always shows the word at that address"
+best_gates = 59

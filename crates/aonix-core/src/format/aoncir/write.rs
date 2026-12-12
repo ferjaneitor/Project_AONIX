@@ -49,7 +49,13 @@ pub fn write(circuit: &Circuit) -> String {
 /// Serializes a whole document. `[meta].hash_canonical` is computed from the
 /// circuit, whatever the document says.
 pub fn write_document(document: &CircuitDocument) -> String {
-    render(&document.meta, document.layout.as_ref(), &document.circuit)
+    let mut out = render(&document.meta, document.layout.as_ref(), &document.circuit);
+    if let Some(temporal) = &document.temporal {
+        let section = BTreeMap::from([("temporal", temporal)]);
+        out.push('\n');
+        out.push_str(&toml::to_string(&section).expect("wires are valid TOML"));
+    }
+    out
 }
 
 fn render(meta: &MetaSection, layout: Option<&toml::Table>, circuit: &Circuit) -> String {

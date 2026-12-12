@@ -13,7 +13,7 @@ fn catalog_has_the_tasks_of_the_norm() {
         .iter()
         .map(|level| level.tasks.len())
         .collect();
-    assert_eq!(counts, [4, 4, 16, 6, 5, 6, 3, 4, 8, 3, 2]);
+    assert_eq!(counts, [4, 4, 16, 6, 5, 6, 3, 4, 8, 3, 2, 4, 3, 3]);
     assert!(
         catalog
             .levels
@@ -260,6 +260,17 @@ fn every_task_can_be_solved_at_its_best_known_size_and_all_levels_pass() {
         let store = MemoryStore::open(data.join("memory"));
         assert_eq!(store.active(&key).unwrap().is_none(), wide, "{task}");
     }
+    for (task, lines) in temporal_solutions() {
+        let reply = solve_lines(&mut session, &task, &lines);
+        assert!(reply.contains("Solved"), "{task}: {reply}");
+        // The decoder is combinational; the rest are checked over sequences.
+        let sequential = task != "instruction_decoder";
+        assert_eq!(
+            reply.contains("every sequence"),
+            sequential,
+            "{task}: {reply}"
+        );
+    }
     for level in &Catalog::builtin().unwrap().levels {
         let report = session.progress().report(level);
         assert!(report.passed(), "level {}", level.id);
@@ -272,7 +283,7 @@ fn every_task_can_be_solved_at_its_best_known_size_and_all_levels_pass() {
         }
     }
     // The record is on disk, not only in the session.
-    assert_eq!(open(&data).progress().tasks.len(), 61);
+    assert_eq!(open(&data).progress().tasks.len(), 71);
 }
 
 #[test]
@@ -553,6 +564,45 @@ fn a_wide_task_is_described_and_answers_instead_of_printing_its_table() {
     let failed = say(&mut session, "stop");
     assert!(
         failed.contains("Failed") && failed.contains("expected"),
+        "{failed}"
+    );
+}
+
+fn temporal_solutions() -> Vec<(String, Vec<String>)> {
+    include_str!("data/solutions_11_13.txt")
+        .lines()
+        .map(|line| {
+            let (task, lines) = line.split_once('|').unwrap();
+            (
+                task.to_string(),
+                lines.split(';').map(String::from).collect(),
+            )
+        })
+        .collect()
+}
+
+#[test]
+fn a_sequential_task_is_tried_and_judged_over_time() {
+    let mut session = open(&folder("sequential"));
+    pass_up_to(&mut session, 5);
+    for (task, lines) in advanced_solutions() {
+        solve_lines(&mut session, &task, &lines);
+    }
+    let shown = say(&mut session, "play sr_latch");
+    assert!(
+        shown.contains("q -> q_previous") && shown.contains("run <bits>"),
+        "{shown}"
+    );
+    // The expected behaviour can be asked: set, then hold.
+    assert_eq!(say(&mut session, "spec 10 00"), "1: q=1\n2: q=1");
+    say(&mut session, "signal t");
+    say(&mut session, "or g t s q_previous");
+    say(&mut session, "out q t");
+    assert_eq!(say(&mut session, "run 10 01"), "1: q=1\n2: q=1");
+    let failed = say(&mut session, "stop");
+    assert!(failed.contains("Failed after this sequence"), "{failed}");
+    assert!(
+        failed.contains("2: s=0 r=1") && failed.contains("expected q=0"),
         "{failed}"
     );
 }

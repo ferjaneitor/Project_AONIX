@@ -256,7 +256,7 @@ pub fn catalog_task(catalog: &Catalog, id: &str) -> Option<EpisodeTask> {
         inputs: build.inputs.clone(),
         outputs: build.outputs.clone(),
         groups: build.groups.clone(),
-        specification: build.specification(),
+        specification: build.specification()?,
         best_gates: Some(build.best_gates),
     })
 }

@@ -3,9 +3,11 @@
 
 pub mod catalog;
 mod episode;
+mod machine;
 pub mod progress;
 mod quiz;
 mod reference;
+mod sequential;
 pub mod session;
 
 pub use catalog::{

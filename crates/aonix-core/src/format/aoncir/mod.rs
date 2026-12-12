@@ -15,7 +15,7 @@ pub mod parse;
 pub mod write;
 pub mod hash;
 
-pub use document::CircuitDocument;
+pub use document::{CircuitDocument, Temporal, Wire};
 pub use parse::{parse, parse_document, SUPPORTED_FORMAT_VERSION};
 pub use schema::MetaSection;
 pub use write::{write, write_document};

@@ -1,0 +1,75 @@
+[level]
+id = 11
+name = "Estado y reloj"
+version = "1.0.0"
+required = 4
+max_invalid_percent = 10
+
+[[task]]
+id = "sr_latch"
+name = "Latch SR"
+inputs = [
+  { name = "s", tag = "data_bit" },
+  { name = "r", tag = "data_bit" },
+  { name = "q_previous", tag = "data_bit" },
+]
+outputs = [
+  { name = "q", tag = "data_bit" },
+]
+feedback = [["q", "q_previous"]]
+machine = "sr_latch"
+goal = "q keeps its value; s = 1 sets it, r = 1 clears it (s = r = 1 is never used)"
+best_gates = 3
+
+[[task]]
+id = "d_latch"
+name = "Latch D"
+inputs = [
+  { name = "d", tag = "data_bit" },
+  { name = "enable", tag = "enable" },
+  { name = "q_previous", tag = "data_bit" },
+]
+outputs = [
+  { name = "q", tag = "data_bit" },
+]
+feedback = [["q", "q_previous"]]
+machine = "d_latch"
+goal = "while enable is 1, q follows d; while it is 0, q keeps its value"
+best_gates = 4
+
+[[task]]
+id = "d_flip_flop"
+name = "Flip-flop D"
+inputs = [
+  { name = "d", tag = "data_bit" },
+  { name = "clock", tag = "clock" },
+  { name = "m_previous", tag = "data_bit" },
+  { name = "q_previous", tag = "data_bit" },
+]
+outputs = [
+  { name = "q", tag = "data_bit" },
+  { name = "m", tag = "data_bit" },
+]
+feedback = [["m", "m_previous"], ["q", "q_previous"]]
+machine = "d_flip_flop"
+goal = "q takes, when clock goes to 1, the value d had while clock was 0, and keeps it"
+best_gates = 8
+
+[[task]]
+id = "d_flip_flop_reset"
+name = "Flip-flop D con reset"
+inputs = [
+  { name = "d", tag = "data_bit" },
+  { name = "clock", tag = "clock" },
+  { name = "reset", tag = "reset" },
+  { name = "m_previous", tag = "data_bit" },
+  { name = "q_previous", tag = "data_bit" },
+]
+outputs = [
+  { name = "q", tag = "data_bit" },
+  { name = "m", tag = "data_bit" },
+]
+feedback = [["m", "m_previous"], ["q", "q_previous"]]
+machine = "d_flip_flop_reset"
+goal = "q takes, when clock goes to 1, the value d had while clock was 0, and keeps it; reset = 1 while clock is 0 loads a 0 instead"
+best_gates = 10

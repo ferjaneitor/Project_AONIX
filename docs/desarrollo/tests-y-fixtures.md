@@ -1,6 +1,6 @@
 # Tests y fixtures
 
-Total: **345 tests** = 132 unitarios (dentro de cada crate) + 210 de
+Total: **353 tests** = 132 unitarios (dentro de cada crate) + 218 de
 integración (en `crates/aonix/tests/` y `crates/aonix-cli/tests/`) + 3 doctests, más 3 marcados `#[ignore]`
 (2 mediciones de rendimiento y la regeneración de la referencia).
 
@@ -42,11 +42,12 @@ integración (en `crates/aonix/tests/` y `crates/aonix-cli/tests/`) + 3 doctests
 | `phase5_testing.rs` | 5 | Suites combinadas, regresión, reproducibilidad |
 | `optimizer_fidelity.rs` | 4 | Se prueba la siguiente oportunidad; las etiquetas no se pierden; sumador redundante de 4 bits; garantía declarada |
 | `recertification.rs` | 3 | Criterios originales: sumador de 4 bits por acciones y en memoria; de 8 bits con todas las suites y regresión en disco |
-| `curriculum.rs` | 21 | Catálogo; las 61 tareas resueltas y los once niveles superados; avance, errores, progreso, memoria, explicaciones y tareas anchas |
+| `curriculum.rs` | 22 | Catálogo; las 71 tareas resueltas y los catorce niveles superados; avance, errores, progreso, memoria, explicaciones, tareas anchas y secuenciales |
 | `aonix-cli/tests/play.rs` | 3 | El binario jugado por `stdin` y `explain` |
 | `agent.rs` | 6 | La lista legal coincide con el validador; estado sin respuesta; la correctitud domina; el registro se reproduce y no se sobrescribe |
 | `coordinator.rs` | 6 | Sumador de 4 bits con el agente de búsqueda; 8 episodios a la vez; agente por flujos; corte por rechazos; tarea de 33 entradas |
-| `aonix-cli/tests/run.rs` | 4 | El binario como coordinador y como visor |
+| `aonix-cli/tests/run.rs` | 5 | El binario como coordinador, visor y simulador secuencial |
+| `temporal.rs` | 6 | Latch en el tiempo, oscilador, cables inválidos, verificación por secuencias, `[temporal]` y la CPU de ejemplo |
 | `visual.rs` | 6 | Un nodo por compuerta y puerto, disposición determinista sin solapes, valores y conos, página autocontenida |
 | `explain.rs` | 6 | Las descripciones coinciden con el simulador y las causas citadas bastan, en circuitos aleatorios |
 | `phase6_optimizer.rs` | 3 | Redundante → canónico; CSE; solo AND/OR/NOT |

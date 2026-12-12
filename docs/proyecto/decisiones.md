@@ -61,6 +61,10 @@ decisiones de la revisión de 2026-12 (D-1 … D-9) están detalladas en
 | T-51 | 2026-12-12 | Las tareas anchas nombran una función de un conjunto cerrado en Rust | Una tabla de 33 o 65 entradas no se puede escribir | `aonix-curriculum/src/reference.rs` |
 | T-52 | 2026-12-12 | Por encima de 20 entradas: casos límite y aleatorios con semilla, declarados; no entra en memoria canónica | La memoria exige haberlo comprobado todo | `aonix-verify::check` |
 | T-53 | 2026-12-12 | Niveles 6–10 sin factor de compuertas; se supera con todas sus tareas y el 10 pide una señal compartida | docs/06 no fija umbrales numéricos ahí; 88 % de 8 son las 8 | catálogo |
+| T-54 | 2026-12-12 | El estado son cables declarados de una salida a una entrada; no hay elemento de memoria | El núcleo sigue siendo acíclico y los flip-flops se construyen con AND/OR/NOT | `[temporal]`, `aonix-sim` |
+| T-55 | 2026-12-12 | Los cables se actualizan en orden hasta estabilizarse; si no, es un error | Determinista y sin modelar retardos | `simulation/temporal.rs` |
+| T-56 | 2026-12-12 | Se verifica recorriendo todos los pares de estados alcanzables | Demuestra la equivalencia para cualquier secuencia en tareas de este tamaño | `aonix-verify/src/sequence.rs` |
+| T-57 | 2026-12-12 | Las tareas secuenciales no entran en memoria canónica ni en el coordinador | La memoria compara funciones combinacionales | `session.rs` |
 
 ### Registro de cambios a la norma (docs/25)
 
@@ -69,6 +73,7 @@ decisiones de la revisión de 2026-12 (D-1 … D-9) están detalladas en
 | 2026-12-11 | T-18 y T-19 | S2 (ajustes locales, sin impacto histórico: no hay memoria canónica en uso ni agentes) | Claude (revisión estructural, D-10 y D-11) | Usuario | git, commit `8ed4ef6` |
 | 2026-12-11 | Ejemplos completos 1 y 2 de docs/21: hash real y `bit_position` que faltaba | S1 (corrección de ejemplos; no cambia ninguna regla) | Claude (Etapa 3) | — (mt + registro) | git, commit `72be530` |
 | 2026-12-11 | docs/20: el nivel 1 permite AND, OR y NOT; el nivel 2 se supera con 15 de 16 | S2 (sin historial afectado) | Claude (Fase 7) | Usuario (diseño aprobado) | git, commit `bcc2a3e` |
+| 2026-12-12 | docs/21: sección `[temporal]` con los cables de realimentación | S2 (aditivo: ningún archivo existente cambia) | Claude (Fase 13) | Usuario (avance autorizado) | git, commit `0dec223` |
 
 ## Pendientes
 

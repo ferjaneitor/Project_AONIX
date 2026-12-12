@@ -11,7 +11,7 @@
 > | 3 (2D), 4 (subcircuitos) | ⬜ | No hay layout ni subcircuitos |
 > | 5 (toda entrada proviene de puerto o de otro nodo) | ✅ | `UndrivenSignal` |
 > | 6, 7, 9 | ✅ | — |
-> | 8 (DAG) | ✅ | Sin modo temporal |
+> | 8 (DAG) | ✅ | El lazo temporal se rompe en los cables de `[temporal]` |
 > | 10–11 (parser, versión) | ✅ | — |
 > | 12 (metadatos obligatorios) | 🟡 | Exige y valida `name`, `version`, `level`; no `created_at` |
 > | 13 (hash declarado = calculado) | ✅ | `HashMismatch` |
