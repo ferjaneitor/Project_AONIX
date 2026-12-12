@@ -325,40 +325,59 @@ impl Transform for RedundantGateElimination {
     }
 }
 
-/// The gate behind `reference`, when one gate input is all that reads it and
-/// dropping its signal loses no tag and no group.
-fn private_producer<'a>(circuit: &'a Circuit, reference: &SignalReference) -> Option<&'a Gate> {
-    let SignalReference::InternalSignal(signal) = reference else {
-        return None;
-    };
-    let reads = |read: &SignalReference| read == reference;
-    let readers = circuit
-        .gates()
-        .flat_map(|gate| gate.inputs())
-        .filter(|read| reads(read))
-        .count();
-    let assigned = circuit
-        .outputs_in_order()
-        .iter()
-        .filter_map(|port| circuit.output_assignment(&port.identifier))
-        .any(reads);
-    let tagged = circuit
-        .signal(signal)
-        .is_some_and(|declared| declared.semantic_tag.is_some());
-    if readers != 1 || assigned || tagged || is_grouped(circuit, signal) {
-        return None;
-    }
-    circuit.gates().find(|producer| producer.output() == signal)
+/// Who drives each signal and how many gate inputs and ports read it, indexed
+/// once: asking the circuit each time is quadratic.
+struct Wiring<'a> {
+    circuit: &'a Circuit,
+    producers: HashMap<&'a SignalIdentifier, &'a Gate>,
+    reads: HashMap<&'a SignalIdentifier, usize>,
 }
 
-/// The two gates feeding `gate`, both private to it.
-fn private_operands<'a>(circuit: &'a Circuit, gate: &Gate) -> Option<(&'a Gate, &'a Gate)> {
-    match gate.inputs() {
-        [first, second] => Some((
-            private_producer(circuit, first)?,
-            private_producer(circuit, second)?,
-        )),
-        _ => None,
+impl<'a> Wiring<'a> {
+    fn new(circuit: &'a Circuit) -> Self {
+        let assigned = circuit
+            .outputs_in_order()
+            .iter()
+            .filter_map(|port| circuit.output_assignment(&port.identifier));
+        let mut reads = HashMap::new();
+        for read in circuit.gates().flat_map(Gate::inputs).chain(assigned) {
+            if let SignalReference::InternalSignal(signal) = read {
+                *reads.entry(signal).or_default() += 1;
+            }
+        }
+        Self {
+            circuit,
+            producers: circuit.gates().map(|gate| (gate.output(), gate)).collect(),
+            reads,
+        }
+    }
+
+    /// The gate behind `reference`, when one gate input is all that reads it
+    /// and dropping its signal loses no tag and no group.
+    fn private_producer(&self, reference: &SignalReference) -> Option<&'a Gate> {
+        let SignalReference::InternalSignal(signal) = reference else {
+            return None;
+        };
+        let tagged = self
+            .circuit
+            .signal(signal)
+            .is_some_and(|declared| declared.semantic_tag.is_some());
+        // The one reader is the gate asking: a port never asks.
+        if self.reads.get(signal) != Some(&1) || tagged || is_grouped(self.circuit, signal) {
+            return None;
+        }
+        self.producers.get(signal).copied()
+    }
+
+    /// The two gates feeding `gate`, both private to it.
+    fn private_operands(&self, gate: &Gate) -> Option<(&'a Gate, &'a Gate)> {
+        match gate.inputs() {
+            [first, second] => Some((
+                self.private_producer(first)?,
+                self.private_producer(second)?,
+            )),
+            _ => None,
+        }
     }
 }
 
@@ -386,12 +405,13 @@ impl Transform for Reassociation {
             SignalReference::Port(_) => 0,
             SignalReference::InternalSignal(signal) => depths[signal.as_str()],
         };
+        let wiring = Wiring::new(circuit);
         let opportunity = circuit
             .gates()
             .filter(|gate| gate.kind() != GateKind::Not)
             .flat_map(|gate| (0..2).map(move |side| (gate, side)))
             .filter_map(|(gate, side)| {
-                let inner = private_producer(circuit, &gate.inputs()[side])?;
+                let inner = wiring.private_producer(&gate.inputs()[side])?;
                 if inner.kind() != gate.kind() {
                     return None;
                 }
@@ -438,23 +458,18 @@ fn rewrite(
     operands: &[Option<&SignalReference>],
     inner: (GateKind, Vec<SignalReference>),
 ) -> Result<Circuit, OptError> {
-    let taken = |name: &str| {
-        circuit
-            .inputs_in_order()
-            .iter()
-            .chain(circuit.outputs_in_order())
-            .any(|port| port.identifier.as_str() == name)
-            || circuit
-                .signals()
-                .any(|signal| signal.identifier.as_str() == name)
-            || circuit
-                .gates()
-                .any(|gate| gate.identifier().as_str() == name)
-    };
+    let taken: BTreeSet<&str> = circuit
+        .inputs_in_order()
+        .iter()
+        .chain(circuit.outputs_in_order())
+        .map(|port| port.identifier.as_str())
+        .chain(circuit.signals().map(|signal| signal.identifier.as_str()))
+        .chain(circuit.gates().map(|gate| gate.identifier().as_str()))
+        .collect();
     let fresh = |prefix: &str| {
         (0..)
             .map(|number| format!("{prefix}{number}"))
-            .find(|name| !taken(name))
+            .find(|name| !taken.contains(name.as_str()))
             .expect("there is always a free number")
     };
     let signal = SignalIdentifier::new(fresh("opt_s"))?;
@@ -491,10 +506,11 @@ impl Transform for DeMorganPull {
     }
 
     fn apply(&self, circuit: &Circuit, skip: usize) -> Result<Option<Circuit>, OptError> {
+        let wiring = Wiring::new(circuit);
         let opportunity = circuit
             .gates()
             .filter_map(|gate| {
-                let (first, second) = private_operands(circuit, gate)?;
+                let (first, second) = wiring.private_operands(gate)?;
                 (first.kind() == GateKind::Not && second.kind() == GateKind::Not)
                     .then_some((gate, first, second))
             })
@@ -531,11 +547,12 @@ impl Transform for Factoring {
 
     fn apply(&self, circuit: &Circuit, skip: usize) -> Result<Option<Circuit>, OptError> {
         let shared = dual(self.outer);
+        let wiring = Wiring::new(circuit);
         let opportunity = circuit
             .gates()
             .filter(|gate| gate.kind() == self.outer)
             .filter_map(|gate| {
-                let (first, second) = private_operands(circuit, gate)?;
+                let (first, second) = wiring.private_operands(gate)?;
                 if first.kind() != shared || second.kind() != shared {
                     return None;
                 }

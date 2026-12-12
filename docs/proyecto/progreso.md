@@ -112,6 +112,11 @@ encadenada, con verificación exhaustiva y este historial por cada cambio**.
 
 ## Bitácora (entradas, más reciente arriba)
 
+### 2026-12-12 — Optimizador: coste cuadrático corregido
+Las reglas que miran quién lee cada señal recorrían el circuito entero por cada
+operando. Ahora lo indexan una vez por llamada: un circuito de 600 compuertas y
+14 entradas pasa de 2,4 s a 1,1 s.
+
 ### 2026-12-12 — F.1 y fuzzing del optimizador
 Las cadenas de una misma compuerta se rotan cuando eso baja la profundidad. Un
 test pasa 600 circuitos aleatorios por el optimizador y exige que ninguna
