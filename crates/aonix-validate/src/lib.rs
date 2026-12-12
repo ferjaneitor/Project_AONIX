@@ -21,6 +21,6 @@ pub mod action;
 pub mod state;
 pub mod validate;
 
-pub use action::{Action, ActionKind};
+pub use action::{Action, ActionKind, ParsedAction, parse_action};
 pub use state::BuildState;
 pub use validate::ValidationError;

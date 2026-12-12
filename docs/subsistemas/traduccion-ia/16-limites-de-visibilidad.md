@@ -3,7 +3,14 @@
 <!-- estado:inicio -->
 > **Estado de implementación** — revisado el 2026-12-11.
 >
-> Vigente como diseño. Nada implementado (Fase 9).
+> Parcial: el estado por defecto está implementado; los modos de estudio, no.
+>
+> | Sección o regla | Estado | Nota |
+> |-----------------|--------|------|
+> | Lo que nunca se ve | ✅ | El estado no lee la memoria |
+> | Modos de estudio | ⬜ | — |
+>
+> ✅ implementado · 🟡 parcial · ❌ el código lo incumple · ⬜ sin implementar · ⏸ en pausa · ⚠️ texto desactualizado
 >
 > Ver también: [hallazgos](../../revision/2026-12/02-hallazgos.md).
 <!-- estado:fin -->

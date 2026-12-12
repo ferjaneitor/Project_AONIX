@@ -61,6 +61,11 @@ pub mod explain {
     pub use aonix_trans_human::*;
 }
 
+/// What an AI agent sees and records (layer 12) — see `aonix_trans_ai`.
+pub mod agent {
+    pub use aonix_trans_ai::*;
+}
+
 /// Levels, tasks and the game that plays them (layer 10) — see `aonix_curriculum`.
 pub mod curriculum {
     pub use aonix_curriculum::*;

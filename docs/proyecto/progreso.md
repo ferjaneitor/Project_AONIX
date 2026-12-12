@@ -10,13 +10,13 @@
 
 ## Estado actual (resumen)
 
-- **Fase del roadmap:** Fases 1–8 **implementadas** (niveles 0–5 jugables con
+- **Fase del roadmap:** Fases 1–9 **implementadas** (niveles 0–5 jugables con
   `aonix-cli play`; explicaciones con `aonix-cli explain`). La [revisión estructural](../revision/2026-12/00-README.md)
-  (etapas 0–7) está aplicada. **Siguiente: Fase 9 (traducción para IA).** Falta ver
+  (etapas 0–7) está aplicada. **Siguiente: Fase 10 (coordinador central).** Falta ver
   el CI en verde: todavía no se ha ejecutado.
-- **Estructura:** **workspace Cargo multi-crate** (11 crates).
+- **Estructura:** **workspace Cargo multi-crate** (12 crates).
 - **Salud (2026-12-11, `rustc 1.89`):** `cargo build`, `cargo test --workspace`
-  (**322 tests** en verde, 3 ignorados), `cargo clippy -D warnings` y
+  (**328 tests** en verde, 3 ignorados), `cargo clippy -D warnings` y
   `cargo doc -D warnings` limpios.
 - **Reglas absolutas:** R2 (solo AND/OR/NOT) blindada por tipos, en el tipo de
   compuerta y en su aridad. R1 (2D) aún no tiene representación geométrica que
@@ -26,7 +26,7 @@
 
 ```bash
 cargo build --workspace
-cargo test  --workspace            # 322 tests, 0 fallos
+cargo test  --workspace            # 328 tests, 0 fallos
 cargo clippy --workspace --all-targets -- -D warnings   # 0 warnings
 RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps   # 0 warnings
 # CLI:
@@ -75,7 +75,7 @@ facade `aonix` mantiene estables las rutas `aonix::circuit_model`, `aonix::forma
 | 6 | Optimizador estructural | ✅ completa y verificada, MVP (re-certificada a tamaño original el 2026-12-11) |
 | 7 | Currículo y tareas (0–5) | ✅ completa y verificada |
 | 8 | Traducción humana | ✅ completa y verificada |
-| 9 | Traducción para IA | ⬜ pendiente |
+| 9 | Traducción para IA | ✅ completa y verificada |
 | 10 | Coordinador central | ⬜ pendiente |
 | 11 | Visualización 2D Vulkan | ⬜ pendiente (decisión: backend; requiere GPU) |
 | 12 | Niveles avanzados / ALU | ⬜ pendiente |
@@ -111,6 +111,12 @@ encadenada, con verificación exhaustiva y este historial por cada cambio**.
 ---
 
 ## Bitácora (entradas, más reciente arriba)
+
+### 2026-12-12 — Fase 9: traducción para IA
+- Crate `aonix-trans-ai`: estado del agente en TOML, recompensa con la correctitud
+  por encima de todo y registro `.aonclg` que se reproduce paso a paso.
+- Lista explícita de acciones legales en el validador (H-19) y una sola forma de
+  texto para las acciones, compartida con el juego.
 
 ### 2026-12-12 — Fase 8: traducción humana
 - Crate `aonix-trans-human`: qué calcula un circuito, por qué una salida vale lo que
@@ -388,7 +394,7 @@ encadenada, con verificación exhaustiva y este historial por cada cambio**.
 
 ## Siguiente paso concreto
 
-**Fase 9 — Traducción para IA:** estado, acciones legales y recompensa
-serializables, y captura de trayectorias `.aonclg` ([roadmap](11-roadmap.md)).
+**Fase 10 — Coordinador central:** el ciclo completo de un episodio con varios
+agentes y persistencia ([roadmap](11-roadmap.md)).
 
 Sigue pendiente abrir el pull request para ver el CI en verde.

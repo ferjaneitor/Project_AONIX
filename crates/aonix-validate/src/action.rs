@@ -84,6 +84,83 @@ impl Action {
     }
 }
 
+/// What a typed command means.
+pub enum ParsedAction {
+    Action(Action),
+    /// A gate other than AND, OR, NOT.
+    Forbidden(ValidationError),
+    Usage(&'static str),
+    /// Not an action at all: a typo, or some other command.
+    Unknown,
+}
+
+/// Words someone might try as a gate; the validator refuses every one.
+const FORBIDDEN: [&str; 6] = ["xor", "xnor", "nand", "nor", "mux", "buffer"];
+
+/// Reads the text form of an action: the verb (lowercase) and its arguments.
+///
+/// `signal s0`, `and g0 s0 a b`, `not g1 s1 s0`, `out y s1`, `del-gate g0`,
+/// `del-signal s0`, `stop`.
+pub fn parse_action(verb: &str, arguments: &[&str]) -> ParsedAction {
+    let owned = |text: &&str| text.to_string();
+    let gate = |id: &str, output: &str, inputs: &[&str]| {
+        let inputs = inputs.iter().map(owned).collect();
+        match Action::create_gate(id, &verb.to_uppercase(), inputs, output) {
+            Ok(action) => ParsedAction::Action(action),
+            Err(error) => ParsedAction::Forbidden(error),
+        }
+    };
+    let ready = ParsedAction::Action;
+    match (verb, arguments) {
+        ("signal", [id]) => ready(Action::DeclareSignal {
+            id: owned(id),
+            semantic_tag: None,
+            group: None,
+        }),
+        ("and" | "or", [id, output, first, second]) => gate(id, output, &[first, second]),
+        ("not", [id, output, input]) => gate(id, output, &[input]),
+        ("out", [port, source]) => ready(Action::AssignOutput {
+            port: owned(port),
+            source: owned(source),
+        }),
+        ("del-gate", [id]) => ready(Action::DeleteGate { id: owned(id) }),
+        ("del-signal", [id]) => ready(Action::DeleteSignal { id: owned(id) }),
+        ("stop", []) => ready(Action::StopConstruction),
+        ("signal", _) => ParsedAction::Usage("signal <id>"),
+        ("and" | "or", _) => ParsedAction::Usage("and|or <gate> <output> <input> <input>"),
+        ("not", _) => ParsedAction::Usage("not <gate> <output> <input>"),
+        ("out", _) => ParsedAction::Usage("out <port> <source>"),
+        ("del-gate", _) => ParsedAction::Usage("del-gate <gate>"),
+        ("del-signal", _) => ParsedAction::Usage("del-signal <id>"),
+        ("stop", _) => ParsedAction::Usage("stop"),
+        _ if FORBIDDEN.contains(&verb) => gate("g", "s", &[]),
+        _ => ParsedAction::Unknown,
+    }
+}
+
+/// The text [`parse_action`] reads. Semantic tags and groups of a signal have
+/// no text form.
+impl std::fmt::Display for Action {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Action::DeclareSignal { id, .. } => write!(formatter, "signal {id}"),
+            Action::CreateGate {
+                id,
+                kind,
+                inputs,
+                output,
+            } => {
+                let verb = kind.canonical_name().to_lowercase();
+                write!(formatter, "{verb} {id} {output} {}", inputs.join(" "))
+            }
+            Action::AssignOutput { port, source } => write!(formatter, "out {port} {source}"),
+            Action::DeleteSignal { id } => write!(formatter, "del-signal {id}"),
+            Action::DeleteGate { id } => write!(formatter, "del-gate {id}"),
+            Action::StopConstruction => formatter.write_str("stop"),
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

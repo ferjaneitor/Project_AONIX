@@ -12,9 +12,11 @@ dependencies = [
  "aonix-memory",
  "aonix-opt",
  "aonix-sim",
+ "aonix-trans-ai",
  "aonix-trans-human",
  "aonix-validate",
  "aonix-verify",
+ "toml",
 ]
 
 [[package]]
@@ -82,6 +84,21 @@ name = "aonix-sim"
 version = "0.1.0"
 dependencies = [
  "aonix-core",
+]
+
+[[package]]
+name = "aonix-trans-ai"
+version = "0.1.0"
+dependencies = [
+ "aonix-core",
+ "aonix-eval",
+ "aonix-sim",
+ "aonix-trans-human",
+ "aonix-validate",
+ "aonix-verify",
+ "serde",
+ "thiserror",
+ "toml",
 ]
 
 [[package]]

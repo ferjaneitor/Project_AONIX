@@ -35,7 +35,7 @@ código).
 | H-16 | S3 | Comprobado | El hash depende de los nombres internos | ✅ Etapa 6 |
 | H-17 | S3 | Leído | El optimizador se atasca con la primera oportunidad | ✅ Etapa 5 |
 | H-18 | S3 | Leído | Memoria sin bloqueo, temporal fijo, sin fsync | ✅ Etapa 6 |
-| H-19 | S3 | Leído | No hay lista explícita de acciones legales | Fase 9 (fuera del plan) |
+| H-19 | S3 | Leído | No hay lista explícita de acciones legales | ✅ Fase 9 |
 | H-20 | S4 | Leído | Documentación desalineada | ✅ Etapa 0 (salvo el mapeo de docs/02, anotado en su bloque de estado) |
 | H-21 | S4 | Leído | Sin CI | ✅ Etapa 0 (falta la primera ejecución) |
 | H-22 | S4 | Leído | Todos los tests de integración en la facade | D-6 |

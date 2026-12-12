@@ -5,13 +5,10 @@ use aonix_core::circuit_model::{Bit, Circuit, InputVector};
 use aonix_core::netlist::Netlist;
 use aonix_sim::simulation::simulate;
 use aonix_trans_human::why;
-use aonix_validate::{Action, BuildState, ValidationError};
+use aonix_validate::{BuildState, ParsedAction, parse_action};
 
 use crate::catalog::BuildTask;
 use crate::progress::LevelStats;
-
-/// Words a player might try as a gate; the validator refuses every one.
-const FORBIDDEN: [&str; 6] = ["xor", "xnor", "nand", "nor", "mux", "buffer"];
 
 const COMMANDS: &str = "signal <id> | and|or <gate> <output> <input> <input> | \
                         not <gate> <output> <input> | out <port> <source> | del-gate <gate> | \
@@ -19,47 +16,6 @@ const COMMANDS: &str = "signal <id> | and|or <gate> <output> <input> <input> | \
 
 pub(crate) struct Episode {
     pub(crate) state: BuildState,
-}
-
-enum Parsed {
-    Action(Action),
-    Forbidden(ValidationError),
-    Usage(&'static str),
-    Unknown,
-}
-
-fn parse(verb: &str, arguments: &[&str]) -> Parsed {
-    let owned = |text: &&str| text.to_string();
-    let gate = |id: &str, output: &str, inputs: &[&str]| {
-        let inputs = inputs.iter().map(owned).collect();
-        match Action::create_gate(id, &verb.to_uppercase(), inputs, output) {
-            Ok(action) => Parsed::Action(action),
-            Err(error) => Parsed::Forbidden(error),
-        }
-    };
-    match (verb, arguments) {
-        ("signal", [id]) => Parsed::Action(Action::DeclareSignal {
-            id: owned(id),
-            semantic_tag: None,
-            group: None,
-        }),
-        ("and" | "or", [id, output, first, second]) => gate(id, output, &[first, second]),
-        ("not", [id, output, input]) => gate(id, output, &[input]),
-        ("out", [port, source]) => Parsed::Action(Action::AssignOutput {
-            port: owned(port),
-            source: owned(source),
-        }),
-        ("del-gate", [id]) => Parsed::Action(Action::DeleteGate { id: owned(id) }),
-        ("del-signal", [id]) => Parsed::Action(Action::DeleteSignal { id: owned(id) }),
-        ("signal", _) => Parsed::Usage("signal <id>"),
-        ("and" | "or", _) => Parsed::Usage("and|or <gate> <output> <input> <input>"),
-        ("not", _) => Parsed::Usage("not <gate> <output> <input>"),
-        ("out", _) => Parsed::Usage("out <port> <source>"),
-        ("del-gate", _) => Parsed::Usage("del-gate <gate>"),
-        ("del-signal", _) => Parsed::Usage("del-signal <id>"),
-        _ if FORBIDDEN.contains(&verb) => gate("g", "s", &[]),
-        _ => Parsed::Unknown,
-    }
 }
 
 impl Episode {
@@ -83,8 +39,8 @@ impl Episode {
             "why" => return self.on_finished("why <bits>", arguments, explain),
             _ => {}
         }
-        match parse(verb, arguments) {
-            Parsed::Action(action) => {
+        match parse_action(verb, arguments) {
+            ParsedAction::Action(action) => {
                 stats.proposed += 1;
                 match self.state.apply(&action) {
                     Ok(()) => "ok".to_string(),
@@ -94,12 +50,12 @@ impl Episode {
                     }
                 }
             }
-            Parsed::Forbidden(error) => {
+            ParsedAction::Forbidden(error) => {
                 stats.forbidden += 1;
                 error.to_string()
             }
-            Parsed::Usage(usage) => format!("usage: {usage}"),
-            Parsed::Unknown => format!("unknown command {verb:?}. {COMMANDS}"),
+            ParsedAction::Usage(usage) => format!("usage: {usage}"),
+            ParsedAction::Unknown => format!("unknown command {verb:?}. {COMMANDS}"),
         }
     }
 

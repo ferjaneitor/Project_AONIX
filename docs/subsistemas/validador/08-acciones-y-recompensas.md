@@ -3,7 +3,7 @@
 <!-- estado:inicio -->
 > **Estado de implementación** — revisado el 2026-12-11.
 >
-> Vigente. Las acciones de construcción están implementadas; las de control, la lista explícita de acciones legales y la recompensa, no.
+> Vigente. Acciones de construcción, lista legal y recompensa implementadas.
 >
 > | Sección o regla | Estado | Nota |
 > |-----------------|--------|------|
@@ -12,10 +12,10 @@
 > | `delete_dead_signal` | ✅ | Texto corregido para describir lo que hace el código (D-11) |
 > | `delete_gate` | ✅ | Texto corregido (D-11); no hay acciones por lotes |
 > | `connect` | ⬜ | No hace falta con la representación actual |
-> | Acciones de control e introspección | ⬜ | — |
+> | Acciones de control e introspección | 🟡 | `test`, `why`, `stop`; sin optimizar ni visualizar |
 > | Acciones prohibidas | ✅ | No se pueden expresar en `Action` |
-> | Lista explícita de acciones legales | 🟡 | Solo tipos (`legal_action_kinds`), H-19 |
-> | Función de recompensa | ⬜ | Fase 9 |
+> | Lista explícita de acciones legales | ✅ | `BuildState::legal_actions` |
+> | Función de recompensa | ✅ | `aonix-trans-ai` |
 >
 > ✅ implementado · 🟡 parcial · ❌ el código lo incumple · ⬜ sin implementar · ⏸ en pausa · ⚠️ texto desactualizado
 >

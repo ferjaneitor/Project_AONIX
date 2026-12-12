@@ -20,7 +20,7 @@ Qué es AONIX, sus reglas inviolables, su vocabulario, su plan y su estado.
 - **Regla de oro:** ningún agente declara que algo es correcto; lo deciden los
   módulos deterministas (validador, simulador, verificador, evaluador, memoria,
   coordinador).
-- **Stack:** Rust 2024, workspace de 11 crates, formatos propios `.aoncir`
-  (implementado) y `.aonclg` (pendiente), visualización futura con Vulkan.
-- **Estado (2026-12-11):** fases 1–8 implementadas, tras la
-  [revisión estructural](../revision/2026-12/00-README.md); sigue la Fase 9.
+- **Stack:** Rust 2024, workspace de 12 crates, formatos propios `.aoncir`
+  (implementado) y `.aonclg` (implementado), visualización futura con Vulkan.
+- **Estado (2026-12-11):** fases 1–9 implementadas, tras la
+  [revisión estructural](../revision/2026-12/00-README.md); sigue la Fase 10.

@@ -25,7 +25,7 @@ arquitectura objetivo está en
 | 9 | Memoria | `aonix-memory` | Canónica, histórica y experimental; resto pendiente |
 | 10 | Currículo | `aonix-curriculum` | Niveles 0–5 |
 | 11 | Traducción humana | `aonix-trans-human` | Implementada |
-| 12 | Traducción para IA | — | Pendiente (Fase 9) |
+| 12 | Traducción para IA | `aonix-trans-ai` | Implementada |
 | 13 | Visualización 2D | — | Pendiente (Fase 11) |
 | 14 | Experimentación y auditoría | — | Pendiente |
 | 15 | Coordinador central | — | Pendiente (Fase 10) |
@@ -48,7 +48,8 @@ Tomado de cada `Cargo.toml`:
 | `aonix-opt` | `aonix-core`, `aonix-sim`, `aonix-eval` | `thiserror` |
 | `aonix-curriculum` | `aonix-core`, `aonix-sim`, `aonix-validate`, `aonix-verify`, `aonix-eval`, `aonix-memory`, `aonix-trans-human` | `serde`, `toml`, `thiserror` |
 | `aonix-trans-human` | `aonix-core`, `aonix-sim`, `aonix-eval`, `aonix-verify`, `aonix-opt` | — |
-| `aonix` (facade) | los 9 anteriores | — |
+| `aonix-trans-ai` | `aonix-core`, `aonix-sim`, `aonix-validate`, `aonix-verify`, `aonix-eval`, `aonix-trans-human` | `serde`, `toml`, `thiserror` |
+| `aonix` (facade) | los 10 anteriores | — |
 | `aonix-cli` | `aonix` | — |
 
 ```
@@ -61,6 +62,7 @@ aonix-core ◄── aonix-sim ◄── aonix-verify ◄── aonix-memory ─
 
 aonix-curriculum ──► core, sim, validate, verify, eval, memory, trans-human
 aonix-trans-human ──► core, sim, eval, verify, opt
+aonix-trans-ai ──► core, sim, validate, verify, eval, trans-human
 ```
 
 Versiones de las dependencias externas: `[workspace.dependencies]` del

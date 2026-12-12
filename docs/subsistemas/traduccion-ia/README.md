@@ -1,7 +1,8 @@
 # Traducción para IA (capa 12)
 
-**Crate previsto:** `aonix-trans-ai`.
-**Estado:** sin implementar (**Fase 9**).
+**Crate:** `aonix-trans-ai`.
+**Estado:** implementada (Fase 9).
+**Cómo funciona:** [interno.md](interno.md).
 
 ## Qué es
 
@@ -29,6 +30,3 @@ legales, serialización de recompensa parcial, captura de trayectoria para
 legal y el coordinador la procesa; la trayectoria permite reconstruir el
 episodio bit a bit.
 
-## Dependencias con la revisión
-
-`BuildState::legal_action_kinds` devuelve tipos, no acciones concretas (H-19).

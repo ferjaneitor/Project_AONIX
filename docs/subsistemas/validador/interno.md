@@ -1,5 +1,9 @@
 # Validador de acciones — funcionamiento interno
 
+**Acciones como texto y lista legal (Fase 9):** `parse_action` y `Display` de
+`Action`; `BuildState::legal_actions` devuelve cada acción concreta que el
+validador aceptaría (ver [traducción para IA](../traduccion-ia/interno.md)).
+
 Código: `crates/aonix-validate/src/`
 
 | Archivo | Contenido |

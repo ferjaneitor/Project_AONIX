@@ -305,6 +305,58 @@ impl BuildState {
         Ok(())
     }
 
+    /// Every construction action that is legal now, one per equivalent choice
+    /// of names: a new signal or gate takes the next free `s<n>` / `g<n>`, and
+    /// the operands of AND and OR come in name order.
+    pub fn legal_actions(&self) -> Vec<Action> {
+        let fresh = |prefix: &str| {
+            (0..)
+                .map(|number| format!("{prefix}{number}"))
+                .find(|id| !self.id_in_use(id))
+                .expect("there is always a free number")
+        };
+        let mut sources: Vec<&String> = self.input_names.iter().chain(&self.signal_names).collect();
+        sources.sort();
+        let mut actions = vec![Action::DeclareSignal {
+            id: fresh("s"),
+            semantic_tag: None,
+            group: None,
+        }];
+        let gate = fresh("g");
+        for output in &self.signal_names {
+            if self.signal_is_produced(output) {
+                continue;
+            }
+            let create = |kind, inputs: &[&String]| Action::CreateGate {
+                id: gate.clone(),
+                kind,
+                inputs: inputs.iter().map(|name| name.to_string()).collect(),
+                output: output.clone(),
+            };
+            for (at, first) in sources.iter().enumerate() {
+                actions.push(create(GateKind::Not, &[first]));
+                for second in &sources[at..] {
+                    actions.push(create(GateKind::And, &[first, second]));
+                    actions.push(create(GateKind::Or, &[first, second]));
+                }
+            }
+        }
+        for port in &self.output_ports {
+            for source in &sources {
+                actions.push(Action::AssignOutput {
+                    port: port.identifier.as_str().to_string(),
+                    source: source.to_string(),
+                });
+            }
+        }
+        actions.extend(self.signal_names.iter().map(|id| Action::DeleteSignal { id: id.clone() }));
+        actions.extend(self.gates.keys().map(|id| Action::DeleteGate { id: id.clone() }));
+        actions.push(Action::StopConstruction);
+        // The validator has the last word: cycles, self loops, taken outputs.
+        actions.retain(|action| self.validate(action).is_ok());
+        actions
+    }
+
     /// Coarse enumeration of which action categories are currently legal.
     /// Concrete actions are unbounded (the agent chooses identifiers), so
     /// this reports the *kinds* available rather than every instance.

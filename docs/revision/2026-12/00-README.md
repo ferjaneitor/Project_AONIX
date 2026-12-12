@@ -15,7 +15,6 @@ Queda abierto:
 |-----|-------|
 | El CI no se ha ejecutado nunca (falta un pull request) | Etapa 0 |
 | Copias y recursión de grafo en el validador de acciones | H-12, H-14 |
-| Lista explícita de acciones legales | H-19, Fase 9 |
 | Reglas de etiquetas por nivel y categoría 8 | H-26, Fases 12–13 |
 | Funciones de referencia por id | H-09 |
 | Código anterior sin formatear con `rustfmt` | H-29 |

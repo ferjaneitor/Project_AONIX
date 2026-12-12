@@ -50,6 +50,10 @@ decisiones de la revisión de 2026-12 (D-1 … D-9) están detalladas en
 | T-40 | 2026-12-11 | Los mensajes del juego van en inglés, como el resto de la CLI; los nombres de las tareas, como en la norma | Coherencia con el código | `session.rs` |
 | T-41 | 2026-12-12 | La tabla reducida es una cobertura por Quine-McCluskey: correcta, no necesariamente mínima; con más de 12 entradas no se tabula | Lo que se promete es describir bien, no minimizar | `aonix-trans-human` |
 | T-42 | 2026-12-12 | Una causa cita solo los operandos que bastan para fijar el resultado | Explicación corta y comprobable: cambiando lo no citado la salida no cambia | `why.rs` |
+| T-43 | 2026-12-12 | `.aonclg` es TOML (cierra P-03) | Ya es el formato de AONIX y no añade dependencias | `aonix-trans-ai/src/log.rs` |
+| T-44 | 2026-12-12 | Se registra también el intento que nunca completó un circuito, sin hash | [04] pide un `.aoncir`; el ciclo de vida de [12] registra los fracasos: manda el segundo | `log.rs` |
+| T-45 | 2026-12-12 | La lista legal elige un representante por nombres (`s<n>`, `g<n>`, operandos en orden) | Los nombres son libres: sin esto la lista no sería finita | `validate/state.rs` |
+| T-46 | 2026-12-12 | Recompensa: la correcta vale como mínimo 1 y la incorrecta como máximo 0,5 | Jerarquía absoluta de docs/08 | `trans-ai/episode.rs` |
 
 ### Registro de cambios a la norma (docs/25)
 
@@ -66,5 +70,5 @@ decisiones de la revisión de 2026-12 (D-1 … D-9) están detalladas en
 | D-6, D-12 | Decisiones de la revisión estructural | Etapas 0–6 del plan | [06-decisiones-abiertas](../revision/2026-12/06-decisiones-abiertas.md) |
 | P-01 | Backend de Vulkan: `ash`, `wgpu` o `vulkano` | Fase 11 | [docs/09](../subsistemas/visualizacion/09-visualizacion-vulkan.md) |
 | P-02 | Licencia del proyecto | Publicación | — |
-| P-03 | Representación física de `.aonclg` | Fase 9 | [docs/04](../formatos/aonclg/04-especificacion.md) |
+| P-03 | ~~Representación física de `.aonclg`~~ Resuelta: TOML (T-43) | — | [interno](../subsistemas/traduccion-ia/interno.md) |
 | P-04 | Política de versionado del propio AONIX (semver o calendario) | Primera versión pública | [docs/11](11-roadmap.md) |
