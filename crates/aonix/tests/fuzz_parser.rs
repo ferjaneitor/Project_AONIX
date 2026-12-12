@@ -176,7 +176,14 @@ fn random_lines_from_an_agent_never_panic_and_always_replay() {
     let catalog = Catalog::builtin().unwrap();
     let mut random = SplitMix64::new(5);
     for case in 0..150 {
-        let id = ["inverter", "func2_6", "half_adder"][case % 3];
+        // The last two have feedback wires: `spec` and `run` take sequences.
+        let id = [
+            "inverter",
+            "func2_6",
+            "half_adder",
+            "sr_latch",
+            "d_flip_flop",
+        ][case % 5];
         let task = || catalog_task(&catalog, id).unwrap();
         let mut episode = AgentEpisode::new(task(), "fuzz");
         for _ in 0..60 {
