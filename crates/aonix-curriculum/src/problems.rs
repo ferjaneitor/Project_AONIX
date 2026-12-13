@@ -53,9 +53,11 @@ fn maximum(input: &[u8]) -> Vec<u8> {
     vec![values(input).iter().copied().max().unwrap_or(0)]
 }
 
+type Expected = fn(&[u8]) -> Vec<u8>;
+
 /// The problem called `name` in a catalog file.
 pub(crate) fn lookup(name: &str) -> Option<Problem> {
-    let (id, expected): (&'static str, fn(&[u8]) -> Vec<u8>) = match name {
+    let (id, expected): (&'static str, Expected) = match name {
         "eco" => ("eco", echo),
         "suma" => ("suma", sum),
         "maximo" => ("maximo", maximum),
