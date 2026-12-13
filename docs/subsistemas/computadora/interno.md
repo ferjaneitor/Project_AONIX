@@ -73,3 +73,28 @@ programa y 2 000 000 de compuertas (provisionales hasta medir).
 
 En la partida, `play eco` explica que se entrega con `aonix-cli submit`; un
 problema de computadora no se teclea.
+
+## Entregar una versión (`Coordinator::submit`)
+
+Código: `crates/aonix-coord/src/computer.rs`. Una **versión** es una carpeta con
+`computer.aoncir` y `programs/<problema>.bin`.
+
+1. El nombre del agente tiene que ser `snake_case` y su nivel 13 estar abierto
+   (los niveles se abren en orden, D15).
+2. Se lee la carpeta entera **antes** de nada: si falta la computadora o algún
+   programa, error y no se guarda nada.
+3. Semilla secreta (`RandomState` del sistema; `submit_with_seed` la fija para
+   los tests).
+4. Cada problema de los niveles 13 … abierto se verifica con la versión y con
+   la **referencia humana** del nivel más alto, con las mismas entradas.
+5. Premio (diseño §8.5): por problema
+   `10 + recorte(±4, w_t·log2(T_h/T_ia) + w_e·log2(E_h/E_ia))`; una vez
+   `recorte(±2, log2(A_h/A_ia))`. Si algo falla, 0.
+6. Se guarda en `<datos>/computers/<agente>/<n>/` (número reservado con
+   `create_dir`, así dos entregas a la vez no chocan) con `result.toml`:
+   semilla, compuertas, medidas por problema y premio.
+7. Los problemas de los niveles **completos** quedan resueltos en el progreso:
+   una misma computadora tiene que resolver todo el nivel.
+
+`try_problem(carpeta, problema, entrada)` ejecuta sin contar nada y devuelve la
+ejecución y lo esperado.

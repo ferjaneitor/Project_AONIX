@@ -10,6 +10,14 @@ fn folder(name: &str) -> PathBuf {
     path
 }
 
+/// Opens every level to `agent`, as a record that passed them would.
+fn opened(data: PathBuf, agent: &str) -> PathBuf {
+    std::fs::create_dir_all(data.join("progress")).unwrap();
+    let record = format!("agent = \"{agent}\"\nopen_level = 13\n");
+    std::fs::write(data.join(format!("progress/{agent}.toml")), record).unwrap();
+    data
+}
+
 fn run(arguments: &[&str], data: &Path, input: &str) -> (bool, String) {
     let mut child = Command::new(env!("CARGO_BIN_EXE_aonix-cli"))
         .arg("run")
@@ -30,7 +38,7 @@ fn run(arguments: &[&str], data: &Path, input: &str) -> (bool, String) {
 
 #[test]
 fn the_search_agent_runs_a_task() {
-    let (success, printed) = run(&["func2_6"], &folder("search"), "");
+    let (success, printed) = run(&["func2_6"], &opened(folder("search"), "search"), "");
     assert!(success, "{printed}");
     assert!(
         printed.contains("solved") && printed.contains("InstalledFirst"),
@@ -43,7 +51,7 @@ fn a_program_can_play_over_the_streams() {
     let script = "signal s0\nnot g0 s0 a\nout y s0\nstop\n";
     let (success, printed) = run(
         &["inverter", "--agent", "stdin", "--name", "program"],
-        &folder("stream"),
+        &opened(folder("stream"), "program"),
         script,
     );
     assert!(success, "{printed}");

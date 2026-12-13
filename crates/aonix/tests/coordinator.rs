@@ -6,13 +6,21 @@ use std::path::PathBuf;
 use aonix::agent::{AgentEpisode, EpisodeTask, Goal, LearningLog, Verdict};
 use aonix::circuit_model::{Port, PortIdentifier, PortRole};
 use aonix::coord::{Agent, Coordinator, SearchAgent, StreamAgent, catalog_task};
-use aonix::curriculum::{Catalog, Session};
+use aonix::curriculum::{Catalog, Progress, Session};
 use aonix::memory::{CircuitKey, MemoryStore, PromotionOutcome};
 use aonix::verify::{ReferenceFunction, Specification};
 
+/// A fresh data folder where the agents of these tests have every level open:
+/// they are about episodes, not about the order of the levels.
 fn folder(name: &str) -> PathBuf {
     let path = std::env::temp_dir().join(format!("aonix_coord_{name}_{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&path);
+    let catalog = Catalog::builtin().unwrap();
+    for agent in [
+        "search", "typed", "external", "stuck", "agent_0", "agent_1", "agent_2", "agent_3",
+    ] {
+        Progress::update(&path, agent, &catalog, |progress| progress.open_level = 13).unwrap();
+    }
     path
 }
 

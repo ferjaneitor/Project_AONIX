@@ -3,9 +3,11 @@
 //! (`docs/subsistemas/coordinador/interno.md`).
 
 mod agent;
+mod computer;
 mod coordinator;
 mod protocol;
 
 pub use agent::{Agent, SearchAgent, StreamAgent};
+pub use computer::{ProblemResult, ProblemScore, SubmitResult, reward};
 pub use coordinator::{Coordinator, CoordinatorError, EpisodeResult, Limits, catalog_task};
 pub use protocol::{PROTOCOL, serve};

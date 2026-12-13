@@ -4,11 +4,18 @@
 use std::path::PathBuf;
 
 use aonix::coord::{Coordinator, serve};
+use aonix::curriculum::{Catalog, Progress};
 use serde_json::{Value, json};
 
+/// A fresh data folder where `model` has every level open.
 fn folder(name: &str) -> PathBuf {
     let path = std::env::temp_dir().join(format!("aonix_serve_{name}_{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&path);
+    let catalog = Catalog::builtin().unwrap();
+    Progress::update(&path, "model", &catalog, |progress| {
+        progress.open_level = 13
+    })
+    .unwrap();
     path
 }
 

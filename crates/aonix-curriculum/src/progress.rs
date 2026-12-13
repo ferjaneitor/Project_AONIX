@@ -115,6 +115,17 @@ impl Progress {
         Ok(progress)
     }
 
+    /// The record of `agent` under `data`, as it is on disk; empty if it has
+    /// none yet.
+    ///
+    /// # Errors
+    ///
+    /// A record that cannot be read.
+    pub fn read(data: &Path, agent: &str, catalog: &Catalog) -> Result<Self, ProgressError> {
+        let file = data.join("progress").join(format!("{agent}.toml"));
+        Self::load(&file, agent, catalog.levels.len())
+    }
+
     /// Loads the record of `agent` under `data`, lets `change` add to it, opens
     /// what that unlocked and saves, all under a lock so that episodes running
     /// at once do not lose each other's attempts.

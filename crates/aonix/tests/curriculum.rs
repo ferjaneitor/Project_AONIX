@@ -272,8 +272,26 @@ fn every_task_can_be_solved_at_its_best_known_size_and_all_levels_pass() {
             "{task}: {reply}"
         );
     }
-    // Level 13 is passed by delivering a computer, not by typing.
-    for level in Catalog::builtin().unwrap().levels.iter().take(13) {
+    // Level 13 is passed by delivering a computer, not by typing: the human
+    // reference will do.
+    session.close().unwrap();
+    let reference = Catalog::builtin().unwrap().levels[13].reference().unwrap();
+    let delivery = data.join("delivery");
+    std::fs::create_dir_all(delivery.join("programs")).unwrap();
+    std::fs::write(
+        delivery.join("computer.aoncir"),
+        aonix::format::aoncir::write_document(&reference.computer),
+    )
+    .unwrap();
+    for (id, program) in &reference.programs {
+        std::fs::write(delivery.join(format!("programs/{id}.bin")), program).unwrap();
+    }
+    let delivered = aonix::coord::Coordinator::new(&data)
+        .submit_with_seed("tester", &delivery, 1)
+        .unwrap();
+    assert_eq!(delivered.levels_passed, [13]);
+    let session = open(&data);
+    for level in &Catalog::builtin().unwrap().levels {
         let report = session.progress().report(level);
         assert!(report.passed(), "level {}", level.id);
         for task in &level.tasks {
@@ -285,7 +303,7 @@ fn every_task_can_be_solved_at_its_best_known_size_and_all_levels_pass() {
         }
     }
     // The record is on disk, not only in the session.
-    assert_eq!(open(&data).progress().tasks.len(), 71);
+    assert_eq!(open(&data).progress().tasks.len(), 74);
 }
 
 #[test]

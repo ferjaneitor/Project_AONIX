@@ -48,8 +48,9 @@ actualiza con `progress/<agente>.lock`, y el nombre del registro se reserva con
 
 ## Decisiones
 
-- El coordinador **no impone** los niveles cerrados: apunta intentos, y un nivel
-  solo se abre cumpliendo sus condiciones (el 0 se responde con `play`).
+- **Niveles en orden** (D15): `run` rechaza una tarea del catálogo de un nivel
+  que el agente aún no ha abierto. Una tarea que no es del catálogo no tiene
+  nivel y se juega siempre.
 - La partida humana (`aonix-curriculum`) sigue promocionando por sí misma; hace
   de coordinador para quien juega.
 

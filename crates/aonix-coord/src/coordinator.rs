@@ -20,7 +20,7 @@ use crate::agent::Agent;
 #[error("{0}")]
 pub struct CoordinatorError(pub String);
 
-fn platform(error: impl std::fmt::Display) -> CoordinatorError {
+pub(crate) fn platform(error: impl std::fmt::Display) -> CoordinatorError {
     CoordinatorError(error.to_string())
 }
 
@@ -90,6 +90,17 @@ impl Coordinator {
         let name = agent.name().to_string();
         SignalIdentifier::new(name.as_str())
             .map_err(|_| CoordinatorError(format!("the agent name {name:?} is not snake_case")))?;
+        // A task of the curriculum only once its level is open (in order).
+        let catalog = Catalog::builtin().map_err(platform)?;
+        if let Some((level, _)) = catalog.find(&task.id) {
+            let open = Progress::read(&self.data, &name, &catalog).map_err(platform)?;
+            if level.id > open.open_level {
+                return Err(CoordinatorError(format!(
+                    "level {} is not open for {name}: pass level {} first",
+                    level.id, open.open_level
+                )));
+            }
+        }
 
         let mut episode = AgentEpisode::new(task, &name);
         let mut refused = 0;
