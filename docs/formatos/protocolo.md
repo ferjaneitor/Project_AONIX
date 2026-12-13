@@ -57,6 +57,9 @@ se bloquea al escribir. Cada proceso juega un episodio a la vez.
 agente aún no ha abierto, y `submit` exige el 13 abierto. Los niveles de
 preguntas (el 0) y los que se teclean se juegan también con `game`, que lleva la
 partida del agente línea a línea (`tasks`, `play <tarea>`, la respuesta…).
+Cualquier otra orden cierra antes la partida y la guarda (una tarea a medias
+cuenta como dejada): así ningún `start` ni `submit` ve un progreso viejo ni lo
+pierde.
 
 Toda respuesta trae `ok`. **El episodio termina cuando la respuesta trae
 `result`.**

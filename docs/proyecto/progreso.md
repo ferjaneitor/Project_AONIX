@@ -17,7 +17,7 @@
   (ver [handsoff](../../handsoff.md) §3).
 - **Estructura:** **workspace Cargo multi-crate** (16 crates).
 - **Salud (2026-12-13, `rustc 1.89`):** `cargo build`, `cargo test --workspace`
-  (**451 tests** en verde, 9 ignorados), `cargo clippy -D warnings` y
+  (**452 tests** en verde, 9 ignorados), `cargo clippy -D warnings` y
   `cargo doc -D warnings` limpios.
 - **Reglas absolutas:** R2 (solo AND/OR/NOT) blindada por tipos, en el tipo de
   compuerta y en su aridad. R1 (2D) aún no tiene representación geométrica que
@@ -27,7 +27,7 @@
 
 ```bash
 cargo build --workspace
-cargo test  --workspace            # 451 tests, 0 fallos
+cargo test  --workspace            # 452 tests, 0 fallos
 cargo clippy --workspace --all-targets -- -D warnings   # 0 warnings
 RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps   # 0 warnings
 # CLI:

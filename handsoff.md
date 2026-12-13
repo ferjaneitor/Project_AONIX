@@ -58,7 +58,7 @@ Reglas absolutas (nunca se relajan):
 | Rama de trabajo | `computadora-entrega-1`: contiene todo |
 | `master` | `0c529e2` (hecho por el usuario), subido a `origin`; **no tiene** lo de las ramas de abajo |
 | CI | **Verde** en `0c529e2`. Solo corre en `master` y en PRs: las ramas se han verificado en local con los cuatro comandos de §6 |
-| Tests | 451 en verde, 9 omitidos a propósito |
+| Tests | 452 en verde, 9 omitidos a propósito |
 | Roadmap | Fases 0–13 hechas; Fase 14 (robustez, continua); computadora: entrega 1 (nivel 13) hecha |
 
 **Ramas sin fusionar, apiladas** (cada una contiene las anteriores), todas

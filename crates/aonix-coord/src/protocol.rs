@@ -142,6 +142,13 @@ pub fn serve(coordinator: &Coordinator, input: impl BufRead, output: impl Write)
     // The game of one agent at a time, kept open between its lines.
     let mut game: Option<(String, Session)> = None;
     while let Some(request) = pipe.read()? {
+        // A game holds its progress in memory: it is closed (and saved) before
+        // anything else writes that progress, and read again on its next line.
+        if !matches!(request, Ok(Request::Game { .. }))
+            && let Some((_, mut session)) = game.take()
+        {
+            session.close().map_err(io::Error::other)?;
+        }
         match request {
             Ok(Request::Problems) => {
                 pipe.send(&json!({"ok": true, "problems": problems(&catalog)}))?;

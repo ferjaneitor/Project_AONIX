@@ -170,6 +170,29 @@ fn the_game_answers_through_the_protocol() {
     assert!(text.contains("world_identify_gate_types"), "{text}");
 }
 
+/// A game left in the middle of a task does not save a progress older than
+/// what a delivery wrote in between.
+#[test]
+fn a_game_in_progress_keeps_what_a_delivery_wrote() {
+    let data = folder("game_then_submit");
+    let delivered = reference_version(&data.join("delivery"));
+    let path = delivered.display().to_string();
+    let replies = talk(
+        &data,
+        &[
+            json!({"cmd": "game", "agent": "model", "line": "play func2_6"}).to_string(),
+            json!({"cmd": "submit", "agent": "model", "folder": path}).to_string(),
+        ],
+    );
+    assert_eq!(replies[1]["levels_passed"], json!([13]), "{replies:?}");
+    let catalog = Catalog::builtin().unwrap();
+    let progress = Progress::read(&data, "model", &catalog).unwrap();
+    for id in ["eco", "suma", "maximo"] {
+        let solved = progress.tasks.get(id).is_some_and(|task| task.solved);
+        assert!(solved, "{id} lost: {:?}", progress.tasks);
+    }
+}
+
 #[test]
 fn a_program_delivers_a_computer_through_the_protocol() {
     let data = folder("deliver");

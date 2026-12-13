@@ -1,6 +1,6 @@
 # Tests y fixtures
 
-Total: **451 tests** = 149 unitarios (dentro de cada crate) + 299 de
+Total: **452 tests** = 149 unitarios (dentro de cada crate) + 300 de
 integración (en `crates/aonix/tests/`, `crates/aonix-cli/tests/` y
 `crates/aonix-reference/tests/`) + 3 doctests, más 9 marcados `#[ignore]` (6
 mediciones de rendimiento, la regeneración de la tabla dorada, la de la
@@ -54,7 +54,7 @@ circuito de ejemplo) más 1 que necesita GPU:
 | `aonix-cli/tests/play.rs` | 3 | El binario jugado por `stdin` y `explain` |
 | `agent.rs` | 10 | La lista legal coincide con el validador y con lo que describe el estado; estado sin respuesta y sin crecer al cuadrado; la correctitud domina; el registro se reproduce; tareas con memoria |
 | `coordinator.rs` | 10 | Sumador de 4 bits con el agente de búsqueda; 8 episodios a la vez; agente por flujos; corte por rechazos; tarea de 33 entradas; fallo de la memoria; los niveles 11–13 |
-| `protocol.rs` | 8 | El contrato con el proyecto de la IA: una respuesta por línea, episodios seguidos, abandono y errores; `problems`, `try`, `submit`, `game` y niveles cerrados |
+| `protocol.rs` | 9 | El contrato con el proyecto de la IA: una respuesta por línea, episodios seguidos, abandono y errores; `problems`, `try`, `submit`, `game` (sin perder lo que otra orden guardó) y niveles cerrados |
 | `aonix-cli/tests/run.rs` | 8 | El binario como coordinador, `serve`, `submit` y simulador secuencial; errores que no destruyen nada |
 | `temporal.rs` | 8 | Latch y flip-flop en dos fases, oscilador, un anillo sin calma, cables inválidos, verificación por secuencias, estado, `[temporal]` y la CPU de ejemplo |
 | `timed.rs` | 9 | El simulador con retardo de 1: en `t = 0` todo vale 0, una compuerta tarda 1, energía, calma, lazos sin compuertas |
