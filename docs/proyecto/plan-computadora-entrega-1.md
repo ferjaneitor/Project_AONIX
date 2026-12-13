@@ -69,7 +69,7 @@ test en la tarea indicada:
 
 ---
 
-### Tarea 1: Motor con retardo (`Timed`)
+### Task 1: Motor con retardo (`Timed`)
 
 **Archivos:**
 - Crear: `crates/aonix-sim/src/simulation/timed.rs`
@@ -117,7 +117,7 @@ test en la tarea indicada:
   (sección nueva «Física con retardo», con los seis puntos del diseño §6) y
   commit `feat: motor de simulacion con retardo de 1 por compuerta y energia`.
 
-### Tarea 2: Niveles 11–12 con la física nueva
+### Task 2: Niveles 11–12 con la física nueva
 
 **Archivos:**
 - Modificar: `crates/aonix-sim/src/simulation/temporal.rs` (`Sequential` sobre `Timed`), `crates/aonix-curriculum/src/machine.rs`, `crates/aonix-curriculum/catalog/level-12.toml`, `level-13.toml` (sus tres tareas pasan al 12), `crates/aonix/tests/data/solutions_11_13.txt`, `crates/aonix/tests/temporal.rs`, `crates/aonix/tests/data/temporal/minimal_cpu.aoncir` si falla
@@ -152,7 +152,7 @@ test en la tarea indicada:
   la tabla de niveles de `docs/subsistemas/curriculo/interno.md`; commit
   `feat: niveles 11 y 12 con la fisica nueva, en dos fases`.
 
-### Tarea 3: El mundo de la computadora
+### Task 3: El mundo de la computadora
 
 **Archivos:**
 - Crear: `crates/aonix-verify/src/computer.rs`
@@ -198,7 +198,7 @@ ve `done = 1`. Toda entrada que no sea de la interfaz tiene que recibir un cable
   (interfaz, saludo, ventana, errores) y enlazarlos desde
   `docs/subsistemas/README.md`; commit `feat: el mundo que enciende una computadora y le pasa bytes`.
 
-### Tarea 4: Problemas y nivel 13
+### Task 4: Problemas y nivel 13
 
 **Archivos:**
 - Modificar: `crates/aonix-verify/src/computer.rs`, `crates/aonix-curriculum/src/catalog.rs`, `crates/aonix-curriculum/src/lib.rs`, `crates/aonix-curriculum/catalog/level-13.toml`, `crates/aonix-curriculum/src/session.rs`, `crates/aonix-coord/src/protocol.rs` (`tasks` las omite)
@@ -237,7 +237,7 @@ decreciente. Pesos (tiempo/energía): eco 0,5/0,5; suma 0,7/0,3; maximo 0,3/0,7.
 - [ ] **Paso 5:** documentar los problemas en `docs/subsistemas/computadora/interno.md`;
   commit `feat: problemas de computadora y nivel 13`.
 
-### Tarea 5: Piezas de la referencia
+### Task 5: Piezas de la referencia
 
 **Archivos:**
 - Crear: `crates/aonix-reference/` (`Cargo.toml`, `src/lib.rs`, `src/net.rs`, `src/blocks.rs`), añadirlo a `members` del workspace
@@ -258,7 +258,7 @@ decreciente. Pesos (tiempo/energía): eco 0,5/0,5; suma 0,7/0,3; maximo 0,3/0,7.
 - [ ] **Paso 4:** → PASA.
 - [ ] **Paso 5:** commit `feat: piezas con compuertas para las referencias`.
 
-### Tarea 6: Referencia humana 1 (`acc8`)
+### Task 6: Referencia humana 1 (`acc8`)
 
 **Archivos:**
 - Crear: `crates/aonix-reference/src/acc8.rs`, `crates/aonix-reference/src/programs.rs`, `crates/aonix-curriculum/reference/level-13/computer.aoncir`, `…/programs/{eco,suma,maximo}.bin`, `.gitattributes` (`*.bin binary`), `docs/subsistemas/computadora/referencia-1.md`
@@ -296,7 +296,7 @@ oscilador con periodo mayor que su camino más largo.
 - [ ] **Paso 5:** `referencia-1.md` con el juego de instrucciones, el arranque y
   sus medidas; commit `feat: referencia humana 1, maquina de acumulador de 8 bits`.
 
-### Tarea 7: Entregar versiones
+### Task 7: Entregar versiones
 
 **Archivos:**
 - Crear: `crates/aonix-coord/src/computer.rs`
@@ -349,7 +349,7 @@ mayor que el abierto del agente.
 - [ ] **Paso 4:** `cargo test --workspace` → PASA.
 - [ ] **Paso 5:** commit `feat: entregar una computadora, verificarla y premiarla frente a la referencia`.
 
-### Tarea 8: Protocolo y línea de órdenes
+### Task 8: Protocolo y línea de órdenes
 
 **Archivos:**
 - Modificar: `crates/aonix-coord/src/protocol.rs`, `crates/aonix-cli/src/main.rs`, `crates/aonix-cli/examples/client.rs`, `docs/formatos/protocolo.md`, `docs/subsistemas/cli/README.md`
@@ -383,7 +383,7 @@ mayor que el abierto del agente.
 - [ ] **Paso 5:** `protocolo.md` con las órdenes nuevas y un ejemplo de
   intercambio; commit `feat: protocolo para entregar computadoras`.
 
-### Tarea 9: Medir, fijar límites y documentar
+### Task 9: Medir, fijar límites y documentar
 
 **Archivos:**
 - Modificar: `crates/aonix/tests/performance_baseline.rs`, `crates/aonix-curriculum/catalog/level-13.toml` y las constantes de la tarea 4 si hace falta, `docs/proyecto/decisiones.md` (D1–D15 como T-70…T-84, y su registro de cambios a la norma), `docs/subsistemas/curriculo/06-sistema-curricular.md`, `12-especificacion-de-tareas.md`, `docs/subsistemas/validador/08-acciones-y-recompensas.md`, `docs/subsistemas/traduccion-ia/16-limites-de-visibilidad.md`, `docs/proyecto/diseno-computadora.md` (estado: aprobado; §10 hecha), `docs/proyecto/progreso.md`, `docs/desarrollo/tests-y-fixtures.md` y los conteos, `handsoff.md`, `README.md`
