@@ -14,7 +14,7 @@ fn catalog_has_the_tasks_of_the_norm() {
         .map(|level| level.tasks.len())
         .collect();
     // Level 13 is the computer: its problems are not typed gate by gate.
-    assert_eq!(counts, [4, 4, 16, 6, 5, 6, 3, 4, 8, 3, 2, 4, 6, 0]);
+    assert_eq!(counts, [4, 4, 16, 6, 5, 6, 3, 4, 8, 3, 2, 4, 6, 3]);
     assert!(
         catalog
             .levels
@@ -272,7 +272,8 @@ fn every_task_can_be_solved_at_its_best_known_size_and_all_levels_pass() {
             "{task}: {reply}"
         );
     }
-    for level in &Catalog::builtin().unwrap().levels {
+    // Level 13 is passed by delivering a computer, not by typing.
+    for level in Catalog::builtin().unwrap().levels.iter().take(13) {
         let report = session.progress().report(level);
         assert!(report.passed(), "level {}", level.id);
         for task in &level.tasks {

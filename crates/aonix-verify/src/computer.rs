@@ -4,6 +4,7 @@
 //! `done`. Time and energy are counted from the first byte of the problem.
 
 use aonix_core::format::aoncir::CircuitDocument;
+use aonix_sim::SplitMix64;
 use aonix_sim::simulation::{TemporalError, Timed};
 use thiserror::Error;
 
@@ -257,5 +258,94 @@ pub fn run(
             }
             _ => {}
         }
+    }
+}
+
+/// A problem of the computer levels: what goes in and what must come out.
+/// The concrete ones live in the curriculum.
+#[derive(Debug, Clone, Copy)]
+pub struct Problem {
+    pub id: &'static str,
+    /// One random input.
+    pub generate: fn(&mut SplitMix64) -> Vec<u8>,
+    /// What must come out for an input.
+    pub expected: fn(&[u8]) -> Vec<u8>,
+    /// Inputs always tried, before the random ones.
+    pub edge_cases: fn() -> Vec<Vec<u8>>,
+}
+
+/// Random inputs tried on every verification.
+pub const RANDOM_TESTS: usize = 32;
+
+/// The edge cases and then [`RANDOM_TESTS`] random inputs drawn from `seed`.
+pub fn inputs(problem: &Problem, seed: u64) -> Vec<Vec<u8>> {
+    let mut random = SplitMix64::new(seed);
+    let mut all = (problem.edge_cases)();
+    all.extend((0..RANDOM_TESTS).map(|_| (problem.generate)(&mut random)));
+    all
+}
+
+/// The first input that came out wrong.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Failure {
+    pub input: Vec<u8>,
+    pub expected: Vec<u8>,
+    /// The bytes it gave, or why it gave none.
+    pub got: String,
+}
+
+/// How a computer did on one problem.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ProblemReport {
+    pub passed: bool,
+    pub failure: Option<Failure>,
+    /// Over every input; 0 when it failed.
+    pub mean_time: f64,
+    pub max_time: u64,
+    pub mean_energy: f64,
+}
+
+/// Runs `computer` with `program` on every input of [`inputs`]`(problem,
+/// seed)`; stops at the first that comes out wrong.
+pub fn verify_problem(
+    computer: &CircuitDocument,
+    program: &[u8],
+    problem: &Problem,
+    seed: u64,
+    limits: &Limits,
+) -> ProblemReport {
+    let all = inputs(problem, seed);
+    let (mut time, mut energy, mut max_time) = (0u64, 0u64, 0u64);
+    for input in &all {
+        let expected = (problem.expected)(input);
+        let got = match run(computer, program, input, limits) {
+            Ok(done) if done.output == expected => {
+                time += done.time;
+                energy += done.energy;
+                max_time = max_time.max(done.time);
+                continue;
+            }
+            Ok(done) => format!("{:?}", done.output),
+            Err(error) => error.to_string(),
+        };
+        return ProblemReport {
+            passed: false,
+            failure: Some(Failure {
+                input: input.clone(),
+                expected,
+                got,
+            }),
+            mean_time: 0.0,
+            max_time: 0,
+            mean_energy: 0.0,
+        };
+    }
+    let count = all.len().max(1) as f64;
+    ProblemReport {
+        passed: true,
+        failure: None,
+        mean_time: time as f64 / count,
+        max_time,
+        mean_energy: energy as f64 / count,
     }
 }

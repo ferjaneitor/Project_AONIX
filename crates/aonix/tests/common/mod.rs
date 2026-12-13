@@ -6,6 +6,7 @@ use aonix::circuit_model::{
     PortRole, SemanticGroup, SemanticGroupIdentifier, SemanticGroupKind, SemanticGroupMember,
     SemanticTag, Signal, SignalIdentifier, SignalReference,
 };
+use aonix::format::aoncir::{CircuitDocument, parse_document};
 use aonix::testing::SplitMix64;
 
 /// Ripple-carry adder of `bits` bits built only from AND/OR/NOT, 13 gates per
@@ -208,4 +209,88 @@ pub fn random_circuit(seed: u64) -> Circuit {
         builder.assign_output(port_id(&name), source).unwrap();
     }
     builder.finish().expect("random circuit is valid")
+}
+
+pub const COMPUTER_INPUTS: [&str; 10] = [
+    "in_data_0",
+    "in_data_1",
+    "in_data_2",
+    "in_data_3",
+    "in_data_4",
+    "in_data_5",
+    "in_data_6",
+    "in_data_7",
+    "in_valid",
+    "out_ack",
+];
+
+/// A computer for the tests of the world (`aonix::verify::run`): the interface inputs plus `extra`, one gate per line of
+/// `gates` (`KIND output inputs…`), the outputs as `(port, source)`.
+pub fn computer(
+    extra: &[&str],
+    gates: &[&str],
+    outputs: &[(&str, &str)],
+    wires: &[(&str, &str)],
+) -> CircuitDocument {
+    let mut text = String::from(
+        "[format]\nformat_version = \"1.0.0\"\n\n[meta]\nname = \"c\"\nversion = \"1.0.0\"\n\
+         level = 13\n",
+    );
+    for name in COMPUTER_INPUTS.iter().chain(extra) {
+        text += &format!("\n[[ports.inputs]]\nname = \"{name}\"\n");
+    }
+    for (name, _) in outputs {
+        text += &format!("\n[[ports.outputs]]\nname = \"{name}\"\n");
+    }
+    for (number, gate) in gates.iter().enumerate() {
+        let words: Vec<&str> = gate.split(' ').collect();
+        let operands: Vec<String> = words[2..].iter().map(|w| format!("\"{w}\"")).collect();
+        text += &format!(
+            "\n[[signals]]\nid = \"{}\"\n\n[[gates]]\nid = \"g{number}\"\nkind = \"{}\"\n\
+             inputs = [{}]\noutput = \"{}\"\n",
+            words[1],
+            words[0],
+            operands.join(", "),
+            words[1]
+        );
+    }
+    for (port, source) in outputs {
+        text += &format!("\n[[outputs]]\nport = \"{port}\"\nsource = \"{source}\"\n");
+    }
+    if !wires.is_empty() {
+        let listed: Vec<String> = wires
+            .iter()
+            .map(|(from, to)| format!("{{ from = \"{from}\", to = \"{to}\" }}"))
+            .collect();
+        text += &format!("\n[temporal]\nfeedback = [{}]\n", listed.join(", "));
+    }
+    parse_document(&text).unwrap()
+}
+
+/// A signal that is 0 forever: it reads itself through a wire.
+pub const ZERO: &str = "AND zero zero_previous zero_previous";
+pub const ZERO_WIRE: (&str, &str) = ("zero_out", "zero_previous");
+
+/// Everything the world sees comes straight back; `done` is 0. `changed`
+/// gives other sources to some outputs, or drops one with an empty source.
+pub fn echo_with(changed: &[(&str, &str)], extra_gates: &[&str]) -> CircuitDocument {
+    let mut gates = vec![ZERO];
+    gates.extend_from_slice(extra_gates);
+    let data: Vec<(String, String)> = (0..8)
+        .map(|bit| (format!("out_data_{bit}"), format!("in_data_{bit}")))
+        .collect();
+    let mut outputs: Vec<(&str, &str)> =
+        data.iter().map(|(a, b)| (a.as_str(), b.as_str())).collect();
+    outputs.extend([
+        ("in_ack", "out_ack"),
+        ("out_valid", "in_valid"),
+        ("done", "zero"),
+        ("zero_out", "zero"),
+    ]);
+    for (port, source) in changed {
+        let at = outputs.iter().position(|(name, _)| name == port).unwrap();
+        outputs[at].1 = source;
+    }
+    outputs.retain(|(_, source)| !source.is_empty());
+    computer(&["zero_previous"], &gates, &outputs, &[ZERO_WIRE])
 }

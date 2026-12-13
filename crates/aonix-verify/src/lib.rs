@@ -27,7 +27,10 @@ pub mod spec;
 pub mod suite;
 pub mod verify;
 
-pub use computer::{Limits, Run, RunError, run};
+pub use computer::{
+    Failure, Limits, Problem, ProblemReport, RANDOM_TESTS, Run, RunError, inputs, run,
+    verify_problem,
+};
 pub use files::replace_file;
 pub use generators::{EXHAUSTIVE_LIMIT, edge_cases, exhaustive, random};
 pub use report::{Decision, FailingCase, Guarantee, VerificationReport, VerifyError};

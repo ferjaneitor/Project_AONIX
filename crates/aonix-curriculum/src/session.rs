@@ -314,6 +314,15 @@ impl Session {
                 text.push_str(quiz.question());
                 Activity::Quiz(quiz)
             }
+            // Nothing to type: the whole computer is delivered at once.
+            TaskKind::Computer(computer) => {
+                text.push_str(&computer.goal);
+                text.push_str(
+                    "\nThis is a problem for your computer: build it and its programs, then \
+                     deliver them with `aonix-cli submit <agent> <folder>`.",
+                );
+                return text;
+            }
         };
         self.current = Some(Current {
             level,

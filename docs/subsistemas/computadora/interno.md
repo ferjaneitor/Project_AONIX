@@ -43,3 +43,33 @@ mundo no pueden recibirlo.
 | `DoneDuringBoot` | `done` subió antes |
 | `RunTimeout` | Sin `done` en `run_ticks`; lleva la salida hasta ese momento |
 | `Temporal` | Un lazo de cables sin compuertas |
+
+## Problemas (`verify_problem`)
+
+Un `Problem` (en `aonix-verify`) dice cómo se genera una entrada con una
+semilla, qué debe salir para cada entrada y qué casos límite se prueban
+siempre. Los concretos están en `aonix-curriculum/src/problems.rs` y el
+catálogo los nombra con `computer = "<nombre>"`.
+
+`inputs(problema, semilla)` da los casos límite y después 32 entradas
+aleatorias. `verify_problem` ejecuta la computadora con su programa en todas y
+se detiene en la primera que sale mal: el informe lleva esa entrada, lo esperado
+y lo obtenido (los bytes, o el error). Si todas salen bien, da el tiempo medio y
+máximo y la energía media.
+
+### Nivel 13
+
+Entrada: `n` (1…32) y `n` bytes.
+
+| Problema | Salida | Pesos tiempo/energía |
+|----------|--------|----------------------|
+| `eco` | los `n` bytes | 0,5 / 0,5 |
+| `suma` | un byte: la suma módulo 256 | 0,7 / 0,3 |
+| `maximo` | un byte: el mayor | 0,3 / 0,7 |
+
+Casos límite: un 0, un 255, 32 ceros, 32 veces 255, 0…31 y 31…0. Límites:
+2 000 000 unidades por problema, 1 000 000 para el arranque, 1 024 bytes de
+programa y 2 000 000 de compuertas (provisionales hasta medir).
+
+En la partida, `play eco` explica que se entrega con `aonix-cli submit`; un
+problema de computadora no se teclea.

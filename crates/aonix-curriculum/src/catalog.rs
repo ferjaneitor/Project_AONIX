@@ -8,10 +8,10 @@ use aonix_core::circuit_model::{
     SemanticGroupIdentifier, SemanticGroupKind, SemanticGroupMember, SemanticTag, SignalIdentifier,
 };
 use aonix_core::format::aoncir;
-use aonix_verify::{MachineStep, ReferenceFunction, Specification, TruthTable};
+use aonix_verify::{Limits, MachineStep, Problem, ReferenceFunction, Specification, TruthTable};
 use serde::Deserialize;
 
-use crate::{machine, reference};
+use crate::{machine, problems, reference};
 
 /// A catalog file that cannot be used. Loading is all or nothing.
 #[derive(Debug, thiserror::Error)]
@@ -45,6 +45,23 @@ pub struct Task {
 pub enum TaskKind {
     Build(Box<BuildTask>),
     Quiz(QuizKind),
+    /// A problem the whole computer of the agent solves (level 13 on).
+    Computer(Box<ComputerTask>),
+}
+
+/// Most bytes of a program, on every computer problem for now.
+pub const PROGRAM_BYTES: usize = 1024;
+/// Most gates of a computer, by cost of simulation.
+pub const GATES: usize = 2_000_000;
+
+/// A problem of the computer levels (`docs/proyecto/diseno-computadora.md` §8).
+pub struct ComputerTask {
+    pub problem: Problem,
+    /// What goes in and what must come out, in words.
+    pub goal: String,
+    pub time_weight: f64,
+    pub energy_weight: f64,
+    pub limits: Limits,
 }
 
 /// A circuit to construct: its interface and the table it must compute.
@@ -226,6 +243,11 @@ struct TaskFile {
     #[serde(default)]
     feedback: Vec<(String, String)>,
     best_gates: Option<usize>,
+    computer: Option<String>,
+    time_weight: Option<f64>,
+    energy_weight: Option<f64>,
+    run_ticks: Option<u64>,
+    boot_ticks: Option<u64>,
 }
 
 #[derive(Deserialize)]
@@ -278,6 +300,9 @@ fn parse_task(file: TaskFile) -> Result<Task, CatalogError> {
     // The id names files in memory and in the progress record.
     SignalIdentifier::new(file.id.clone()).map_err(|_| fail("the id is not snake_case"))?;
     let kind = match &file.quiz {
+        None if file.computer.is_some() => TaskKind::Computer(Box::new(
+            parse_computer(&file).map_err(|error| fail(&error.0))?,
+        )),
         Some(quiz) => {
             if !file.inputs.is_empty()
                 || !file.outputs.is_empty()
@@ -302,6 +327,51 @@ fn parse_task(file: TaskFile) -> Result<Task, CatalogError> {
         id: file.id,
         name: file.name,
         kind,
+    })
+}
+
+fn parse_computer(file: &TaskFile) -> Result<ComputerTask, CatalogError> {
+    let wrong = |detail: &str| CatalogError(detail.to_string());
+    if !file.inputs.is_empty()
+        || !file.outputs.is_empty()
+        || file.truth.is_some()
+        || file.reference.is_some()
+        || file.machine.is_some()
+        || file.best_gates.is_some()
+        || !file.circuits.is_empty()
+    {
+        return Err(wrong("a computer problem has no ports, table or best size"));
+    }
+    let name = file.computer.as_deref().unwrap_or_default();
+    let problem = problems::lookup(name).ok_or_else(|| wrong("unknown computer problem"))?;
+    let (Some(goal), Some(time_weight), Some(energy_weight), Some(run_ticks), Some(boot_ticks)) = (
+        file.goal.clone(),
+        file.time_weight,
+        file.energy_weight,
+        file.run_ticks,
+        file.boot_ticks,
+    ) else {
+        return Err(wrong(
+            "a computer problem needs goal, time_weight, energy_weight, run_ticks and boot_ticks",
+        ));
+    };
+    let weights_fit = time_weight >= 0.0
+        && energy_weight >= 0.0
+        && (time_weight + energy_weight - 1.0).abs() < 1e-9;
+    if !weights_fit {
+        return Err(wrong("the weights are not two shares of 1"));
+    }
+    Ok(ComputerTask {
+        problem,
+        goal,
+        time_weight,
+        energy_weight,
+        limits: Limits {
+            boot_ticks,
+            run_ticks,
+            program_bytes: PROGRAM_BYTES,
+            gates: GATES,
+        },
     })
 }
 
