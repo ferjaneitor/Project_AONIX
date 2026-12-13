@@ -172,6 +172,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "aonix-reference"
+version = "0.1.0"
+dependencies = [
+ "aonix-core",
+ "aonix-curriculum",
+ "aonix-sim",
+ "aonix-verify",
+]
+
+[[package]]
 name = "aonix-sim"
 version = "0.1.0"
 dependencies = [
