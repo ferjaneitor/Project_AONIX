@@ -36,6 +36,22 @@ fn the_reference_solves_level_13_on_several_seeds() {
     }
 }
 
+/// Past 128 bytes the length register is wider than the length byte.
+#[test]
+fn a_larger_memory_still_runs_the_programs() {
+    use aonix_verify::{Limits, run};
+
+    let limits = Limits {
+        boot_ticks: 1_000_000,
+        run_ticks: 2_000_000,
+        program_bytes: 1024,
+        gates: usize::MAX,
+    };
+    let computer = acc8::computer(256);
+    let ran = run(&computer, &programs::suma(), &[3, 1, 2, 3], &limits).unwrap();
+    assert_eq!(ran.output, [6]);
+}
+
 #[test]
 fn the_saved_reference_is_the_generated_one() {
     let text = std::fs::read_to_string(saved().join("computer.aoncir")).unwrap();

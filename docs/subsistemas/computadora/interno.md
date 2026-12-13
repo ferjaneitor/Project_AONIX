@@ -67,9 +67,29 @@ Entrada: `n` (1…32) y `n` bytes.
 | `suma` | un byte: la suma módulo 256 | 0,7 / 0,3 |
 | `maximo` | un byte: el mayor | 0,3 / 0,7 |
 
-Casos límite: un 0, un 255, 32 ceros, 32 veces 255, 0…31 y 31…0. Límites:
-2 000 000 unidades por problema, 1 000 000 para el arranque, 1 024 bytes de
-programa y 2 000 000 de compuertas (provisionales hasta medir).
+Casos límite: un 0, un 255, 32 ceros, 32 veces 255, 0…31 y 31…0.
+
+### Límites, medidos (T-85)
+
+| Límite | Valor | Por qué |
+|--------|-------|---------|
+| `run_ticks` | 1 000 000 | 25 veces la entrada más lenta de la referencia (`suma` de 32 bytes: 40 062) |
+| `boot_ticks` | 500 000 | La referencia carga 254 unidades por byte: 1 024 bytes caben con el doble de margen |
+| Bytes de programa | 1 024 | Los de la referencia ocupan 13, 17 y 26 |
+| Compuertas | 20 000 | Cabe la referencia con 256 bytes de memoria (18 320) |
+
+Medidas en `--release` (`performance_baseline.rs`, 16 hilos):
+
+| Computadora | Compuertas | Texto | Leerla | Unidades por segundo |
+|-------------|-----------:|------:|-------:|---------------------:|
+| Referencia, 32 bytes | 3 400 | 613 KB | — | 1 300 000 |
+| Referencia, 256 bytes | 18 320 | 3,4 MB | 0,5 s | 315 000 |
+| Referencia, 1 KiB | 70 464 | 13 MB | 2,2 s | 54 000 |
+
+Verificar el nivel 13 con la referencia (114 entradas) tarda 1,1 s. El peor caso
+es una computadora de 20 000 compuertas que nunca levanta `done`: cada entrada
+gasta el arranque y el millón de unidades, unos 5 s, y las 114 en 16 hilos rondan
+los 40 s.
 
 En la partida, `play eco` explica que se entrega con `aonix-cli submit`; un
 problema de computadora no se teclea.

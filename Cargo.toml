@@ -42,6 +42,7 @@ aonix-trans-human = { path = "crates/aonix-trans-human" }
 aonix-trans-ai = { path = "crates/aonix-trans-ai" }
 aonix-coord = { path = "crates/aonix-coord" }
 aonix-vis = { path = "crates/aonix-vis" }
+aonix-reference = { path = "crates/aonix-reference" }
 aonix = { path = "crates/aonix" }
 
 # The simulator and the world run millions of instants per test: optimized

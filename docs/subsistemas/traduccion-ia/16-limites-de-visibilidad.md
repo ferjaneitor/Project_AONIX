@@ -67,6 +67,7 @@ Salvo configuración explícita de la tarea, el agente ve:
 21. **Solución de subtareas previas** que el agente no haya resuelto. (Si ya las resolvió, sus propios `.aoncir` son visibles como conocimiento personal.)
 22. **Memoria de aprendizaje agregada de otros agentes**, salvo agregados estadísticos anonimizados (ej. "esta tarea tiene tasa de éxito 60%" sin trayectoria concreta).
 23. **Información sobre futuros niveles**, salvo el siguiente nivel desbloqueable cuando esté cerca del avance.
+24. **Las computadoras de referencia humanas y sus programas** (nivel 13 en adelante): la IA recibe solo los cocientes `time_ratio`, `energy_ratio` y `area_ratio`, nunca el diseño ni sus números (T-80). La semilla de cada entrega queda en su registro, no en la respuesta.
 
 ## Lo que el agente puede inferir, pero AONIX no entrega
 

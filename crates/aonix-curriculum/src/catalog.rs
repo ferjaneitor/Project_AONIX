@@ -105,8 +105,10 @@ pub enum TaskKind {
 
 /// Most bytes of a program, on every computer problem for now.
 pub const PROGRAM_BYTES: usize = 1024;
-/// Most gates of a computer, by cost of simulation.
-pub const GATES: usize = 2_000_000;
+/// Most gates of a computer, by cost of simulation: the reference with 256
+/// bytes of memory has 18 320 and runs at some 300 000 units a second; with
+/// 1 KiB, 70 464 gates and 50 000 (`docs/subsistemas/computadora/interno.md`).
+pub const GATES: usize = 20_000;
 
 /// A problem of the computer levels (`docs/proyecto/diseno-computadora.md` §8).
 pub struct ComputerTask {

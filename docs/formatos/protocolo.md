@@ -196,9 +196,10 @@ no usa la hora ni el azar.
 ## Cliente mínimo
 
 [`crates/aonix-cli/examples/client.rs`](../../crates/aonix-cli/examples/client.rs):
-arranca AONIX, comprueba la versión, lista los problemas de computadora y prueba
-una computadora con `try`. Se compila con el proyecto, así que no se queda
-atrás.
+arranca AONIX, comprueba la versión, lista los problemas de computadora, prueba
+una computadora con `try` y la entrega con `submit`. Entregar pide un agente que
+haya llegado al nivel 13 (tercer argumento); a cualquier otro se le dice. Se
+compila con el proyecto, así que no se queda atrás.
 
 ```powershell
 cargo build --release -p aonix-cli; cargo run --release -p aonix-cli --example client -- target/release/aonix-cli crates/aonix-curriculum/reference/level-13

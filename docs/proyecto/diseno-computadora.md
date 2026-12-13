@@ -1,6 +1,6 @@
 # Diseño — Una computadora desde cero
 
-Estado: **aprobado** (2026-12-12); plan: [entrega 1](plan-computadora-entrega-1.md). Sustituye, cuando
+Estado: **aprobado** (2026-12-12); entrega 1 **hecha** (2026-12-13), plan: [entrega 1](plan-computadora-entrega-1.md). Sustituye, cuando
 se implemente, a los niveles 13 en adelante de [06](../subsistemas/curriculo/06-sistema-curricular.md).
 
 En este documento, lo marcado **(usuario)** lo decidió el usuario; lo marcado
@@ -288,6 +288,24 @@ modo, y sobre todo el nivel 18.
 **No entra:** niveles 14 en adelante, visualizar la computadora en el visor,
 varios canales de E/S.
 
+**Hecha** (2026-12-13, rama `computadora-entrega-1`). El cliente de ejemplo
+entrega la referencia y recibe 10 por problema (30). Medidas en `--release`:
+
+| Computadora | Compuertas | Leerla | Unidades por segundo |
+|-------------|-----------:|-------:|---------------------:|
+| Referencia, 32 bytes de memoria | 3 400 | — | 1 300 000 |
+| Referencia, 256 bytes | 18 320 | 0,5 s | 315 000 |
+| Referencia, 1 KiB | 70 464 | 2,2 s | 54 000 |
+
+Verificar el nivel 13 con la referencia tarda 1,1 s; los límites (T-85) dejan el
+peor caso en unos 40 s. Leer una computadora tarda menos que verificarla: el
+riesgo de archivos enormes no ha aparecido.
+
+**Memoria para el nivel 14:** 256 bytes. Con ellos la referencia ocupa 18 320
+compuertas, cabe en el límite de 20 000 y se simula a 315 000 unidades por
+segundo. Con 1 KiB la simulación es seis veces más lenta: haría falta simular
+las entradas en paralelo de bits (§11) antes de pedirla.
+
 ## 11. Riesgos y qué hacer si aparecen
 
 | Riesgo | Señal | Respuesta |
@@ -306,7 +324,7 @@ interno de la referencia 1; el formato de los registros de historia; cómo
 entrega una persona su computadora desde `aonix-cli` (la misma orden `submit`);
 pasar a la física nueva la orden `run` de la partida en los niveles 11–12.
 
-## 13. Cambios a la norma cuando se apruebe
+## 13. Cambios a la norma (hechos el 2026-12-13)
 
 [06](../subsistemas/curriculo/06-sistema-curricular.md) (niveles 12 en
 adelante), [12](../subsistemas/curriculo/12-especificacion-de-tareas.md) (un tipo

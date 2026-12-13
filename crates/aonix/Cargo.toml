@@ -23,5 +23,6 @@ aonix-coord.workspace = true
 aonix-vis.workspace = true
 
 [dev-dependencies]
+aonix-reference.workspace = true
 toml.workspace = true
 serde_json.workspace = true

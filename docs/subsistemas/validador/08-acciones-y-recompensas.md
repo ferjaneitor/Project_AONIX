@@ -185,6 +185,20 @@ Cada acción del episodio, junto con su recompensa parcial, se registra en el `.
 
 El currículo no usa la recompensa directamente para decidir avance. Usa **criterios formales** (ver [06 — Currículo](../curriculo/06-sistema-curricular.md)). La recompensa sirve al agente para aprender; el avance lo decide AONIX por demostración objetiva.
 
+### Premio frente a referencias humanas (nivel 13 en adelante)
+
+Una computadora correcta en todos sus problemas se compara con la referencia
+humana del nivel (T-74, T-75):
+
+```
+por problema p:  10 + recorte(±4, w_t·log2(T_humano/T_ia) + w_e·log2(E_humano/E_ia))
+una vez:         recorte(±2, log2(A_humano/A_ia))
+```
+
+Un problema que falla vale 0, y la entrega entera 0. Ser el doble de rápido suma
+lo mismo que ser la mitad de rápido resta. La comparación nunca decide el
+avance (T-81): eso lo hace resolverlo todo.
+
 ## Comprobación cruzada: la recompensa no es la verdad
 
 Igual que con la IA: **la recompensa no es la fuente de verdad técnica**. La recompensa es una señal de aprendizaje. Si un agente acumula recompensa alta pero su circuito final no pasa el verificador, **el circuito final no entra en memoria canónica**, sin importar la recompensa.

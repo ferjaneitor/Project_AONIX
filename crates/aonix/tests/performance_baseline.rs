@@ -97,3 +97,65 @@ fn temporal_verification_over_every_sequence() {
     let outcome = verify_sequence(&cpu.circuit, &wires, anything).unwrap();
     println!("walk the example CPU, {outcome:?}: {:.2?}", start.elapsed());
 }
+
+/// `suma` of 32 bytes on a computer with `memory` bytes: what the level pays
+/// per input.
+fn time_suma(name: &str, computer: &aonix::format::aoncir::CircuitDocument) {
+    use aonix::verify::{Limits, run};
+    use aonix_reference::programs;
+
+    let limits = Limits {
+        boot_ticks: u64::MAX / 4,
+        run_ticks: u64::MAX / 4,
+        program_bytes: usize::MAX,
+        gates: usize::MAX,
+    };
+    let mut input = vec![32u8];
+    input.extend(1..=32u8);
+    let start = Instant::now();
+    let ran = run(computer, &programs::suma(), &input, &limits).expect("runs");
+    let wall = start.elapsed();
+    assert_eq!(ran.output, [(1..=32u32).sum::<u32>() as u8]);
+    println!(
+        "{name}, {} gates: suma of 32 bytes in {} units, {} changes, {wall:.2?} \
+         (boot included), {:.0} units per second",
+        computer.circuit.gate_count(),
+        ran.time,
+        ran.energy,
+        ran.time as f64 / wall.as_secs_f64()
+    );
+}
+
+#[test]
+#[ignore = "measurement"]
+fn reference_computer_speed() {
+    let saved = format!(
+        "{}/../aonix-curriculum/reference/level-13/computer.aoncir",
+        env!("CARGO_MANIFEST_DIR")
+    );
+    let computer =
+        aonix::format::aoncir::parse_document(&std::fs::read_to_string(saved).unwrap()).unwrap();
+    time_suma("reference, 32 bytes of memory", &computer);
+}
+
+#[test]
+#[ignore = "measurement"]
+fn reading_a_large_computer() {
+    use aonix::format::aoncir::{parse_document, write_document};
+
+    for memory in [256, 1024] {
+        let start = Instant::now();
+        let computer = aonix_reference::acc8::computer(memory);
+        let built = start.elapsed();
+        let text = write_document(&computer);
+        let start = Instant::now();
+        let read = parse_document(&text).unwrap();
+        println!(
+            "{memory} bytes of memory: {} gates, {} KB of text, built in {built:.2?}, read in {:.2?}",
+            read.circuit.gate_count(),
+            text.len() / 1000,
+            start.elapsed()
+        );
+        time_suma(&format!("reference, {memory} bytes of memory"), &read);
+    }
+}

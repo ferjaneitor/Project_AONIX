@@ -1,8 +1,10 @@
 # Tests y fixtures
 
-Total: **399 tests** = 139 unitarios (dentro de cada crate) + 257 de
-integración (en `crates/aonix/tests/` y `crates/aonix-cli/tests/`) + 3 doctests, más 6 marcados `#[ignore]`
-(4 mediciones de rendimiento, la regeneración de la referencia y el test de GPU).
+Total: **451 tests** = 149 unitarios (dentro de cada crate) + 299 de
+integración (en `crates/aonix/tests/`, `crates/aonix-cli/tests/` y
+`crates/aonix-reference/tests/`) + 3 doctests, más 9 marcados `#[ignore]` (6
+mediciones de rendimiento, la regeneración de la tabla dorada, la de la
+computadora de referencia y el test de GPU).
 
 ## Tests unitarios por crate
 
@@ -15,7 +17,9 @@ integración (en `crates/aonix/tests/` y `crates/aonix-cli/tests/`) + 3 doctests
 | `aonix-memory` | 8 (+1 doctest) | `store.rs` (directorios temporales) |
 | `aonix-verify` | 8 (+1 doctest) | `spec.rs`, `generators.rs` (`verify.rs` y `suite.rs` se prueban en integración) |
 | `aonix-opt` | 4 | `optimize.rs` |
-| `aonix`, `aonix-cli`, `aonix-curriculum`, `aonix-trans-human`, `aonix-trans-ai`, `aonix-coord` | 0 | Se prueban en integración |
+| `aonix-coord` | 1 | `computer.rs`: cualquier semilla cabe en el registro de una entrega |
+| `aonix-reference` | 9 | `blocks.rs` (cada bloque contra su función, en el tiempo) y `programs.rs` |
+| `aonix`, `aonix-cli`, `aonix-curriculum`, `aonix-trans-human`, `aonix-trans-ai` | 0 | Se prueban en integración |
 
 `aonix-vis` tiene 2 tests unitarios (la letra) y `aonix-viewer` 5 (PNG, opciones, shader,
 circuito de ejemplo) más 1 que necesita GPU:
@@ -31,7 +35,7 @@ circuito de ejemplo) más 1 que necesita GPU:
 | `golden.rs` | 1 (+1 ignorado) | Tabla de verdad y métricas de cada fixture, iguales a las grabadas en `data/golden.txt` |
 | `certification.rs` | 8 | Tablas completas y parciales, circuito de referencia, `Verified`, límite exhaustivo |
 | `adders.rs` | 3 | Sumadores generados de 1, 4 y 8 bits: ida y vuelta por texto y aritmética correcta |
-| `performance_baseline.rs` | 2 (ignorados) | Tiempos de la tabla exhaustiva y del optimizador (H-13) |
+| `performance_baseline.rs` | 6 (ignorados) | Tiempos de la tabla exhaustiva, del optimizador (H-13), de las acciones, de las secuencias y de la computadora de referencia (32, 256 y 1 024 bytes de memoria) |
 | `parse_valid.rs` | 13 | Cada fixture válido se carga con la estructura esperada |
 | `parse_invalid.rs` | 21 | Cada fixture inválido falla con **la variante exacta** de `AonixError` |
 | `validate_semantic.rs` | 11 | Reglas de grupos semánticos (A1–A7, B1–B2) |
@@ -46,13 +50,18 @@ circuito de ejemplo) más 1 que necesita GPU:
 | `phase5_testing.rs` | 5 | Suites combinadas, regresión, reproducibilidad |
 | `optimizer_fidelity.rs` | 4 | Se prueba la siguiente oportunidad; las etiquetas no se pierden; sumador redundante de 4 bits; garantía declarada |
 | `recertification.rs` | 3 | Criterios originales: sumador de 4 bits por acciones y en memoria; de 8 bits con todas las suites y regresión en disco |
-| `curriculum.rs` | 22 | Catálogo; las 71 tareas resueltas y los catorce niveles superados; avance, errores, progreso, memoria, explicaciones, tareas anchas y secuenciales |
+| `curriculum.rs` | 22 | Catálogo; las 74 tareas resueltas (el 13 entregando la referencia) y los catorce niveles superados; avance, errores, progreso, memoria, explicaciones, tareas anchas y secuenciales |
 | `aonix-cli/tests/play.rs` | 3 | El binario jugado por `stdin` y `explain` |
 | `agent.rs` | 10 | La lista legal coincide con el validador y con lo que describe el estado; estado sin respuesta y sin crecer al cuadrado; la correctitud domina; el registro se reproduce; tareas con memoria |
 | `coordinator.rs` | 10 | Sumador de 4 bits con el agente de búsqueda; 8 episodios a la vez; agente por flujos; corte por rechazos; tarea de 33 entradas; fallo de la memoria; los niveles 11–13 |
-| `protocol.rs` | 4 | El contrato con el proyecto de la IA: una respuesta por línea, episodios seguidos, abandono y errores |
-| `aonix-cli/tests/run.rs` | 7 | El binario como coordinador, `serve` y simulador secuencial; errores que no destruyen nada |
-| `temporal.rs` | 6 | Latch en el tiempo, oscilador, cables inválidos, verificación por secuencias, `[temporal]` y la CPU de ejemplo |
+| `protocol.rs` | 8 | El contrato con el proyecto de la IA: una respuesta por línea, episodios seguidos, abandono y errores; `problems`, `try`, `submit`, `game` y niveles cerrados |
+| `aonix-cli/tests/run.rs` | 8 | El binario como coordinador, `serve`, `submit` y simulador secuencial; errores que no destruyen nada |
+| `temporal.rs` | 8 | Latch y flip-flop en dos fases, oscilador, un anillo sin calma, cables inválidos, verificación por secuencias, estado, `[temporal]` y la CPU de ejemplo |
+| `timed.rs` | 9 | El simulador con retardo de 1: en `t = 0` todo vale 0, una compuerta tarda 1, energía, calma, lazos sin compuertas |
+| `computer_run.rs` | 7 | El mundo: arranque, saludo de cuatro fases, `done`, salidas que no bajan, límites de tiempo, compuertas y programa |
+| `computer_problems.rs` | 6 | Problemas, entradas reproducibles por semilla, casos límite y fallos con entrada, esperado y obtenido |
+| `computer_submit.rs` | 10 | Entregas: versión, historia, premio frente a la referencia, carpetas incompletas sin tocar nada, entregas a la vez, niveles en orden |
+| `aonix-reference/tests/acc8.rs` | 3 (+1 ignorado) | La referencia resuelve el nivel 13 con varias semillas, también con 256 bytes de memoria; lo guardado es lo generado |
 | `visual.rs` | 5 | Un nodo por compuerta y puerto, disposición determinista sin solapes ni cables sobre nodos, valores, conos, camino crítico |
 | `fuzz_parser.rs` | 4 | Archivos dañados y órdenes aleatorias: nunca un fallo; los registros se reproducen |
 | `tag_levels.rs` | 5 | Etiquetas según el nivel, un solo reloj, endianness única y sin espacios de nombres |

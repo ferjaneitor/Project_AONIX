@@ -227,6 +227,11 @@ Las 16 funciones booleanas de dos entradas son tarea. Las "compuertas derivadas"
 
 **Pruebas:** secuencias temporales reproducibles + verificación de propiedades temporales (estabilidad, glitch-freedom dentro del modelo).
 
+**Física (T-72):** cada compuerta tarda 1 unidad. En cada ciclo se aplican primero
+los datos y, con el circuito en calma, después `clock` y `enable`. Un multiplexor
+que se lee a sí mismo necesita su término de consenso (`d·q`) para no parpadear
+al cambiar de selección.
+
 ### Nivel 12 — Memoria lógica
 
 **Propósito:** estructuras de almacenamiento y lectura.
@@ -235,29 +240,32 @@ Las 16 funciones booleanas de dos entradas son tarea. Las "compuertas derivadas"
 - Registro de N bits.
 - Banco de registros pequeño.
 - Memoria direccionable mínima.
+- Las piezas de una CPU: contador de programa, decodificador de instrucciones y
+  acumulador (antes en el 13).
 
 **Pruebas:** secuencias de escritura/lectura + casos límite (dirección 0, dirección máxima, escritura repetida, lectura sin escritura previa) + regresión.
 
-### Nivel 13 — Arquitectura mínima
+### Nivel 13 — Una computadora
 
-**Propósito:** CPU mínima simulable por partes.
+**Propósito:** que exista una computadora entera, hecha solo de compuertas, que
+la IA diseña de arriba abajo: instrucciones, procesador, memoria, reloj,
+cargador y programas (T-70, T-71).
 
-**Tareas tipo:**
-- Datapath simple (PC, registro, ALU, memoria).
-- Decodificador de instrucciones mínimo.
-- Ejecución de programa de 3-5 instrucciones.
+**Problemas:** `eco`, `suma` y `maximo` sobre `n` (1…32) bytes, con pesos de
+tiempo y energía propios (T-75). Se entrega **una sola computadora** con un
+programa por problema (T-73, T-83); se teclea en los niveles 0–12, no aquí.
 
-**Pruebas:** programas pequeños + verificación post-ejecución del estado de registros y memoria.
+**Pruebas:** 32 entradas aleatorias con semilla nueva más 6 casos límite por
+problema (T-77). Se aprueba resolviéndolo todo; tamaño, tiempo y energía frente
+a la referencia humana premian o castigan, no bloquean (T-81). Detalle en
+[computadora](../computadora/interno.md).
 
-## Niveles posteriores (visión futura, no obligatorios fase 1)
+## Niveles posteriores
 
-- Nivel 14 — Pipeline (segmentación, hazards de datos).
-- Nivel 15 — Forwarding y stalls.
-- Nivel 16 — Cachés.
-- Nivel 17 — Predicción de branches.
-- Nivel 18 — Arquitecturas multinúcleo.
-
-Estos niveles existen como visión a largo plazo. No son alcance de la fase inicial.
+Del 14 en adelante, uno por entrega y con la misma computadora: memoria,
+tiempo, saltos, memoria lenta, generalidad, concurrencia y energía
+([diseño](../../proyecto/diseno-computadora.md) §9). Los niveles se abren en
+orden (T-84).
 
 ## Criterios de avance curricular
 
@@ -316,7 +324,7 @@ El avance no se anula porque el avance es un hecho histórico (se ganó en su mo
 | 10 | ≥ 85% (ALU completa) | ≥ 85% | ≤ 10% | todos los opcodes × valores extremos | reutilización entre opcodes | Sí |
 | 11 | ≥ 85% (estado y reloj) | ≥ 85% | ≤ 10% | reset, enable, secuencias | sin glitches modelados | Sí |
 | 12 | ≥ 85% (memoria) | ≥ 85% | ≤ 10% | direcciones extremas, secuencias | comportamiento determinista | Sí |
-| 13 | ≥ 80% (CPU mínima) | ≥ 80% | ≤ 10% | programas mínimos, casos arquitectónicos | datapath funcional | Sí |
+| 13 | 100% de los problemas | semilla nueva en cada entrega | — (no se teclea) | 6 por problema | ninguna: la referencia premia, no bloquea (T-81) | No |
 
 ### Notas sobre la matriz
 

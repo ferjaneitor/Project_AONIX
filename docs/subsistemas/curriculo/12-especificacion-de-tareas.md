@@ -277,6 +277,17 @@ Para tareas de nivel ≥ 11 con `TemporalSpec`, la `spec` se evalúa sobre **sec
 
 Aún en este modo, las primitivas siguen siendo solo AND/OR/NOT. La temporalidad emerge del circuito construido sobre esas primitivas y sobre las señales etiquetadas, **no** de nuevas primitivas.
 
+## Problemas de computadora
+
+Desde el nivel 13 una tarea puede ser un **problema de computadora** (T-70…T-84):
+no describe un circuito sino una función de bytes en bytes. Declara en el catálogo
+`computer` (el problema de `aonix-curriculum/src/problems.rs`), `goal` (en
+palabras), `time_weight` y `energy_weight` (suman 1), `run_ticks` y `boot_ticks`;
+los bytes de programa y las compuertas son límites comunes (T-85). Las entradas
+no están en el catálogo: se generan al verificar, con una semilla nueva, más los
+casos límite del problema. La interfaz, la ejecución y el premio están en
+[computadora](../computadora/interno.md).
+
 ## Tareas y currículo
 
 El currículo (ver [06](06-sistema-curricular.md)) ordena tareas en niveles. Cada nivel:

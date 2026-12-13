@@ -55,11 +55,11 @@ Reglas absolutas (nunca se relajan):
 
 | | |
 |---|---|
-| Rama de trabajo | `solo-rust`: contiene todo |
+| Rama de trabajo | `computadora-entrega-1`: contiene todo |
 | `master` | `0c529e2` (hecho por el usuario), subido a `origin`; **no tiene** lo de las ramas de abajo |
 | CI | **Verde** en `0c529e2`. Solo corre en `master` y en PRs: las ramas se han verificado en local con los cuatro comandos de §6 |
-| Tests | 399 en verde, 6 omitidos a propósito |
-| Roadmap | Fases 0–13 hechas; Fase 14 (robustez, continua) |
+| Tests | 451 en verde, 9 omitidos a propósito |
+| Roadmap | Fases 0–13 hechas; Fase 14 (robustez, continua); computadora: entrega 1 (nivel 13) hecha |
 
 **Ramas sin fusionar, apiladas** (cada una contiene las anteriores), todas
 subidas. Sin PR ni merge porque el usuario no lo ha pedido:
@@ -78,11 +78,13 @@ subidas. Sin PR ni merge porque el usuario no lo ha pedido:
 | `relevo-sesion` | Conteos, README y relevo |
 | `protocolo-ia` | `aonix-cli serve`: el contrato con el proyecto de la IA |
 | `solo-rust` | Fuera Python, la página HTML y el WGSL |
+| `diseno-computadora` | [Diseño](docs/proyecto/diseno-computadora.md) aprobado de la computadora y [plan](docs/proyecto/plan-computadora-entrega-1.md) de la entrega 1 |
+| `computadora-entrega-1` | Física con retardo de 1, el nivel 13 como una computadora entera, referencia humana, `submit` |
 
 Para llevarlo todo a `master`:
 
 ```powershell
-git switch master; git merge --ff-only solo-rust; git push
+git switch master; git merge --ff-only computadora-entrega-1; git push
 ```
 
 Las ramas antiguas (`etapa-*`, `etapas-5-a-7`, `fase-7` … `fase-13`,
@@ -110,6 +112,7 @@ locales `refs/snapshots/etapa-5` y `etapa-6`, ya inútiles.
 | 12 | Niveles 6–10 (buses, aritmética, flags, ALU) | en el currículo | `play`, `tasks` |
 | 13 | Tiempo: latches, flip-flops, memoria, CPU mínima | en el currículo y el simulador | `aonix-cli simulate <cpu> 01 11 00 10` |
 | 14 | *Fuzzing*, cadenas largas, etiquetas por nivel | varios | |
+| — | Computadora, entrega 1: retardo de 1, nivel 13 entero, referencia, premio | `aonix-sim` (`Timed`), `aonix-verify` (`computer.rs`), `aonix-reference`, `aonix-coord` (`computer.rs`) | `aonix-cli submit <agente> crates/aonix-curriculum/reference/level-13` |
 
 ## 5. Qué falta para continuar
 
@@ -120,7 +123,7 @@ No hay nada a medias: el código compila y los tests pasan.
 | Tema | Detalle |
 |------|---------|
 | Fusionar las ramas | Ver §3 |
-| Revisar lo decidido sin consultarle | T-62 a T-68. La que más pesa: **T-62 cambia la interfaz de la IA** (`new_gate` y `open_outputs` en vez de una lista) |
+| Revisar lo decidido sin consultarle | T-62 a T-68. La que más pesa: **T-62 cambia la interfaz de la IA** (`new_gate` y `open_outputs` en vez de una lista). De la computadora: las marcadas «Claude» en T-77…T-83 y los límites medidos de T-85 |
 | Licencia (P-02) | Necesaria antes de publicar |
 | Versionado del propio AONIX (P-04) | semver o calendario |
 | Idioma de los mensajes | Hoy la CLI, el juego y las explicaciones hablan **inglés** (T-40, sin consultarle); los nombres de las tareas, español |
@@ -151,14 +154,17 @@ No hay nada a medias: el código compila y los tests pasan.
   tarea.
 - **Coordinador:** límite de tiempo y visualización durante el episodio.
 - **Auditoría (capa 14):** nada.
-- **Visión lejana:** niveles 14+ (pipeline, cachés), varios relojes.
+- **Computadora:** entregas 2 en adelante, una por nivel (14: memoria, con 256
+  bytes; ver el [diseño](docs/proyecto/diseno-computadora.md) §9 y §10).
 
 ### 5.4 Por dónde seguiría (recomendación, no decidido)
 
 1. Fusionar en `master` y ver el CI.
-2. Empezar el proyecto de la IA en su propio repositorio, a partir de
+2. Planear la entrega 2 (nivel 14, memoria) con su referencia; antes, si se
+   quieren computadoras de 1 KiB, simular las entradas en paralelo de bits.
+3. Empezar el proyecto de la IA en su propio repositorio, a partir de
    [protocolo.md](docs/formatos/protocolo.md).
-3. Aquí, versión y hash por tarea (en `tasks` y en el `.aonclg`): la IA sabrá si
+4. Aquí, versión y hash por tarea (en `tasks` y en el `.aonclg`): la IA sabrá si
    el catálogo cambió entre dos entrenamientos.
 
 ## 6. Entorno y comandos
@@ -209,22 +215,23 @@ Dentro de `play`: `tasks`, `play <tarea>`, `status`; construyendo: `signal`,
 
 ## 7. Mapa del código
 
-Workspace de 15 crates en `crates/`. **Una capa inferior nunca depende de una
+Workspace de 16 crates en `crates/`. **Una capa inferior nunca depende de una
 superior.** `aonix` es la fachada que lo reexporta todo y aloja los tests.
 
 | Crate | Archivos clave | Tipos y funciones |
 |-------|----------------|-------------------|
 | `aonix-core` | `circuit_model/`, `netlist.rs`, `format/aoncir/` | `Circuit`, `CircuitBuilder`, `Netlist` (forma compilada: `cone`, niveles, *fan-out*), `parse_document`, `write_document`, `CircuitDocument`, `Temporal`, `hash_canonical`, `hash_form` |
-| `aonix-sim` | `simulation/evaluation.rs`, `temporal.rs`, `prng.rs` | `eval_block`, `eval_nodes`, `simulate`, `Sequential`, `SplitMix64`; límite exhaustivo 20 entradas |
+| `aonix-sim` | `simulation/evaluation.rs`, `timed.rs`, `temporal.rs`, `prng.rs` | `eval_block`, `eval_nodes`, `simulate`, `Timed` (retardo de 1, energía, calma), `Sequential` (dos fases sobre `Timed`), `SplitMix64`; límite exhaustivo 20 entradas |
 | `aonix-validate` | `action.rs`, `state.rs` | `Action`, `parse_action`, `BuildState` (`validate`, `apply`, `legal_actions`, `finalize`) |
-| `aonix-verify` | `spec.rs`, `verify.rs`, `suite.rs`, `sequence.rs` | `Specification`, `verify`, `check` (muestrea por encima de 20), `certify` → `Verified`, `compare_behaviour`, `verify_sequence`, `replace_file` |
+| `aonix-verify` | `spec.rs`, `verify.rs`, `suite.rs`, `sequence.rs`, `computer.rs` | `Specification`, `verify`, `check` (muestrea por encima de 20), `certify` → `Verified`, `compare_behaviour`, `verify_sequence`, `replace_file`; el mundo de la computadora: `run`, `Limits`, `verify_problem` |
+| `aonix-reference` | `net.rs`, `blocks.rs`, `acc8.rs`, `programs.rs` | `Net` (construir con compuertas), bloques (latch, flip-flop, registro, sumador, RAM, oscilador), `acc8::computer(bytes)` y sus programas. Lo usa solo para generar `aonix-curriculum/reference/` y en tests |
 | `aonix-eval` | `metrics.rs`, `compare.rs` | `evaluate`; ranking: compuertas, profundidad, señales muertas, *fan-out* |
 | `aonix-memory` | `store.rs` | `MemoryStore::promote` (exige `Verified`, con bloqueo por clave) |
 | `aonix-opt` | `transform.rs`, `optimize.rs` | A.1–A.3, B.1, C.2, D.2, D.4, E.1, F.1 |
 | `aonix-curriculum` | `catalog/`, `catalog.rs`, `session.rs`, `episode.rs`, `quiz.rs`, `progress.rs`, `reference.rs`, `machine.rs`, `sequential.rs` | `Catalog`, `Session::handle(línea)`, `Progress` |
 | `aonix-trans-human` | `behaviour.rs`, `why.rs`, `report.rs` | `describe`, `why`, `explain_*` |
 | `aonix-trans-ai` | `episode.rs`, `log.rs` | `AgentEpisode`, `EpisodeTask.goal` (`Goal`), `AgentState`, `NewGate`, `LearningLog::replay` |
-| `aonix-coord` | `agent.rs`, `coordinator.rs` | `Agent`, `SearchAgent` (sintetiza un BDD), `StreamAgent`, `Coordinator::run` |
+| `aonix-coord` | `agent.rs`, `coordinator.rs`, `computer.rs`, `protocol.rs` | `Agent`, `SearchAgent` (sintetiza un BDD), `StreamAgent`, `Coordinator::run`, `Coordinator::submit` / `try_problem` (versiones, historia, premio), `serve` |
 | `aonix-vis` | `model.rs`, `scene.rs`, `font.rs`, `interaction.rs` | `layout`, `tessellate`, `Viewer` (**sin GPU**) |
 | `aonix-viewer` | `main.rs`, `gpu.rs`, `shader.rs`, `window.rs`, `headless.rs`, `png.rs` | `wgpu` solo Vulkan + `winit` |
 | `aonix-cli` | `main.rs` | Solo pasa argumentos y líneas a las bibliotecas |
@@ -262,7 +269,7 @@ superior.** `aonix` es la fachada que lo reexporta todo y aloja los tests.
   `progress/<agente>.toml`, `learning/<tarea>/<agente>-<n>.aonclg`,
   `memory/<nombre>/<parámetros>/{active.aoncir, history/, experimental/, .lock}`.
 
-### Currículo (71 tareas; `crates/aonix-curriculum/catalog/level-N.toml`)
+### Currículo (74 tareas; `crates/aonix-curriculum/catalog/level-N.toml`)
 
 | Nivel | Nombre | Tareas | Para superarlo |
 |-------|--------|--------|----------------|
@@ -278,8 +285,8 @@ superior.** `aonix` es la fachada que lo reexporta todo y aloja los tests.
 | 9 | Flags | 3 | 3 |
 | 10 | ALU de 4 bits | 2 | 2 |
 | 11 | Latches y flip-flops | 4 | 4 |
-| 12 | Registros y memoria | 3 | 3 |
-| 13 | CPU mínima | 3 | 3 |
+| 12 | Registros, memoria y piezas de CPU | 6 | 6 |
+| 13 | Una computadora (`eco`, `suma`, `maximo`; se entrega con `submit`) | 3 | 3 |
 
 Cada tarea de construcción declara su especificación de una de tres formas:
 `truth` (tabla, una cadena por salida, **primera entrada = bit más
@@ -294,7 +301,8 @@ Todos en `crates/aonix/tests/` (la CLI en `crates/aonix-cli/tests/`). Por tema:
 | Tema | Archivos |
 |------|----------|
 | Formato | `parse_valid`, `parse_invalid`, `roundtrip`, `document`, `hash`, `tag_levels`, `fuzz_parser` |
-| Núcleo y simulación | `hermetic_core`, `differential`, `simulate*`, `golden`, `adders`, `temporal` |
+| Núcleo y simulación | `hermetic_core`, `differential`, `simulate*`, `golden`, `adders`, `temporal`, `timed` |
+| Computadora | `computer_run`, `computer_problems`, `computer_submit`; la referencia en `crates/aonix-reference/tests/acc8.rs` |
 | Verificar, medir, optimizar, memoria | `certification`, `phase2`–`phase6_*`, `optimizer_fidelity`, `recertification` |
 | Capas altas | `curriculum`, `explain`, `agent`, `coordinator`, `visual`, `viewer` |
 | Robustez | `fuzz_parser`, `fuzz_optimizer`, `optimizer_laws`, `held_files` |

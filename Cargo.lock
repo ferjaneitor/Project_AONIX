@@ -82,6 +82,7 @@ dependencies = [
  "aonix-eval",
  "aonix-memory",
  "aonix-opt",
+ "aonix-reference",
  "aonix-sim",
  "aonix-trans-ai",
  "aonix-trans-human",

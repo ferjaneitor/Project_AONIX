@@ -275,12 +275,10 @@ pub fn computer(memory_bytes: usize) -> CircuitDocument {
         &clock,
     );
     load(&mut net, ir, &[(fetch, &memory)], &clock);
-    load(
-        &mut net,
-        length,
-        &[(length_taken, &in_data[..address_bits + 1])],
-        &clock,
-    );
+    // The length is one byte: past 128 bytes of memory its top bits are 0.
+    let mut length_in = in_data.clone();
+    length_in.resize(address_bits + 1, zero);
+    load(&mut net, length, &[(length_taken, &length_in)], &clock);
     let index_cleared = net.or(length_released, program_empty);
     load(
         &mut net,

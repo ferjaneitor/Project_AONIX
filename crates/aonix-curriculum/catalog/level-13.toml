@@ -11,8 +11,8 @@ computer = "eco"
 goal = "input: n (1 to 32) and n bytes; output: the same n bytes"
 time_weight = 0.5
 energy_weight = 0.5
-run_ticks = 2000000
-boot_ticks = 1000000
+run_ticks = 1000000
+boot_ticks = 500000
 
 [[task]]
 id = "suma"
@@ -21,8 +21,8 @@ computer = "suma"
 goal = "input: n (1 to 32) and n bytes; output: one byte, their sum modulo 256"
 time_weight = 0.7
 energy_weight = 0.3
-run_ticks = 2000000
-boot_ticks = 1000000
+run_ticks = 1000000
+boot_ticks = 500000
 
 [[task]]
 id = "maximo"
@@ -31,5 +31,5 @@ computer = "maximo"
 goal = "input: n (1 to 32) and n bytes; output: one byte, the largest"
 time_weight = 0.3
 energy_weight = 0.7
-run_ticks = 2000000
-boot_ticks = 1000000
+run_ticks = 1000000
+boot_ticks = 500000

@@ -77,6 +77,22 @@ decisiones de la revisión de 2026-12 (D-1 … D-9) están detalladas en
 | T-67 | 2026-12-12 | La coherencia de endianness y los espacios de nombres no necesitan código: la convención es única y no hay ninguno registrado. Los avisos de U.2 quedan sin hacer | El parser ya rechaza ambos (fijado con tests); U.2 pide la familia del circuito, que el modelo no declara | `tag_levels.rs` |
 | T-68 | 2026-12-12 | La IA se hace en **otro proyecto**; AONIX no contiene modelos. Se comunican por JSON por líneas en `stdin`/`stdout` (`aonix-cli serve`), con un número de protocolo | Decidido por el usuario (separarlas). El transporte lo propone Claude: sin puertos ni credenciales, desde cualquier lenguaje, y cada repositorio evoluciona por su cuenta | [protocolo](../formatos/protocolo.md), `aonix-coord/src/protocol.rs` |
 | T-69 | 2026-12-12 | El proyecto es **solo Rust**: fuera los scripts de Python, la página HTML con JavaScript (sustituye T-50) y el WGSL del visor, que pasa a `naga` | Decidido por el usuario. TOML, YAML del CI y Markdown se quedan: son datos, configuración y documentación | `aonix-viewer/src/shader.rs` |
+| T-70 | 2026-12-12 | La IA lo diseña **todo** (D1): instrucciones, procesador, memoria, cargador, compilador, intérprete y programas. AONIX no fija ningún juego de instrucciones | Decidido por el usuario: la pregunta es qué arquitectura inventaría una IA | [diseño](diseno-computadora.md) §2 |
+| T-71 | 2026-12-12 | **Todo con compuertas** (D2), también registros y RAM: no hay elemento de memoria (T-54 sigue en pie) | Decidido por el usuario | `aonix-reference/src/blocks.rs` |
+| T-72 | 2026-12-12 | **Cada compuerta tarda 1 unidad** (D3); los cables copian en el mismo instante; en `t = 0` todo vale 0. Un lazo sin compuertas se rechaza | Decidido por el usuario. Los niveles 11–12 pasan a esta física en dos fases: datos primero, `clock` y `enable` después | `aonix-sim/src/simulation/timed.rs`, [temporal](../subsistemas/simulador/temporal.md) |
+| T-73 | 2026-12-12 | **Una sola computadora** desde el nivel 13 (D4): cambiarla crea una versión que vuelve a resolverlo todo | Decidido por el usuario | `Coordinator::submit` |
+| T-74 | 2026-12-12 | Premio o castigo **frente a diseños humanos** en tamaño, tiempo y energía (D5) | Decidido por el usuario: que aprenda las dos dimensiones, compacto y rápido | `aonix-coord/src/computer.rs` (`reward`) |
+| T-75 | 2026-12-12 | **Cada problema decide** el peso del tiempo y de la energía; el tamaño cuenta una vez, para la computadora (D6) | Decidido por el usuario | `level-13.toml` |
+| T-76 | 2026-12-12 | Se construye por **rebanadas verticales**: cada entrega es un nivel de punta a punta (D7) | Decidido por el usuario | [plan de la entrega 1](plan-computadora-entrega-1.md) |
+| T-77 | 2026-12-12 | Los problemas son «entra esto, debe salir esto», con entradas que AONIX genera con una semilla nueva en cada verificación (D8) | Propuesto por Claude; no se pueden memorizar | `aonix-curriculum/src/problems.rs`, `aonix_verify::inputs` |
+| T-78 | 2026-12-12 | El programa entra por el puerto de entrada al encender; la IA construye su cargador y su reloj (D9) | Propuesto por Claude | `aonix_verify::run` |
+| T-79 | 2026-12-12 | Energía = cambios de valor de la salida de las compuertas (D10) | Propuesto por Claude | `Timed::energy` |
+| T-80 | 2026-12-12 | Las referencias humanas son diseños de libro hechos por Claude con compuertas, generados por código Rust (D11). La IA solo ve cocientes | Propuesto por Claude | `aonix-reference`, [referencia 1](../subsistemas/computadora/referencia-1.md) |
+| T-81 | 2026-12-12 | Aprobar un nivel es resolverlo todo bien; la comparación con los humanos premia o castiga, no bloquea (D12) | Propuesto por Claude | `SubmitResult::levels_passed` |
+| T-82 | 2026-12-12 | AONIX guarda la historia de las versiones de cada computadora (D13) | Propuesto por Claude | `aonix-data/computers/<agente>/<n>/` |
+| T-83 | 2026-12-12 | La computadora se entrega entera, como carpeta; teclear compuerta a compuerta queda para los niveles 0–12 (D14) | Propuesto por Claude: una computadora ocupa megas | `submit` ([protocolo](../formatos/protocolo.md)) |
+| T-84 | 2026-12-12 | **Los niveles se abren en orden**, por la partida y por el protocolo (D15) | Decidido por el usuario | `Coordinator::run`, `Coordinator::submit` |
+| T-85 | 2026-12-13 | Límites del nivel 13: 1 000 000 unidades por problema, 500 000 de arranque, 1 024 bytes de programa y 20 000 compuertas | Medidos: verificar el nivel con la referencia tarda 1,1 s y unos 40 s en el peor caso; con 1 KiB de memoria (70 464 compuertas) la simulación baja a 54 000 unidades por segundo. Decidido por Claude con autorización general del usuario | `level-13.toml`, `aonix_curriculum::GATES`, [computadora](../subsistemas/computadora/interno.md) |
 
 ### Registro de cambios a la norma (docs/25)
 
@@ -88,6 +104,7 @@ decisiones de la revisión de 2026-12 (D-1 … D-9) están detalladas en
 | 2026-12-12 | docs/21: sección `[temporal]` con los cables de realimentación | S2 (aditivo: ningún archivo existente cambia) | Claude (Fase 13) | Usuario (avance autorizado) | git, commit `0dec223` |
 | 2026-12-12 | docs/21 §gates: un productor por señal; la salida de compuerta nunca es un puerto; sin regla sobre los ids; ciclos solo por `[temporal]` | S2 (el código ya lo exigía) | Claude (Fase 14) | Usuario (avance autorizado) | git, commit `fdff4b5` |
 | 2026-12-12 | docs/08: la lista de acciones legales puede entregarse descrita como producto, si dice exactamente las mismas | S2 (sin historial afectado: los `.aonclg` guardan acciones, no listas) | Claude (H-32) | Usuario (avance autorizado) | git, rama `h32-acciones-compactas` |
+| 2026-12-13 | Física con retardo de 1 (temporal); docs/06 niveles 11–13; docs/12 problemas de computadora; docs/08 premio frente a referencias; docs/16 la IA ve cocientes; T-70…T-85 | S3 (cambio de regla operativa; sin historial afectado: no hay agentes ni memoria canónica en uso) | Claude ([diseño de la computadora](diseno-computadora.md)) | Usuario (diseño aprobado el 2026-12-12) | git, rama `diseno-computadora` |
 
 ## Pendientes
 

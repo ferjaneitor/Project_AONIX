@@ -15,9 +15,9 @@
   [revisión estructural](../revision/2026-12/00-README.md) está aplicada. El CI
   de `master` está en verde; el trabajo posterior está en ramas sin fusionar
   (ver [handsoff](../../handsoff.md) §3).
-- **Estructura:** **workspace Cargo multi-crate** (15 crates).
-- **Salud (2026-12-12, `rustc 1.89`):** `cargo build`, `cargo test --workspace`
-  (**399 tests** en verde, 6 ignorados), `cargo clippy -D warnings` y
+- **Estructura:** **workspace Cargo multi-crate** (16 crates).
+- **Salud (2026-12-13, `rustc 1.89`):** `cargo build`, `cargo test --workspace`
+  (**451 tests** en verde, 9 ignorados), `cargo clippy -D warnings` y
   `cargo doc -D warnings` limpios.
 - **Reglas absolutas:** R2 (solo AND/OR/NOT) blindada por tipos, en el tipo de
   compuerta y en su aridad. R1 (2D) aún no tiene representación geométrica que
@@ -27,7 +27,7 @@
 
 ```bash
 cargo build --workspace
-cargo test  --workspace            # 399 tests, 0 fallos
+cargo test  --workspace            # 451 tests, 0 fallos
 cargo clippy --workspace --all-targets -- -D warnings   # 0 warnings
 RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps   # 0 warnings
 # CLI:
@@ -112,6 +112,20 @@ encadenada, con verificación exhaustiva y este historial por cada cambio**.
 ---
 
 ## Bitácora (entradas, más reciente arriba)
+
+### 2026-12-13 — Entrega 1 de la computadora: el nivel 13 de punta a punta
+Rama `computadora-entrega-1`, según el [diseño](diseno-computadora.md) y su
+[plan](plan-computadora-entrega-1.md). Simulador con retardo de 1 por compuerta
+(`Timed`), energía y calma; `Sequential` en dos fases sobre él (los niveles
+11–12 ganan términos de consenso y las piezas del antiguo 13). El mundo enciende
+una computadora, le pasa el programa y los bytes por un saludo de cuatro fases y
+mide; problemas `eco`, `suma` y `maximo`; bloques con compuertas y la referencia
+humana 1 (`aonix-reference`, máquina de acumulador de 8 bits); entregas con
+versión, historia y premio; órdenes `problems`, `try`, `submit` y `game` y
+`aonix-cli submit`; niveles en orden. Medido y con límites fijados (T-85): la
+referencia verifica el nivel en 1,1 s. Al medir apareció un fallo de la
+referencia con más de 128 bytes de memoria (el byte de longitud), corregido con
+su test. Decisiones T-70…T-85.
 
 ### 2026-12-12 — Solo Rust
 Se quitan los dos scripts de `tools/` (Python), la página HTML de `aonix-cli
