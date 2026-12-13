@@ -1,7 +1,11 @@
-//! The reference machines of levels 11 to 13. Each starts with its state at 0,
-//! returns what its observable outputs must show after a step, and `None` for
-//! an input the definition forbids. Master-slave behaviour: the master follows
-//! while `clock` is 0, the output takes it while `clock` is 1.
+//! The reference machines of levels 11 and 12. Each starts with its state at
+//! 0, returns what its observable outputs must show after a step, and `None`
+//! for an input the definition forbids. Master-slave behaviour: the master
+//! follows while `clock` is 0, the output takes it while `clock` is 1.
+//!
+//! A step moves the data first and the clock (or the enable) after it, each
+//! until calm (`docs/subsistemas/simulador/temporal.md`), so the machines
+//! remember the clock or enable of the step before, in the top bit.
 
 use aonix_verify::MachineStep;
 
@@ -14,6 +18,9 @@ fn number(bits: &[bool]) -> u64 {
         .rev()
         .fold(0, |number, &bit| number << 1 | u64::from(bit))
 }
+
+/// Where a machine keeps the clock or enable of the previous step.
+const PREVIOUS: u64 = 1 << 63;
 
 fn word(number: u64, width: usize) -> Vec<bool> {
     (0..width).map(|at| bit(number, at)).collect()
@@ -29,25 +36,32 @@ fn sr_latch(state: &mut u64, input: &[bool]) -> Option<Vec<bool>> {
     Some(word(*state, 1))
 }
 
-/// d, enable
+/// d, enable. The new d reaches q if the enable was on before or is on now:
+/// it moves after the data.
 fn d_latch(state: &mut u64, input: &[bool]) -> Option<Vec<bool>> {
-    if input[1] {
-        *state = u64::from(input[0]);
+    let mut held = *state & 1;
+    if input[1] || *state & PREVIOUS != 0 {
+        held = u64::from(input[0]);
     }
-    Some(word(*state, 1))
+    *state = held | if input[1] { PREVIOUS } else { 0 };
+    Some(word(held, 1))
 }
 
 /// One master-slave bank of `width` bits: the master is the low half of the
-/// state and the output the high half.
-fn clocked(state: &mut u64, clock: bool, width: usize, next: impl FnOnce(u64) -> u64) -> u64 {
+/// state and the output the high half. The new data reaches the master while
+/// the old clock is still 0; then the clock moves.
+fn clocked(state: &mut u64, clock: bool, width: usize, next: impl Fn(u64) -> u64) -> u64 {
     let mask = (1u64 << width) - 1;
-    let (mut master, mut output) = (*state & mask, *state >> width);
+    let (mut master, mut output) = (*state & mask, (*state >> width) & mask);
+    if *state & PREVIOUS == 0 {
+        master = next(output) & mask;
+    }
     if clock {
         output = master;
     } else {
         master = next(output) & mask;
     }
-    *state = output << width | master;
+    *state = output << width | master | if clock { PREVIOUS } else { 0 };
     output
 }
 

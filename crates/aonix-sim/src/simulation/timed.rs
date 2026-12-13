@@ -238,6 +238,21 @@ impl Timed {
         }
     }
 
+    /// Gives the input ports at `ports` the matching `values`, wired ones
+    /// included, and puts every gate at its calm value (see
+    /// [`Timed::recompute`]). For going back to a saved state.
+    ///
+    /// # Panics
+    ///
+    /// If the two slices differ in length.
+    pub fn load(&mut self, ports: &[usize], values: &[bool]) {
+        assert_eq!(ports.len(), values.len(), "one value per port");
+        for (&input, &value) in ports.iter().zip(values) {
+            self.values[input] = value;
+        }
+        self.recompute();
+    }
+
     /// Units of time since power-on.
     pub fn time(&self) -> u64 {
         self.time

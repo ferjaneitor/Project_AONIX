@@ -98,8 +98,64 @@ fn a_loop_with_no_stable_value_is_an_error_not_a_guess() {
         &["NOT n q_previous"],
         "{ from = \"q\", to = \"q_previous\" }",
     ));
-    let mut running = Sequential::new(&ring, &WIRES).unwrap();
-    assert_eq!(running.step(&[]), Err(TemporalError::DoesNotSettle));
+    // It never settles after power-on, so it never gets to a first step.
+    assert_eq!(
+        Sequential::new(&ring, &WIRES).err(),
+        Some(TemporalError::DoesNotSettle)
+    );
+}
+
+/// A master-slave flip-flop with the consensus terms that keep its muxes from
+/// glitching when the clock moves: master open while clock is 0, slave while 1.
+fn flip_flop() -> String {
+    document(
+        &["d", "clock", "m_previous", "q_previous"],
+        &[("q", "q_now"), ("m", "m_now")],
+        &[
+            "NOT nc clock",
+            "AND m_take d nc",
+            "AND m_keep m_previous clock",
+            "AND m_both d m_previous",
+            "OR m_any m_take m_keep",
+            "OR m_now m_any m_both",
+            "AND q_take m_now clock",
+            "AND q_keep q_previous nc",
+            "AND q_both m_now q_previous",
+            "OR q_any q_take q_keep",
+            "OR q_now q_any q_both",
+        ],
+        "{ from = \"m\", to = \"m_previous\" }, { from = \"q\", to = \"q_previous\" }",
+    )
+    .replace(
+        "[[ports.inputs]]\nname = \"clock\"\n",
+        "[[ports.inputs]]\nname = \"clock\"\nsemantic_tag = \"clock\"\n",
+    )
+}
+
+const FLIP_FLOP_WIRES: [(&str, &str); 2] = [("m", "m_previous"), ("q", "q_previous")];
+
+#[test]
+fn data_settles_before_the_clock_moves() {
+    let flip_flop = circuit_of(&flip_flop());
+    let mut running = Sequential::new(&flip_flop, &FLIP_FLOP_WIRES).unwrap();
+    assert!(!running.step(&[false, false]).unwrap()[0]);
+    // d and the clock go up in the same step: the data is in place first.
+    assert!(running.step(&[true, true]).unwrap()[0]);
+    // While the clock stays up, d no longer reaches q.
+    assert!(running.step(&[false, true]).unwrap()[0]);
+}
+
+#[test]
+fn the_state_remembers_the_last_clock() {
+    let flip_flop = circuit_of(&flip_flop());
+    let mut running = Sequential::new(&flip_flop, &FLIP_FLOP_WIRES).unwrap();
+    running.step(&[true, true]).unwrap();
+    let state = running.state();
+    assert_eq!(state.len(), 2 + 2, "the wires, then d and clock");
+    let ahead = running.step(&[false, true]).unwrap();
+    running.step(&[false, false]).unwrap();
+    running.set_state(&state);
+    assert_eq!(running.step(&[false, true]).unwrap(), ahead);
 }
 
 #[test]

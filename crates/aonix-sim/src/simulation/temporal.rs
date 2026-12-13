@@ -1,12 +1,14 @@
 //! Sequential circuits: an acyclic circuit closed by **feedback wires**, each
 //! from an output port to an input port (`docs/subsistemas/simulador/temporal.md`).
 //! There is no memory element: latches and flip-flops come out of the gates.
+//!
+//! Time is that of [`Timed`]: one unit per gate. A step applies its inputs in
+//! two phases so that data is in place before what latches it moves.
 
-use aonix_core::circuit_model::Circuit;
-use aonix_core::netlist::Netlist;
+use aonix_core::circuit_model::{Circuit, SemanticTag};
 use thiserror::Error;
 
-use super::eval_block;
+use super::Timed;
 
 #[derive(Debug, Clone, PartialEq, Eq, Error)]
 pub enum TemporalError {
@@ -24,111 +26,102 @@ pub enum TemporalError {
     LoopWithoutGate(String),
 }
 
-/// A circuit running through time. Every wire starts at 0.
+/// A circuit running through time, one step after another. It starts powered
+/// on and calm.
 #[derive(Debug, Clone)]
 pub struct Sequential {
-    netlist: Netlist,
-    /// (output port, input port) of each wire, in the declared order.
-    wires: Vec<(usize, usize)>,
-    /// Input ports no wire drives, in port order.
-    external: Vec<usize>,
-    /// The value of every input port right now.
-    inputs: Vec<u64>,
+    timed: Timed,
+    /// External inputs tagged `clock` or `enable`: they move second.
+    second: Vec<bool>,
+}
+
+/// Units a circuit may take to calm down after a change.
+fn settle_limit(timed: &Timed) -> u64 {
+    4 * timed.node_count() as u64 + 64
 }
 
 impl Sequential {
     /// # Errors
     ///
-    /// A wire that names a port the circuit does not have, or two wires into
-    /// the same input.
+    /// A wire that names a port the circuit does not have, two wires into the
+    /// same input, a loop through no gate, or a circuit that does not calm down
+    /// after power-on.
     pub fn new(circuit: &Circuit, wires: &[(&str, &str)]) -> Result<Self, TemporalError> {
-        let position = |ports: &[aonix_core::circuit_model::Port], name: &str, kind| {
-            ports
-                .iter()
-                .position(|port| port.identifier.as_str() == name)
-                .ok_or_else(|| TemporalError::UnknownPort {
-                    kind,
-                    name: name.to_string(),
-                })
-        };
-        let mut connected = Vec::with_capacity(wires.len());
-        let mut driven = vec![false; circuit.input_count()];
-        for &(from, to) in wires {
-            let output = position(circuit.outputs_in_order(), from, "output")?;
-            let input = position(circuit.inputs_in_order(), to, "input")?;
-            if std::mem::replace(&mut driven[input], true) {
-                return Err(TemporalError::WiredTwice(to.to_string()));
-            }
-            connected.push((output, input));
-        }
-        Ok(Self {
-            netlist: Netlist::new(circuit),
-            wires: connected,
-            external: (0..circuit.input_count())
-                .filter(|&input| !driven[input])
-                .collect(),
-            inputs: vec![0; circuit.input_count()],
-        })
+        let mut timed = Timed::new(circuit, wires)?;
+        let second = timed
+            .external_ports()
+            .iter()
+            .map(|&input| {
+                matches!(
+                    circuit.inputs_in_order()[input].semantic_tag,
+                    Some(SemanticTag::Clock | SemanticTag::Enable)
+                )
+            })
+            .collect();
+        let limit = settle_limit(&timed);
+        timed.settle(limit)?;
+        Ok(Self { timed, second })
     }
 
     /// How many inputs the caller provides at each step.
     pub fn external_inputs(&self) -> usize {
-        self.external.len()
+        self.timed.external_ports().len()
     }
 
     /// Positions, among the input ports, of the external ones.
     pub fn external_ports(&self) -> &[usize] {
-        &self.external
+        self.timed.external_ports()
     }
 
-    /// The values held by the wires.
+    /// The values held by the wires, then those of the external inputs: what
+    /// the next step depends on.
     pub fn state(&self) -> Vec<bool> {
-        self.wires
+        let timed = &self.timed;
+        timed
+            .wired_inputs()
             .iter()
-            .map(|&(_, input)| self.inputs[input] == 1)
+            .chain(timed.external_ports())
+            .map(|&input| timed.input(input))
             .collect()
     }
 
-    /// Puts the wires back to values returned by [`Sequential::state`].
+    /// Goes back to a state returned by [`Sequential::state`].
     ///
     /// # Panics
     ///
-    /// If `state` does not hold one value per wire.
+    /// If `state` does not hold one value per wire and per external input.
     pub fn set_state(&mut self, state: &[bool]) {
-        assert_eq!(state.len(), self.wires.len(), "one value per wire");
-        for (&(_, input), &value) in self.wires.iter().zip(state) {
-            self.inputs[input] = u64::from(value);
-        }
+        let ports: Vec<usize> = (self.timed.wired_inputs().iter())
+            .chain(self.timed.external_ports())
+            .copied()
+            .collect();
+        assert_eq!(state.len(), ports.len(), "one value per wire and input");
+        self.timed.load(&ports, state);
     }
 
-    /// Applies the external inputs and lets the loops settle, wire by wire in
-    /// their order. Returns every output.
+    /// Applies the external inputs in two phases, each until calm: first the
+    /// data, then those tagged `clock` or `enable`. Returns every output.
     ///
     /// # Errors
     ///
-    /// The wrong number of inputs, or a loop that never settles.
+    /// The wrong number of inputs, or a circuit that does not calm down.
     pub fn step(&mut self, external: &[bool]) -> Result<Vec<bool>, TemporalError> {
-        if external.len() != self.external.len() {
+        let ports = self.timed.external_ports().to_vec();
+        if external.len() != ports.len() {
             return Err(TemporalError::Arity {
-                expected: self.external.len(),
+                expected: ports.len(),
                 given: external.len(),
             });
         }
-        for (&input, &value) in self.external.iter().zip(external) {
-            self.inputs[input] = u64::from(value);
-        }
-        for _ in 0..2 * self.wires.len() + 4 {
-            let mut changed = false;
-            for &(output, input) in &self.wires {
-                let value = eval_block(&self.netlist, &self.inputs)[output] & 1;
-                changed |= self.inputs[input] != value;
-                self.inputs[input] = value;
+        let limit = settle_limit(&self.timed);
+        for phase in [false, true] {
+            for ((&input, &value), &second) in ports.iter().zip(external).zip(&self.second) {
+                if second == phase {
+                    self.timed.set_input(input, value);
+                }
             }
-            if !changed {
-                let outputs = eval_block(&self.netlist, &self.inputs);
-                return Ok(outputs.into_iter().map(|word| word & 1 == 1).collect());
-            }
+            self.timed.settle(limit)?;
         }
-        Err(TemporalError::DoesNotSettle)
+        Ok(self.timed.outputs())
     }
 }

@@ -13,7 +13,8 @@ fn catalog_has_the_tasks_of_the_norm() {
         .iter()
         .map(|level| level.tasks.len())
         .collect();
-    assert_eq!(counts, [4, 4, 16, 6, 5, 6, 3, 4, 8, 3, 2, 4, 3, 3]);
+    // Level 13 is the computer: its problems are not typed gate by gate.
+    assert_eq!(counts, [4, 4, 16, 6, 5, 6, 3, 4, 8, 3, 2, 4, 6, 0]);
     assert!(
         catalog
             .levels

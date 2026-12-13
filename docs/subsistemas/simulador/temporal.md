@@ -48,16 +48,31 @@ computadora el tiempo es real ([diseño §6](../../proyecto/diseno-computadora.m
 Solo se vuelve a mirar lo que leen las señales que cambiaron, así que una
 memoria grande parada no cuesta nada.
 
-## Un paso de simulación
+## Un paso de simulación (`Sequential`)
 
-1. Se aplican las entradas externas (las que no reciben cable).
-2. Se evalúa el circuito y cada cable copia su salida a su entrada, **en el
-   orden declarado**, hasta que nada cambia.
-3. Si no se estabiliza en `2·cables + 4` vueltas, es un error («does not
-   settle»): un oscilador no tiene valor.
+`Sequential` usa la física de arriba. Al crearse, enciende el circuito y espera
+la calma. Cada paso aplica sus entradas en **dos fases**, cada una hasta la
+calma:
 
-El estado empieza con todos los cables a 0. No se modelan retardos, así que no
-hay *glitches*.
+1. Todas las entradas externas salvo las etiquetadas `clock` o `enable`.
+2. Las etiquetadas `clock` o `enable`.
+
+Así el dato está en su sitio antes de que se mueva lo que lo guarda, como exige
+un chip real; un cambio simultáneo de dato y reloj sería una carrera. Si no se
+llega a la calma en `4·nodos + 64` unidades, es un error («does not settle»).
+
+El **estado** son los valores de las entradas movidas por cables **y** los de
+las externas: con retardo, lo que pase en el siguiente paso depende también del
+reloj anterior.
+
+Las máquinas de referencia siguen la misma regla: recuerdan el reloj (o el
+`enable`) del paso anterior. Un flip-flop toma el dato nuevo si el reloj sube en
+ese paso; un latch D toma el dato nuevo si su `enable` estaba o está activo.
+
+**Pulsos falsos.** Un multiplexor de latch `a·s + b·¬s` produce un pulso falso
+cuando `s` cambia, y en el lazo del latch ese pulso puede quedarse oscilando.
+Las soluciones de referencia llevan el término de consenso `a·b`, que mantiene
+la salida mientras `s` cambia.
 
 ## Verificación temporal: todas las secuencias
 
@@ -79,10 +94,10 @@ pruebas. Si falla, el primer contraejemplo es el más corto y se enseña.
 | Nivel | Tareas | Superarlo |
 |-------|--------|-----------|
 | 11 Estado y reloj | latch SR, latch D, flip-flop D, flip-flop D con reset | 4 de 4 |
-| 12 Memoria | registro de 4 bits, banco de 2 registros, memoria de 4×1 | 3 de 3 |
-| 13 CPU mínima | contador de programa, decodificador de instrucciones, acumulador | 3 de 3 |
+| 12 Memoria y piezas de CPU | registro de 4 bits, banco de 2 registros, memoria de 4×1, contador de programa, decodificador de instrucciones, acumulador | 6 de 6 |
+| 13 Una computadora | ver [computadora](../computadora/README.md) | — |
 
-Inválidas ≤ 10 % en los tres.
+Inválidas ≤ 10 % en el 11 y el 12.
 
 Órdenes nuevas en la partida: `run <bits> <bits> …` ejecuta el circuito desde el
 inicio con esas entradas externas, y `spec <bits> <bits> …` responde lo que debe

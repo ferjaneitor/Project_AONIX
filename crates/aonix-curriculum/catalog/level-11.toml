@@ -35,7 +35,7 @@ outputs = [
 feedback = [["q", "q_previous"]]
 machine = "d_latch"
 goal = "while enable is 1, q follows d; while it is 0, q keeps its value"
-best_gates = 4
+best_gates = 6
 
 [[task]]
 id = "d_flip_flop"
@@ -53,7 +53,7 @@ outputs = [
 feedback = [["m", "m_previous"], ["q", "q_previous"]]
 machine = "d_flip_flop"
 goal = "q takes, when clock goes to 1, the value d had while clock was 0, and keeps it"
-best_gates = 8
+best_gates = 12
 
 [[task]]
 id = "d_flip_flop_reset"
@@ -72,4 +72,4 @@ outputs = [
 feedback = [["m", "m_previous"], ["q", "q_previous"]]
 machine = "d_flip_flop_reset"
 goal = "q takes, when clock goes to 1, the value d had while clock was 0, and keeps it; reset = 1 while clock is 0 loads a 0 instead"
-best_gates = 10
+best_gates = 14

@@ -438,6 +438,12 @@ id = "w96"
 id = "w97"
 
 [[signals]]
+id = "w97c"
+
+[[signals]]
+id = "w97k"
+
+[[signals]]
 id = "w98"
 
 [[signals]]
@@ -445,6 +451,12 @@ id = "w99"
 
 [[signals]]
 id = "w100"
+
+[[signals]]
+id = "w100c"
+
+[[signals]]
+id = "w100k"
 
 [[signals]]
 id = "w101"
@@ -456,6 +468,12 @@ id = "w102"
 id = "w103"
 
 [[signals]]
+id = "w103c"
+
+[[signals]]
+id = "w103k"
+
+[[signals]]
 id = "w104"
 
 [[signals]]
@@ -463,6 +481,12 @@ id = "w105"
 
 [[signals]]
 id = "w106"
+
+[[signals]]
+id = "w106c"
+
+[[signals]]
+id = "w106k"
 
 [[signals]]
 id = "w107"
@@ -474,6 +498,12 @@ id = "w108"
 id = "w109"
 
 [[signals]]
+id = "w109c"
+
+[[signals]]
+id = "w109k"
+
+[[signals]]
 id = "w110"
 
 [[signals]]
@@ -481,6 +511,12 @@ id = "w111"
 
 [[signals]]
 id = "w112"
+
+[[signals]]
+id = "w112c"
+
+[[signals]]
+id = "w112k"
 
 [[signals]]
 id = "w113"
@@ -492,6 +528,12 @@ id = "w114"
 id = "w115"
 
 [[signals]]
+id = "w115c"
+
+[[signals]]
+id = "w115k"
+
+[[signals]]
 id = "w116"
 
 [[signals]]
@@ -499,6 +541,12 @@ id = "w117"
 
 [[signals]]
 id = "w118"
+
+[[signals]]
+id = "w118c"
+
+[[signals]]
+id = "w118k"
 
 [[signals]]
 id = "w119"
@@ -510,6 +558,12 @@ id = "w120"
 id = "w121"
 
 [[signals]]
+id = "w121c"
+
+[[signals]]
+id = "w121k"
+
+[[signals]]
 id = "w122"
 
 [[signals]]
@@ -517,6 +571,12 @@ id = "w123"
 
 [[signals]]
 id = "w124"
+
+[[signals]]
+id = "w124c"
+
+[[signals]]
+id = "w124k"
 
 [[signals]]
 id = "w125"
@@ -528,6 +588,12 @@ id = "w126"
 id = "w127"
 
 [[signals]]
+id = "w127c"
+
+[[signals]]
+id = "w127k"
+
+[[signals]]
 id = "w128"
 
 [[signals]]
@@ -536,839 +602,989 @@ id = "w129"
 [[signals]]
 id = "w130"
 
+[[signals]]
+id = "w130c"
+
+[[signals]]
+id = "w130k"
+
 [[gates]]
-id     = "gw0"
-kind   = "NOT"
+id = "gw0"
+kind = "NOT"
 inputs = ["pc0_previous"]
 output = "w0"
 
 [[gates]]
-id     = "gw1"
-kind   = "NOT"
+id = "gw1"
+kind = "NOT"
 inputs = ["pc1_previous"]
 output = "w1"
 
 [[gates]]
-id     = "gw2"
-kind   = "AND"
+id = "gw2"
+kind = "AND"
 inputs = ["w1", "w0"]
 output = "w2"
 
 [[gates]]
-id     = "gw3"
-kind   = "AND"
+id = "gw3"
+kind = "AND"
 inputs = ["w1", "pc0_previous"]
 output = "w3"
 
 [[gates]]
-id     = "gw4"
-kind   = "AND"
+id = "gw4"
+kind = "AND"
 inputs = ["pc1_previous", "w0"]
 output = "w4"
 
 [[gates]]
-id     = "gw5"
-kind   = "OR"
+id = "gw5"
+kind = "OR"
 inputs = ["w2", "w3"]
 output = "w5"
 
 [[gates]]
-id     = "gw6"
-kind   = "OR"
+id = "gw6"
+kind = "OR"
 inputs = ["w3", "w4"]
 output = "w6"
 
 [[gates]]
-id     = "gw7"
-kind   = "NOT"
+id = "gw7"
+kind = "NOT"
 inputs = ["w2"]
 output = "w7"
 
 [[gates]]
-id     = "gw8"
-kind   = "AND"
+id = "gw8"
+kind = "AND"
 inputs = ["w2", "w7"]
 output = "w8"
 
 [[gates]]
-id     = "gw9"
-kind   = "NOT"
+id = "gw9"
+kind = "NOT"
 inputs = ["reset"]
 output = "w9"
 
 [[gates]]
-id     = "gw10"
-kind   = "OR"
+id = "gw10"
+kind = "OR"
 inputs = ["w5", "w4"]
 output = "w10"
 
 [[gates]]
-id     = "gw11"
-kind   = "AND"
+id = "gw11"
+kind = "AND"
 inputs = ["w5", "w4"]
 output = "w11"
 
 [[gates]]
-id     = "gw12"
-kind   = "NOT"
+id = "gw12"
+kind = "NOT"
 inputs = ["w11"]
 output = "w12"
 
 [[gates]]
-id     = "gw13"
-kind   = "AND"
+id = "gw13"
+kind = "AND"
 inputs = ["w10", "w12"]
 output = "w13"
 
 [[gates]]
-id     = "gw14"
-kind   = "OR"
+id = "gw14"
+kind = "OR"
 inputs = ["w6", "w4"]
 output = "w14"
 
 [[gates]]
-id     = "gw15"
-kind   = "AND"
+id = "gw15"
+kind = "AND"
 inputs = ["w6", "w4"]
 output = "w15"
 
 [[gates]]
-id     = "gw16"
-kind   = "NOT"
+id = "gw16"
+kind = "NOT"
 inputs = ["w15"]
 output = "w16"
 
 [[gates]]
-id     = "gw17"
-kind   = "AND"
+id = "gw17"
+kind = "AND"
 inputs = ["w14", "w16"]
 output = "w17"
 
 [[gates]]
-id     = "gw18"
-kind   = "OR"
+id = "gw18"
+kind = "OR"
 inputs = ["w2", "w4"]
 output = "w18"
 
 [[gates]]
-id     = "gw19"
-kind   = "AND"
+id = "gw19"
+kind = "AND"
 inputs = ["w2", "w4"]
 output = "w19"
 
 [[gates]]
-id     = "gw20"
-kind   = "NOT"
+id = "gw20"
+kind = "NOT"
 inputs = ["w19"]
 output = "w20"
 
 [[gates]]
-id     = "gw21"
-kind   = "AND"
+id = "gw21"
+kind = "AND"
 inputs = ["w18", "w20"]
 output = "w21"
 
 [[gates]]
-id     = "gw22"
-kind   = "OR"
+id = "gw22"
+kind = "OR"
 inputs = ["w8", "w4"]
 output = "w22"
 
 [[gates]]
-id     = "gw23"
-kind   = "AND"
+id = "gw23"
+kind = "AND"
 inputs = ["w8", "w4"]
 output = "w23"
 
 [[gates]]
-id     = "gw24"
-kind   = "NOT"
+id = "gw24"
+kind = "NOT"
 inputs = ["w23"]
 output = "w24"
 
 [[gates]]
-id     = "gw25"
-kind   = "AND"
+id = "gw25"
+kind = "AND"
 inputs = ["w22", "w24"]
 output = "w25"
 
 [[gates]]
-id     = "gw26"
-kind   = "OR"
+id = "gw26"
+kind = "OR"
 inputs = ["acc0_previous", "w13"]
 output = "w26"
 
 [[gates]]
-id     = "gw27"
-kind   = "AND"
+id = "gw27"
+kind = "AND"
 inputs = ["acc0_previous", "w13"]
 output = "w27"
 
 [[gates]]
-id     = "gw28"
-kind   = "NOT"
+id = "gw28"
+kind = "NOT"
 inputs = ["w27"]
 output = "w28"
 
 [[gates]]
-id     = "gw29"
-kind   = "AND"
+id = "gw29"
+kind = "AND"
 inputs = ["w26", "w28"]
 output = "w29"
 
 [[gates]]
-id     = "gw30"
-kind   = "OR"
+id = "gw30"
+kind = "OR"
 inputs = ["w29", "w4"]
 output = "w30"
 
 [[gates]]
-id     = "gw31"
-kind   = "AND"
+id = "gw31"
+kind = "AND"
 inputs = ["w29", "w4"]
 output = "w31"
 
 [[gates]]
-id     = "gw32"
-kind   = "NOT"
+id = "gw32"
+kind = "NOT"
 inputs = ["w31"]
 output = "w32"
 
 [[gates]]
-id     = "gw33"
-kind   = "AND"
+id = "gw33"
+kind = "AND"
 inputs = ["w30", "w32"]
 output = "w33"
 
 [[gates]]
-id     = "gw34"
-kind   = "OR"
+id = "gw34"
+kind = "OR"
 inputs = ["w27", "w31"]
 output = "w34"
 
 [[gates]]
-id     = "gw35"
-kind   = "OR"
+id = "gw35"
+kind = "OR"
 inputs = ["acc1_previous", "w17"]
 output = "w35"
 
 [[gates]]
-id     = "gw36"
-kind   = "AND"
+id = "gw36"
+kind = "AND"
 inputs = ["acc1_previous", "w17"]
 output = "w36"
 
 [[gates]]
-id     = "gw37"
-kind   = "NOT"
+id = "gw37"
+kind = "NOT"
 inputs = ["w36"]
 output = "w37"
 
 [[gates]]
-id     = "gw38"
-kind   = "AND"
+id = "gw38"
+kind = "AND"
 inputs = ["w35", "w37"]
 output = "w38"
 
 [[gates]]
-id     = "gw39"
-kind   = "OR"
+id = "gw39"
+kind = "OR"
 inputs = ["w38", "w34"]
 output = "w39"
 
 [[gates]]
-id     = "gw40"
-kind   = "AND"
+id = "gw40"
+kind = "AND"
 inputs = ["w38", "w34"]
 output = "w40"
 
 [[gates]]
-id     = "gw41"
-kind   = "NOT"
+id = "gw41"
+kind = "NOT"
 inputs = ["w40"]
 output = "w41"
 
 [[gates]]
-id     = "gw42"
-kind   = "AND"
+id = "gw42"
+kind = "AND"
 inputs = ["w39", "w41"]
 output = "w42"
 
 [[gates]]
-id     = "gw43"
-kind   = "OR"
+id = "gw43"
+kind = "OR"
 inputs = ["w36", "w40"]
 output = "w43"
 
 [[gates]]
-id     = "gw44"
-kind   = "OR"
+id = "gw44"
+kind = "OR"
 inputs = ["acc2_previous", "w21"]
 output = "w44"
 
 [[gates]]
-id     = "gw45"
-kind   = "AND"
+id = "gw45"
+kind = "AND"
 inputs = ["acc2_previous", "w21"]
 output = "w45"
 
 [[gates]]
-id     = "gw46"
-kind   = "NOT"
+id = "gw46"
+kind = "NOT"
 inputs = ["w45"]
 output = "w46"
 
 [[gates]]
-id     = "gw47"
-kind   = "AND"
+id = "gw47"
+kind = "AND"
 inputs = ["w44", "w46"]
 output = "w47"
 
 [[gates]]
-id     = "gw48"
-kind   = "OR"
+id = "gw48"
+kind = "OR"
 inputs = ["w47", "w43"]
 output = "w48"
 
 [[gates]]
-id     = "gw49"
-kind   = "AND"
+id = "gw49"
+kind = "AND"
 inputs = ["w47", "w43"]
 output = "w49"
 
 [[gates]]
-id     = "gw50"
-kind   = "NOT"
+id = "gw50"
+kind = "NOT"
 inputs = ["w49"]
 output = "w50"
 
 [[gates]]
-id     = "gw51"
-kind   = "AND"
+id = "gw51"
+kind = "AND"
 inputs = ["w48", "w50"]
 output = "w51"
 
 [[gates]]
-id     = "gw52"
-kind   = "OR"
+id = "gw52"
+kind = "OR"
 inputs = ["w45", "w49"]
 output = "w52"
 
 [[gates]]
-id     = "gw53"
-kind   = "OR"
+id = "gw53"
+kind = "OR"
 inputs = ["acc3_previous", "w25"]
 output = "w53"
 
 [[gates]]
-id     = "gw54"
-kind   = "AND"
+id = "gw54"
+kind = "AND"
 inputs = ["acc3_previous", "w25"]
 output = "w54"
 
 [[gates]]
-id     = "gw55"
-kind   = "NOT"
+id = "gw55"
+kind = "NOT"
 inputs = ["w54"]
 output = "w55"
 
 [[gates]]
-id     = "gw56"
-kind   = "AND"
+id = "gw56"
+kind = "AND"
 inputs = ["w53", "w55"]
 output = "w56"
 
 [[gates]]
-id     = "gw57"
-kind   = "OR"
+id = "gw57"
+kind = "OR"
 inputs = ["w56", "w52"]
 output = "w57"
 
 [[gates]]
-id     = "gw58"
-kind   = "AND"
+id = "gw58"
+kind = "AND"
 inputs = ["w56", "w52"]
 output = "w58"
 
 [[gates]]
-id     = "gw59"
-kind   = "NOT"
+id = "gw59"
+kind = "NOT"
 inputs = ["w58"]
 output = "w59"
 
 [[gates]]
-id     = "gw60"
-kind   = "AND"
+id = "gw60"
+kind = "AND"
 inputs = ["w57", "w59"]
 output = "w60"
 
 [[gates]]
-id     = "gw61"
-kind   = "OR"
+id = "gw61"
+kind = "OR"
 inputs = ["w2", "w6"]
 output = "w61"
 
 [[gates]]
-id     = "gw62"
-kind   = "NOT"
+id = "gw62"
+kind = "NOT"
 inputs = ["w61"]
 output = "w62"
 
 [[gates]]
-id     = "gw63"
-kind   = "AND"
+id = "gw63"
+kind = "AND"
 inputs = ["w62", "acc0_previous"]
 output = "w63"
 
 [[gates]]
-id     = "gw64"
-kind   = "AND"
+id = "gw64"
+kind = "AND"
 inputs = ["w2", "w5"]
 output = "w64"
 
 [[gates]]
-id     = "gw65"
-kind   = "AND"
+id = "gw65"
+kind = "AND"
 inputs = ["w6", "w33"]
 output = "w65"
 
 [[gates]]
-id     = "gw66"
-kind   = "OR"
+id = "gw66"
+kind = "OR"
 inputs = ["w63", "w64"]
 output = "w66"
 
 [[gates]]
-id     = "gw67"
-kind   = "OR"
+id = "gw67"
+kind = "OR"
 inputs = ["w66", "w65"]
 output = "w67"
 
 [[gates]]
-id     = "gw68"
-kind   = "AND"
+id = "gw68"
+kind = "AND"
 inputs = ["w62", "acc1_previous"]
 output = "w68"
 
 [[gates]]
-id     = "gw69"
-kind   = "AND"
+id = "gw69"
+kind = "AND"
 inputs = ["w2", "w6"]
 output = "w69"
 
 [[gates]]
-id     = "gw70"
-kind   = "AND"
+id = "gw70"
+kind = "AND"
 inputs = ["w6", "w42"]
 output = "w70"
 
 [[gates]]
-id     = "gw71"
-kind   = "OR"
+id = "gw71"
+kind = "OR"
 inputs = ["w68", "w69"]
 output = "w71"
 
 [[gates]]
-id     = "gw72"
-kind   = "OR"
+id = "gw72"
+kind = "OR"
 inputs = ["w71", "w70"]
 output = "w72"
 
 [[gates]]
-id     = "gw73"
-kind   = "AND"
+id = "gw73"
+kind = "AND"
 inputs = ["w62", "acc2_previous"]
 output = "w73"
 
 [[gates]]
-id     = "gw74"
-kind   = "AND"
+id = "gw74"
+kind = "AND"
 inputs = ["w2", "w2"]
 output = "w74"
 
 [[gates]]
-id     = "gw75"
-kind   = "AND"
+id = "gw75"
+kind = "AND"
 inputs = ["w6", "w51"]
 output = "w75"
 
 [[gates]]
-id     = "gw76"
-kind   = "OR"
+id = "gw76"
+kind = "OR"
 inputs = ["w73", "w74"]
 output = "w76"
 
 [[gates]]
-id     = "gw77"
-kind   = "OR"
+id = "gw77"
+kind = "OR"
 inputs = ["w76", "w75"]
 output = "w77"
 
 [[gates]]
-id     = "gw78"
-kind   = "AND"
+id = "gw78"
+kind = "AND"
 inputs = ["w62", "acc3_previous"]
 output = "w78"
 
 [[gates]]
-id     = "gw79"
-kind   = "AND"
+id = "gw79"
+kind = "AND"
 inputs = ["w2", "w8"]
 output = "w79"
 
 [[gates]]
-id     = "gw80"
-kind   = "AND"
+id = "gw80"
+kind = "AND"
 inputs = ["w6", "w60"]
 output = "w80"
 
 [[gates]]
-id     = "gw81"
-kind   = "OR"
+id = "gw81"
+kind = "OR"
 inputs = ["w78", "w79"]
 output = "w81"
 
 [[gates]]
-id     = "gw82"
-kind   = "OR"
+id = "gw82"
+kind = "OR"
 inputs = ["w81", "w80"]
 output = "w82"
 
 [[gates]]
-id     = "gw83"
-kind   = "AND"
+id = "gw83"
+kind = "AND"
 inputs = ["w67", "w9"]
 output = "w83"
 
 [[gates]]
-id     = "gw84"
-kind   = "AND"
+id = "gw84"
+kind = "AND"
 inputs = ["w72", "w9"]
 output = "w84"
 
 [[gates]]
-id     = "gw85"
-kind   = "AND"
+id = "gw85"
+kind = "AND"
 inputs = ["w77", "w9"]
 output = "w85"
 
 [[gates]]
-id     = "gw86"
-kind   = "AND"
+id = "gw86"
+kind = "AND"
 inputs = ["w82", "w9"]
 output = "w86"
 
 [[gates]]
-id     = "gw87"
-kind   = "AND"
+id = "gw87"
+kind = "AND"
 inputs = ["w0", "w9"]
 output = "w87"
 
 [[gates]]
-id     = "gw88"
-kind   = "OR"
+id = "gw88"
+kind = "OR"
 inputs = ["pc1_previous", "pc0_previous"]
 output = "w88"
 
 [[gates]]
-id     = "gw89"
-kind   = "AND"
+id = "gw89"
+kind = "AND"
 inputs = ["pc1_previous", "pc0_previous"]
 output = "w89"
 
 [[gates]]
-id     = "gw90"
-kind   = "NOT"
+id = "gw90"
+kind = "NOT"
 inputs = ["w89"]
 output = "w90"
 
 [[gates]]
-id     = "gw91"
-kind   = "AND"
+id = "gw91"
+kind = "AND"
 inputs = ["w88", "w90"]
 output = "w91"
 
 [[gates]]
-id     = "gw92"
-kind   = "AND"
+id = "gw92"
+kind = "AND"
 inputs = ["w91", "w9"]
 output = "w92"
 
 [[gates]]
-id     = "gw93"
-kind   = "NOT"
+id = "gw93"
+kind = "NOT"
 inputs = ["clock"]
 output = "w93"
 
 [[gates]]
-id     = "gw94"
-kind   = "AND"
+id = "gw94"
+kind = "AND"
 inputs = ["w87", "w93"]
 output = "w94"
 
 [[gates]]
-id     = "gw95"
-kind   = "NOT"
+id = "gw95"
+kind = "NOT"
 inputs = ["w93"]
 output = "w95"
 
 [[gates]]
-id     = "gw96"
-kind   = "AND"
+id = "gw96"
+kind = "AND"
 inputs = ["pcm0_previous", "w95"]
 output = "w96"
 
 [[gates]]
-id     = "gw97"
-kind   = "OR"
+id = "gw97"
+kind = "OR"
 inputs = ["w94", "w96"]
 output = "w97"
 
 [[gates]]
-id     = "gw98"
-kind   = "AND"
-inputs = ["w97", "clock"]
+id = "gw97c"
+kind = "AND"
+inputs = ["w87", "pcm0_previous"]
+output = "w97c"
+
+[[gates]]
+id = "gw97k"
+kind = "OR"
+inputs = ["w97", "w97c"]
+output = "w97k"
+
+[[gates]]
+id = "gw98"
+kind = "AND"
+inputs = ["w97k", "clock"]
 output = "w98"
 
 [[gates]]
-id     = "gw99"
-kind   = "AND"
+id = "gw99"
+kind = "AND"
 inputs = ["pc0_previous", "w93"]
 output = "w99"
 
 [[gates]]
-id     = "gw100"
-kind   = "OR"
+id = "gw100"
+kind = "OR"
 inputs = ["w98", "w99"]
 output = "w100"
 
 [[gates]]
-id     = "gw101"
-kind   = "AND"
+id = "gw100c"
+kind = "AND"
+inputs = ["w97k", "pc0_previous"]
+output = "w100c"
+
+[[gates]]
+id = "gw100k"
+kind = "OR"
+inputs = ["w100", "w100c"]
+output = "w100k"
+
+[[gates]]
+id = "gw101"
+kind = "AND"
 inputs = ["w92", "w93"]
 output = "w101"
 
 [[gates]]
-id     = "gw102"
-kind   = "AND"
+id = "gw102"
+kind = "AND"
 inputs = ["pcm1_previous", "w95"]
 output = "w102"
 
 [[gates]]
-id     = "gw103"
-kind   = "OR"
+id = "gw103"
+kind = "OR"
 inputs = ["w101", "w102"]
 output = "w103"
 
 [[gates]]
-id     = "gw104"
-kind   = "AND"
-inputs = ["w103", "clock"]
+id = "gw103c"
+kind = "AND"
+inputs = ["w92", "pcm1_previous"]
+output = "w103c"
+
+[[gates]]
+id = "gw103k"
+kind = "OR"
+inputs = ["w103", "w103c"]
+output = "w103k"
+
+[[gates]]
+id = "gw104"
+kind = "AND"
+inputs = ["w103k", "clock"]
 output = "w104"
 
 [[gates]]
-id     = "gw105"
-kind   = "AND"
+id = "gw105"
+kind = "AND"
 inputs = ["pc1_previous", "w93"]
 output = "w105"
 
 [[gates]]
-id     = "gw106"
-kind   = "OR"
+id = "gw106"
+kind = "OR"
 inputs = ["w104", "w105"]
 output = "w106"
 
 [[gates]]
-id     = "gw107"
-kind   = "AND"
+id = "gw106c"
+kind = "AND"
+inputs = ["w103k", "pc1_previous"]
+output = "w106c"
+
+[[gates]]
+id = "gw106k"
+kind = "OR"
+inputs = ["w106", "w106c"]
+output = "w106k"
+
+[[gates]]
+id = "gw107"
+kind = "AND"
 inputs = ["w83", "w93"]
 output = "w107"
 
 [[gates]]
-id     = "gw108"
-kind   = "AND"
+id = "gw108"
+kind = "AND"
 inputs = ["m0_previous", "w95"]
 output = "w108"
 
 [[gates]]
-id     = "gw109"
-kind   = "OR"
+id = "gw109"
+kind = "OR"
 inputs = ["w107", "w108"]
 output = "w109"
 
 [[gates]]
-id     = "gw110"
-kind   = "AND"
-inputs = ["w109", "clock"]
+id = "gw109c"
+kind = "AND"
+inputs = ["w83", "m0_previous"]
+output = "w109c"
+
+[[gates]]
+id = "gw109k"
+kind = "OR"
+inputs = ["w109", "w109c"]
+output = "w109k"
+
+[[gates]]
+id = "gw110"
+kind = "AND"
+inputs = ["w109k", "clock"]
 output = "w110"
 
 [[gates]]
-id     = "gw111"
-kind   = "AND"
+id = "gw111"
+kind = "AND"
 inputs = ["acc0_previous", "w93"]
 output = "w111"
 
 [[gates]]
-id     = "gw112"
-kind   = "OR"
+id = "gw112"
+kind = "OR"
 inputs = ["w110", "w111"]
 output = "w112"
 
 [[gates]]
-id     = "gw113"
-kind   = "AND"
+id = "gw112c"
+kind = "AND"
+inputs = ["w109k", "acc0_previous"]
+output = "w112c"
+
+[[gates]]
+id = "gw112k"
+kind = "OR"
+inputs = ["w112", "w112c"]
+output = "w112k"
+
+[[gates]]
+id = "gw113"
+kind = "AND"
 inputs = ["w84", "w93"]
 output = "w113"
 
 [[gates]]
-id     = "gw114"
-kind   = "AND"
+id = "gw114"
+kind = "AND"
 inputs = ["m1_previous", "w95"]
 output = "w114"
 
 [[gates]]
-id     = "gw115"
-kind   = "OR"
+id = "gw115"
+kind = "OR"
 inputs = ["w113", "w114"]
 output = "w115"
 
 [[gates]]
-id     = "gw116"
-kind   = "AND"
-inputs = ["w115", "clock"]
+id = "gw115c"
+kind = "AND"
+inputs = ["w84", "m1_previous"]
+output = "w115c"
+
+[[gates]]
+id = "gw115k"
+kind = "OR"
+inputs = ["w115", "w115c"]
+output = "w115k"
+
+[[gates]]
+id = "gw116"
+kind = "AND"
+inputs = ["w115k", "clock"]
 output = "w116"
 
 [[gates]]
-id     = "gw117"
-kind   = "AND"
+id = "gw117"
+kind = "AND"
 inputs = ["acc1_previous", "w93"]
 output = "w117"
 
 [[gates]]
-id     = "gw118"
-kind   = "OR"
+id = "gw118"
+kind = "OR"
 inputs = ["w116", "w117"]
 output = "w118"
 
 [[gates]]
-id     = "gw119"
-kind   = "AND"
+id = "gw118c"
+kind = "AND"
+inputs = ["w115k", "acc1_previous"]
+output = "w118c"
+
+[[gates]]
+id = "gw118k"
+kind = "OR"
+inputs = ["w118", "w118c"]
+output = "w118k"
+
+[[gates]]
+id = "gw119"
+kind = "AND"
 inputs = ["w85", "w93"]
 output = "w119"
 
 [[gates]]
-id     = "gw120"
-kind   = "AND"
+id = "gw120"
+kind = "AND"
 inputs = ["m2_previous", "w95"]
 output = "w120"
 
 [[gates]]
-id     = "gw121"
-kind   = "OR"
+id = "gw121"
+kind = "OR"
 inputs = ["w119", "w120"]
 output = "w121"
 
 [[gates]]
-id     = "gw122"
-kind   = "AND"
-inputs = ["w121", "clock"]
+id = "gw121c"
+kind = "AND"
+inputs = ["w85", "m2_previous"]
+output = "w121c"
+
+[[gates]]
+id = "gw121k"
+kind = "OR"
+inputs = ["w121", "w121c"]
+output = "w121k"
+
+[[gates]]
+id = "gw122"
+kind = "AND"
+inputs = ["w121k", "clock"]
 output = "w122"
 
 [[gates]]
-id     = "gw123"
-kind   = "AND"
+id = "gw123"
+kind = "AND"
 inputs = ["acc2_previous", "w93"]
 output = "w123"
 
 [[gates]]
-id     = "gw124"
-kind   = "OR"
+id = "gw124"
+kind = "OR"
 inputs = ["w122", "w123"]
 output = "w124"
 
 [[gates]]
-id     = "gw125"
-kind   = "AND"
+id = "gw124c"
+kind = "AND"
+inputs = ["w121k", "acc2_previous"]
+output = "w124c"
+
+[[gates]]
+id = "gw124k"
+kind = "OR"
+inputs = ["w124", "w124c"]
+output = "w124k"
+
+[[gates]]
+id = "gw125"
+kind = "AND"
 inputs = ["w86", "w93"]
 output = "w125"
 
 [[gates]]
-id     = "gw126"
-kind   = "AND"
+id = "gw126"
+kind = "AND"
 inputs = ["m3_previous", "w95"]
 output = "w126"
 
 [[gates]]
-id     = "gw127"
-kind   = "OR"
+id = "gw127"
+kind = "OR"
 inputs = ["w125", "w126"]
 output = "w127"
 
 [[gates]]
-id     = "gw128"
-kind   = "AND"
-inputs = ["w127", "clock"]
+id = "gw127c"
+kind = "AND"
+inputs = ["w86", "m3_previous"]
+output = "w127c"
+
+[[gates]]
+id = "gw127k"
+kind = "OR"
+inputs = ["w127", "w127c"]
+output = "w127k"
+
+[[gates]]
+id = "gw128"
+kind = "AND"
+inputs = ["w127k", "clock"]
 output = "w128"
 
 [[gates]]
-id     = "gw129"
-kind   = "AND"
+id = "gw129"
+kind = "AND"
 inputs = ["acc3_previous", "w93"]
 output = "w129"
 
 [[gates]]
-id     = "gw130"
-kind   = "OR"
+id = "gw130"
+kind = "OR"
 inputs = ["w128", "w129"]
 output = "w130"
 
-[[outputs]]
-port   = "pcm0"
-source = "w97"
+[[gates]]
+id = "gw130c"
+kind = "AND"
+inputs = ["w127k", "acc3_previous"]
+output = "w130c"
+
+[[gates]]
+id = "gw130k"
+kind = "OR"
+inputs = ["w130", "w130c"]
+output = "w130k"
 
 [[outputs]]
-port   = "pc0"
-source = "w100"
+port = "pcm0"
+source = "w97k"
 
 [[outputs]]
-port   = "pcm1"
-source = "w103"
+port = "pc0"
+source = "w100k"
 
 [[outputs]]
-port   = "pc1"
-source = "w106"
+port = "pcm1"
+source = "w103k"
 
 [[outputs]]
-port   = "m0"
-source = "w109"
+port = "pc1"
+source = "w106k"
 
 [[outputs]]
-port   = "acc0"
-source = "w112"
+port = "m0"
+source = "w109k"
 
 [[outputs]]
-port   = "m1"
-source = "w115"
+port = "acc0"
+source = "w112k"
 
 [[outputs]]
-port   = "acc1"
-source = "w118"
+port = "m1"
+source = "w115k"
 
 [[outputs]]
-port   = "m2"
-source = "w121"
+port = "acc1"
+source = "w118k"
 
 [[outputs]]
-port   = "acc2"
-source = "w124"
+port = "m2"
+source = "w121k"
 
 [[outputs]]
-port   = "m3"
-source = "w127"
+port = "acc2"
+source = "w124k"
 
 [[outputs]]
-port   = "acc3"
-source = "w130"
+port = "m3"
+source = "w127k"
+
+[[outputs]]
+port = "acc3"
+source = "w130k"
 
 [temporal]
 feedback = [
