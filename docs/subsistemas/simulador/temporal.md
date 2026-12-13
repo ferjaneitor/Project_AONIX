@@ -65,6 +65,11 @@ El **estado** son los valores de las entradas movidas por cables **y** los de
 las externas: con retardo, lo que pase en el siguiente paso depende también del
 reloj anterior.
 
+El recorrido de todas las secuencias usa un estado más pequeño
+(`core_state`): los cables y las entradas `clock`/`enable`. Los datos del paso
+anterior no cuentan porque se reemplazan mientras el reloj está quieto, y un
+latch cerrado no lee su dato; contarlos multiplicaría los pares por 2^entradas.
+
 Las máquinas de referencia siguen la misma regla: recuerdan el reloj (o el
 `enable`) del paso anterior. Un flip-flop toma el dato nuevo si el reloj sube en
 ese paso; un latch D toma el dato nuevo si su `enable` estaba o está activo.

@@ -99,6 +99,50 @@ impl Sequential {
         self.timed.load(&ports, state);
     }
 
+    /// What a step depends on once its data is in place: the wires and the
+    /// inputs tagged `clock` or `enable`. The data of the step before does not
+    /// count: it is replaced while nothing that holds a value moves.
+    pub fn core_state(&self) -> Vec<bool> {
+        let timed = &self.timed;
+        let second = (timed.external_ports().iter().zip(&self.second))
+            .filter(|&(_, &second)| second)
+            .map(|(&input, _)| input);
+        timed
+            .wired_inputs()
+            .iter()
+            .copied()
+            .chain(second)
+            .map(|input| timed.input(input))
+            .collect()
+    }
+
+    /// Goes back to a state from [`Sequential::core_state`] with the data
+    /// inputs already holding those of `external`, calm: the next
+    /// [`Sequential::step`] with `external` moves only the clock or enable.
+    ///
+    /// # Panics
+    ///
+    /// If `core` or `external` has the wrong length.
+    pub fn restore(&mut self, core: &[bool], external: &[bool]) {
+        let ports = self.timed.external_ports().to_vec();
+        assert_eq!(external.len(), ports.len(), "one value per external input");
+        let mut targets: Vec<usize> = self.timed.wired_inputs().to_vec();
+        targets.extend(
+            (ports.iter().zip(&self.second))
+                .filter(|&(_, &second)| second)
+                .map(|(&input, _)| input),
+        );
+        assert_eq!(core.len(), targets.len(), "one value per wire and clock");
+        let mut values = core.to_vec();
+        for ((&input, &value), &second) in ports.iter().zip(external).zip(&self.second) {
+            if !second {
+                targets.push(input);
+                values.push(value);
+            }
+        }
+        self.timed.load(&targets, &values);
+    }
+
     /// Applies the external inputs in two phases, each until calm: first the
     /// data, then those tagged `clock` or `enable`. Returns every output.
     ///

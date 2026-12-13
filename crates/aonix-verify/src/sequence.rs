@@ -46,7 +46,7 @@ pub fn verify_sequence(
     if width > MOST_EXTERNAL {
         return Err(TemporalError::TooWide);
     }
-    let start = (running.state(), 0u64);
+    let start = (running.core_state(), 0u64);
     let mut seen = HashSet::from([start.clone()]);
     // Each pair with the node of `history` that reached it.
     let mut pending = VecDeque::from([(start, None)]);
@@ -75,7 +75,7 @@ pub fn verify_sequence(
                 }
                 rows.into_iter().rev().map(vector).collect()
             };
-            running.set_state(&state);
+            running.restore(&state, &input);
             let outputs = match running.step(&input) {
                 Ok(outputs) => outputs,
                 Err(TemporalError::DoesNotSettle) => {
@@ -93,7 +93,7 @@ pub fn verify_sequence(
                     produced,
                 });
             }
-            let pair = (running.state(), next);
+            let pair = (running.core_state(), next);
             if seen.contains(&pair) {
                 continue;
             }
