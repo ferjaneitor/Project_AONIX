@@ -19,6 +19,35 @@ No hay ningún elemento de memoria: ni registro ni flip-flop primitivo. El latch
 y el flip-flop **salen de las compuertas** y del cable, que es lo que pide R2.
 `clock` es una entrada más, que la secuencia sube y baja.
 
+## Física con retardo (`Timed`)
+
+Desde la [entrega 1](../../proyecto/plan-computadora-entrega-1.md) de la
+computadora el tiempo es real ([diseño §6](../../proyecto/diseno-computadora.md)):
+
+1. **Tiempo discreto.** En el instante `t+1` cada compuerta vale la función de
+   sus entradas en `t`. Un pulso de 1 unidad existe y se propaga: `x AND NOT x`
+   vale 1 durante un instante cuando `x` sube.
+2. **Cables** (`[temporal]`) copian su puerto de salida a su entrada en el mismo
+   instante; el retardo lo ponen las compuertas. Un lazo de cables que no pasa
+   por ninguna compuerta se rechaza (`LoopWithoutGate`).
+3. **Encendido.** En `t = 0` todo vale 0 y todas las compuertas miran sus
+   entradas en el primer instante.
+4. **Tamaño** = compuertas.
+5. **Energía** = cambios de valor de salidas de compuertas.
+6. **Calma**: no queda ninguna compuerta por mirar.
+
+| Función | Qué hace |
+|---------|----------|
+| `Timed::new(circuito, cables)` | Enciende |
+| `set_input(i, v)` | Pone una entrada externa (las movidas por cables no se tocan) |
+| `tick()` | Avanza 1 unidad; devuelve cuántas compuertas cambiaron |
+| `settle(límite)` | Avanza hasta la calma; error si no llega |
+| `recompute()` | Pone cada compuerta en su valor de calma sin que pase el tiempo |
+| `time()`, `energy()` | Unidades y cambios desde el encendido |
+
+Solo se vuelve a mirar lo que leen las señales que cambiaron, así que una
+memoria grande parada no cuesta nada.
+
 ## Un paso de simulación
 
 1. Se aplican las entradas externas (las que no reciben cable).

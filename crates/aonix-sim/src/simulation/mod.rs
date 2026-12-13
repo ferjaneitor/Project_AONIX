@@ -15,8 +15,10 @@
 
 pub mod evaluation;
 mod temporal;
+mod timed;
 
 pub use temporal::{Sequential, TemporalError};
+pub use timed::Timed;
 
 pub use evaluation::{
     MAX_EXHAUSTIVE_INPUT_BITS, eval_block, eval_nodes, exhaustive_blocks, lane_bits, simulate,

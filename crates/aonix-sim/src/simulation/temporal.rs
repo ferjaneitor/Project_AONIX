@@ -20,6 +20,8 @@ pub enum TemporalError {
     DoesNotSettle,
     #[error("too many external inputs to try every one")]
     TooWide,
+    #[error("the loop through output {0:?} goes through no gate")]
+    LoopWithoutGate(String),
 }
 
 /// A circuit running through time. Every wire starts at 0.
