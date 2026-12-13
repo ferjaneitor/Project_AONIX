@@ -137,3 +137,21 @@ fn another_program_is_served_json_lines() {
     assert!(lines.iter().all(|line| line.starts_with('{')), "{printed}");
     assert!(lines[0].contains("\"protocol\":1"), "{printed}");
 }
+
+#[test]
+fn the_binary_takes_a_computer() {
+    let reference = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../aonix-curriculum/reference/level-13"
+    );
+    let data = opened(folder("submit"), "model");
+    let output = Command::new(env!("CARGO_BIN_EXE_aonix-cli"))
+        .args(["submit", "model", reference, "--data"])
+        .arg(&data)
+        .output()
+        .unwrap();
+    let printed = String::from_utf8_lossy(&output.stdout);
+    assert!(output.status.success(), "{printed}");
+    assert!(printed.contains("reward 30"), "{printed}");
+    assert!(printed.contains("suma: passed"), "{printed}");
+}

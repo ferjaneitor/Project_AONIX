@@ -28,6 +28,8 @@ cargo run -q -p aonix-cli -- help
 | `play` | `<agente> [--data <carpeta>]` | Partida de los niveles 0–5, una orden por línea (carpeta por defecto `aonix-data`) |
 | `explain` | `<file.aoncir> [bits]` | Sin bits, un párrafo con lo que calcula; con bits, por qué cada salida vale lo que vale |
 | `run` | `<tarea> [--agent search\|stdin] [--name <agente>] [--data <carpeta>]` | Un episodio del coordinador; con `stdin` imprime el estado y lee una acción por línea |
+| `serve` | `[--data <carpeta>]` | El [protocolo](../../formatos/protocolo.md) para la IA de otro proyecto: JSON por líneas |
+| `submit` | `<agente> <carpeta> [--data <carpeta>]` | Entrega una computadora (nivel 13 en adelante): la verifica, la compara con la referencia humana y la guarda |
 | `help`, `--help`, `-h` | — | Ayuda |
 
 Ejemplo:

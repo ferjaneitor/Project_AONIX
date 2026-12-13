@@ -3,14 +3,18 @@
 //! chooses the lines is on the other side.
 
 use std::io::{self, BufRead, Write};
+use std::path::Path;
 
-use aonix_curriculum::{Catalog, TaskKind, TaskSpec};
+use aonix_curriculum::{Catalog, Session, TaskKind, TaskSpec};
 use aonix_memory::PromotionOutcome;
 use aonix_trans_ai::{AgentEpisode, Step};
 use serde::Deserialize;
 use serde_json::{Value, json};
 
+use aonix_verify::RANDOM_TESTS;
+
 use crate::agent::Agent;
+use crate::computer::SubmitResult;
 use crate::coordinator::{Coordinator, EpisodeResult, catalog_task};
 
 /// Raised only when something is removed, renamed or changes its meaning.
@@ -21,9 +25,32 @@ pub const PROTOCOL: u32 = 1;
 enum Request {
     Hello,
     Tasks,
-    Start { task: String, agent: String },
-    Act { line: String },
+    Start {
+        task: String,
+        agent: String,
+    },
+    Act {
+        line: String,
+    },
     Finish,
+    /// The problems of the computer levels.
+    Problems,
+    /// A computer on one input, counting nothing.
+    Try {
+        folder: String,
+        problem: String,
+        input: Vec<u8>,
+    },
+    /// A version of the agent's computer.
+    Submit {
+        agent: String,
+        folder: String,
+    },
+    /// One line of the game of `agent`: quizzes and typed levels.
+    Game {
+        agent: String,
+        line: String,
+    },
 }
 
 struct Pipe<R, W> {
@@ -112,8 +139,52 @@ impl<R: BufRead, W: Write> Agent for Remote<'_, R, W> {
 pub fn serve(coordinator: &Coordinator, input: impl BufRead, output: impl Write) -> io::Result<()> {
     let catalog = Catalog::builtin().map_err(io::Error::other)?;
     let mut pipe = Pipe { input, output };
+    // The game of one agent at a time, kept open between its lines.
+    let mut game: Option<(String, Session)> = None;
     while let Some(request) = pipe.read()? {
         match request {
+            Ok(Request::Problems) => {
+                pipe.send(&json!({"ok": true, "problems": problems(&catalog)}))?;
+            }
+            Ok(Request::Try {
+                folder,
+                problem,
+                input,
+            }) => match coordinator.try_problem(Path::new(&folder), &problem, &input) {
+                Ok((ran, expected)) => pipe.send(&json!({
+                    "ok": true,
+                    "output": ran.output,
+                    "expected": expected,
+                    "time": ran.time,
+                    "energy": ran.energy,
+                }))?,
+                Err(error) => pipe.refuse(&error.to_string())?,
+            },
+            Ok(Request::Submit { agent, folder }) => {
+                match coordinator.submit(&agent, Path::new(&folder)) {
+                    Ok(result) => pipe.send(&submitted(&result))?,
+                    Err(error) => pipe.refuse(&error.to_string())?,
+                }
+            }
+            Ok(Request::Game { agent, line }) => {
+                if game.as_ref().is_none_or(|(playing, _)| *playing != agent) {
+                    if let Some((_, mut session)) = game.take() {
+                        session.close().map_err(io::Error::other)?;
+                    }
+                    match Session::open(coordinator.data(), &agent) {
+                        Ok(session) => game = Some((agent, session)),
+                        Err(error) => {
+                            pipe.refuse(&error.to_string())?;
+                            continue;
+                        }
+                    }
+                }
+                let (_, session) = game.as_mut().expect("opened above");
+                match session.handle(&line) {
+                    Ok(reply) => pipe.send(&json!({"ok": true, "text": reply.text}))?,
+                    Err(error) => pipe.refuse(&error.to_string())?,
+                }
+            }
             Ok(Request::Hello) => pipe.send(&json!({
                 "ok": true,
                 "protocol": PROTOCOL,
@@ -161,7 +232,71 @@ pub fn serve(coordinator: &Coordinator, input: impl BufRead, output: impl Write)
             Err(why) => pipe.refuse(&why)?,
         }
     }
+    if let Some((_, mut session)) = game {
+        session.close().map_err(io::Error::other)?;
+    }
     Ok(())
+}
+
+/// Every problem of the computer levels, without its inputs.
+fn problems(catalog: &Catalog) -> Vec<Value> {
+    catalog
+        .levels
+        .iter()
+        .flat_map(|level| level.tasks.iter().map(move |task| (level.id, task)))
+        .filter_map(|(level, task)| {
+            let TaskKind::Computer(computer) = &task.kind else {
+                return None;
+            };
+            Some(json!({
+                "id": task.id,
+                "level": level,
+                "goal": computer.goal,
+                "time_weight": computer.time_weight,
+                "energy_weight": computer.energy_weight,
+                "run_ticks": computer.limits.run_ticks,
+                "boot_ticks": computer.limits.boot_ticks,
+                "program_bytes": computer.limits.program_bytes,
+                "gates": computer.limits.gates,
+                "tests": (computer.problem.edge_cases)().len() + RANDOM_TESTS,
+            }))
+        })
+        .collect()
+}
+
+fn submitted(result: &SubmitResult) -> Value {
+    let problems: Vec<Value> = result
+        .problems
+        .iter()
+        .map(|problem| {
+            let report = &problem.report;
+            json!({
+                "id": problem.id,
+                "level": problem.level,
+                "passed": report.passed,
+                "mean_time": report.mean_time,
+                "max_time": report.max_time,
+                "mean_energy": report.mean_energy,
+                "time_ratio": problem.time_ratio,
+                "energy_ratio": problem.energy_ratio,
+                "failure": report.failure.as_ref().map(|failure| json!({
+                    "input": failure.input,
+                    "expected": failure.expected,
+                    "got": failure.got,
+                })),
+            })
+        })
+        .collect();
+    json!({
+        "ok": true,
+        "version": result.version,
+        "gates": result.gates,
+        "area_ratio": result.area_ratio,
+        "levels_passed": result.levels_passed,
+        "reward": result.reward,
+        "record": result.record,
+        "problems": problems,
+    })
 }
 
 /// Every task an episode can be about.

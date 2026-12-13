@@ -1,7 +1,9 @@
 //! The smallest program on the other side of `docs/formatos/protocolo.md`: it
-//! types a fixed solution where a model would choose each line.
+//! checks the version, lists the computer problems and tries a computer on
+//! one input. A model would build that computer; here it is given.
 //!
-//! `cargo run -p aonix-cli --example client -- <path to aonix-cli>`
+//! `cargo run -p aonix-cli --example client -- <path to aonix-cli> <computer folder>`
+//! (for instance `crates/aonix-curriculum/reference/level-13`).
 
 use std::io::{BufRead, BufReader, Write};
 use std::process::{Command, Stdio};
@@ -9,7 +11,9 @@ use std::process::{Command, Stdio};
 use serde_json::{Value, json};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let program = std::env::args().nth(1).unwrap_or("aonix-cli".to_string());
+    let mut arguments = std::env::args().skip(1);
+    let program = arguments.next().unwrap_or("aonix-cli".to_string());
+    let folder = arguments.next().ok_or("give the folder of a computer")?;
     let mut aonix = Command::new(program)
         .args(["serve", "--data", "aonix-data"])
         .stdin(Stdio::piped())
@@ -29,12 +33,20 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     if ask(json!({"cmd": "hello"}))?["protocol"] != 1 {
         return Err("this client speaks protocol 1".into());
     }
-    let mut reply = ask(json!({"cmd": "start", "task": "inverter", "agent": "example"}))?;
-    for line in ["signal s0", "not g0 s0 a", "out y s0", "stop"] {
-        reply = ask(json!({"cmd": "act", "line": line}))?;
+    let listed = ask(json!({"cmd": "problems"}))?;
+    for problem in listed["problems"].as_array().into_iter().flatten() {
+        println!("{}: {}", problem["id"], problem["goal"]);
     }
-    let result = &reply["result"];
-    println!("{} {}", result["verdict"], result["reward"]);
+    let tried = ask(json!({
+        "cmd": "try",
+        "folder": folder,
+        "problem": "suma",
+        "input": [3, 1, 2, 3],
+    }))?;
+    println!(
+        "suma of 1, 2, 3: got {}, expected {}, in {} units",
+        tried["output"], tried["expected"], tried["time"]
+    );
     drop(input); // Closing the stream ends the process.
     aonix.wait()?;
     Ok(())

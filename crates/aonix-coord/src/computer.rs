@@ -76,7 +76,8 @@ pub struct SubmitResult {
 #[derive(Serialize)]
 struct Record<'a> {
     agent: &'a str,
-    seed: u64,
+    /// As text: a seed is any u64 and TOML integers stop at i64::MAX.
+    seed: String,
     gates: usize,
     area_ratio: f64,
     reward: f64,
@@ -245,7 +246,7 @@ impl Coordinator {
         let (version, record) = self.keep(agent, &text, &problems, &programs)?;
         let written = Record {
             agent,
-            seed,
+            seed: seed.to_string(),
             gates,
             area_ratio,
             reward,
@@ -350,5 +351,26 @@ impl Coordinator {
         let ran =
             run(&computer, &program, input, &task.limits).map_err(crate::coordinator::platform)?;
         Ok((ran, (task.problem.expected)(input)))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A seed is any u64; TOML integers stop at i64::MAX.
+    #[test]
+    fn any_seed_can_be_kept() {
+        let record = Record {
+            agent: "model",
+            seed: u64::MAX.to_string(),
+            gates: 1,
+            area_ratio: 1.0,
+            reward: 0.0,
+            levels_passed: &[],
+            problems: Vec::new(),
+        };
+        let text = toml::to_string(&record).unwrap();
+        assert!(text.contains(&u64::MAX.to_string()), "{text}");
     }
 }

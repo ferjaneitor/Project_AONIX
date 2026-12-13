@@ -17,6 +17,7 @@
 //! aonix explain      <file.aoncir> [bits]     say what it computes, or why for one input
 //! aonix run          <task> [--agent search|stdin] [--name <agent>] [--data <folder>]
 //! aonix serve        [--data <folder>]      JSON lines for a program in another project
+//! aonix submit       <agent> <folder> [--data <folder>]  deliver a computer (level 13 on)
 //! aonix help                                  show this help
 //! ```
 
@@ -60,6 +61,7 @@ fn run(args: &[String]) -> Result<(), String> {
         Some("explain") => cmd_explain(args.get(2), args.get(3)),
         Some("run") => cmd_run(args.get(2..).unwrap_or_default()),
         Some("serve") => cmd_serve(args.get(2..).unwrap_or_default()),
+        Some("submit") => cmd_submit(args.get(2..).unwrap_or_default()),
         Some("help") | Some("--help") | Some("-h") | None => {
             print_usage();
             Ok(())
@@ -391,6 +393,48 @@ fn cmd_serve(args: &[String]) -> Result<(), String> {
     .map_err(|error| error.to_string())
 }
 
+/// Delivers the computer in a folder (`computer.aoncir`, `programs/*.bin`).
+fn cmd_submit(args: &[String]) -> Result<(), String> {
+    const USAGE: &str = "usage: aonix-cli submit <agent> <folder> [--data <folder>]";
+    let (agent, folder, data) = match args {
+        [agent, folder] => (agent, folder, "aonix-data"),
+        [agent, folder, flag, data] if flag == "--data" => (agent, folder, data.as_str()),
+        _ => return Err(USAGE.into()),
+    };
+    let result = Coordinator::new(data)
+        .submit(agent, Path::new(folder))
+        .map_err(|error| error.to_string())?;
+    println!(
+        "version {} of {agent}: {} gates ({:.2} of the humans' size)",
+        result.version,
+        result.gates,
+        1.0 / result.area_ratio
+    );
+    for problem in &result.problems {
+        match &problem.report.failure {
+            None => println!(
+                "{}: passed, {:.0} units, {:.0} changes ({:.2}x and {:.2}x the humans)",
+                problem.id,
+                problem.report.mean_time,
+                problem.report.mean_energy,
+                problem.time_ratio,
+                problem.energy_ratio
+            ),
+            Some(failure) => println!(
+                "{}: failed on {:?}: expected {:?}, got {}",
+                problem.id, failure.input, failure.expected, failure.got
+            ),
+        }
+    }
+    println!(
+        "levels passed {:?}, reward {}, kept in {}",
+        result.levels_passed,
+        result.reward,
+        result.record.display()
+    );
+    Ok(())
+}
+
 /// Without bits, what the circuit computes; with them, why each output has its
 /// value for that input.
 fn cmd_explain(path: Option<&String>, bits: Option<&String>) -> Result<(), String> {
@@ -487,5 +531,6 @@ fn print_usage() {
     println!("  explain      <file.aoncir> [bits]   say what it computes, or why for one input");
     println!("  run          <task> [--agent search|stdin] [--name <agent>] [--data <dir>]");
     println!("  serve        [--data <dir>]         JSON lines for a program in another project");
+    println!("  submit       <agent> <folder> [--data <dir>]  deliver a computer (level 13 on)");
     println!("  help                                show this help");
 }

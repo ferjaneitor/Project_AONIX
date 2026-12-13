@@ -134,3 +134,69 @@ fn a_mistake_gets_an_error_and_changes_nothing() {
     assert_eq!(replies[wrong.len() + 2]["ok"], false);
     assert_eq!(replies.last().unwrap()["step"]["accepted"], true);
 }
+
+/// A folder with the human reference of level 13, as an agent would deliver it.
+fn reference_version(at: &std::path::Path) -> PathBuf {
+    let reference = Catalog::builtin().unwrap().levels[13].reference().unwrap();
+    std::fs::create_dir_all(at.join("programs")).unwrap();
+    std::fs::write(
+        at.join("computer.aoncir"),
+        aonix::format::aoncir::write_document(&reference.computer),
+    )
+    .unwrap();
+    for (id, program) in &reference.programs {
+        std::fs::write(at.join(format!("programs/{id}.bin")), program).unwrap();
+    }
+    at.to_path_buf()
+}
+
+#[test]
+fn problems_lists_level_13() {
+    let replies = talk(&folder("problems"), &[r#"{"cmd":"problems"}"#.into()]);
+    let problems = replies[0]["problems"].as_array().unwrap();
+    let ids: Vec<&str> = problems.iter().map(|p| p["id"].as_str().unwrap()).collect();
+    assert_eq!(ids, ["eco", "suma", "maximo"]);
+    assert_eq!(problems[1]["level"], 13);
+    assert_eq!(problems[1]["time_weight"], 0.7);
+    assert!(problems[1]["tests"].as_u64().unwrap() > 32);
+}
+
+#[test]
+fn the_game_answers_through_the_protocol() {
+    let line = json!({"cmd": "game", "agent": "fresh", "line": "tasks"}).to_string();
+    let replies = talk(&folder("game"), &[line]);
+    assert_eq!(replies[0]["ok"], true);
+    let text = replies[0]["text"].as_str().unwrap();
+    assert!(text.contains("world_identify_gate_types"), "{text}");
+}
+
+#[test]
+fn a_program_delivers_a_computer_through_the_protocol() {
+    let data = folder("deliver");
+    let delivered = reference_version(&data.join("delivery"));
+    let path = delivered.display().to_string();
+    let replies = talk(
+        &data,
+        &[
+            json!({"cmd": "try", "folder": path, "problem": "suma", "input": [3, 1, 2, 3]})
+                .to_string(),
+            json!({"cmd": "submit", "agent": "model", "folder": path}).to_string(),
+        ],
+    );
+    assert_eq!(replies[0]["output"], json!([6]));
+    assert_eq!(replies[0]["expected"], json!([6]));
+    assert!(replies[0]["time"].as_u64().unwrap() > 0);
+    let submitted = &replies[1];
+    assert_eq!(submitted["levels_passed"], json!([13]));
+    assert_eq!(submitted["reward"], 30.0);
+    assert_eq!(submitted["problems"][0]["passed"], true);
+    assert_eq!(submitted["problems"][0]["failure"], Value::Null);
+}
+
+#[test]
+fn start_of_a_closed_level_is_refused() {
+    let line = json!({"cmd": "start", "task": "inverter", "agent": "fresh"}).to_string();
+    let replies = talk(&folder("closed"), &[line]);
+    assert_eq!(replies[0]["ok"], false);
+    assert!(replies[0]["error"].as_str().unwrap().contains("not open"));
+}

@@ -48,6 +48,15 @@ se bloquea al escribir. Cada proceso juega un episodio a la vez.
 | `start` | `task`, `agent` | entre episodios | `state` |
 | `act` | `line` | dentro de un episodio | `step` y `state`; o `step` y `result` |
 | `finish` | — | dentro de un episodio | `result` (se abandona) |
+| `game` | `agent`, `line` | entre episodios | `text`: la respuesta de la partida de ese agente |
+| `problems` | — | entre episodios | `problems`: los de las computadoras (nivel 13 en adelante) |
+| `try` | `folder`, `problem`, `input` | entre episodios | `output`, `expected`, `time`, `energy` |
+| `submit` | `agent`, `folder` | entre episodios | la versión verificada y premiada (ver abajo) |
+
+**Los niveles se abren en orden.** `start` rechaza una tarea de un nivel que el
+agente aún no ha abierto, y `submit` exige el 13 abierto. Los niveles de
+preguntas (el 0) y los que se teclean se juegan también con `game`, que lleva la
+partida del agente línea a línea (`tasks`, `play <tarea>`, la respuesta…).
 
 Toda respuesta trae `ok`. **El episodio termina cuando la respuesta trae
 `result`.**
@@ -149,6 +158,31 @@ Un intento correcto suma como mínimo 1; uno incorrecto, como máximo 0,5.
 Un episodio se corta solo a las 100 000 líneas o tras 100 rechazos seguidos: esa
 respuesta ya trae `result`.
 
+## Computadoras (nivel 13 en adelante)
+
+Desde el nivel 13 no se teclean compuertas: se entrega **una computadora
+entera** en una carpeta, con `computer.aoncir` y `programs/<problema>.bin`. La
+interfaz de la computadora, el arranque y la medida están en
+[computadora](../subsistemas/computadora/interno.md).
+
+`problems` dice, por problema: `id`, `level`, `goal`, `time_weight`,
+`energy_weight`, `run_ticks`, `boot_ticks`, `program_bytes`, `gates` (máximo) y
+`tests` (cuántas entradas se prueban).
+
+`submit` responde `version`, `gates`, `area_ratio` (compuertas de los humanos
+entre las propias), `levels_passed`, `reward`, `record` (dónde quedó guardada) y
+`problems`: por cada uno `passed`, `mean_time`, `max_time`, `mean_energy`,
+`time_ratio`, `energy_ratio` (humanos entre IA: por encima de 1, mejor que los
+humanos) y `failure` (`input`, `expected`, `got`) o `null`. Las entradas se
+generan con una semilla nueva en cada entrega: no se pueden memorizar.
+
+```text
+→ {"cmd":"try","folder":"mi_cpu","problem":"suma","input":[3,1,2,3]}
+← {"ok":true,"output":[6],"expected":[6],"time":4798,"energy":…}
+→ {"cmd":"submit","agent":"mi_modelo","folder":"mi_cpu"}
+← {"ok":true,"version":1,"levels_passed":[13],"reward":30.0, …}
+```
+
 ## Versiones
 
 `protocol` es un entero. **No cambia** al añadir campos, órdenes o valores: el
@@ -162,9 +196,10 @@ no usa la hora ni el azar.
 ## Cliente mínimo
 
 [`crates/aonix-cli/examples/client.rs`](../../crates/aonix-cli/examples/client.rs):
-arranca AONIX, comprueba la versión y resuelve el inversor con las líneas fijas
-donde un modelo elegiría. Se compila con el proyecto, así que no se queda atrás.
+arranca AONIX, comprueba la versión, lista los problemas de computadora y prueba
+una computadora con `try`. Se compila con el proyecto, así que no se queda
+atrás.
 
 ```powershell
-cargo build --release -p aonix-cli; cargo run --release -p aonix-cli --example client -- target/release/aonix-cli
+cargo build --release -p aonix-cli; cargo run --release -p aonix-cli --example client -- target/release/aonix-cli crates/aonix-curriculum/reference/level-13
 ```
