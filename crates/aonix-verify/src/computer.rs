@@ -306,7 +306,9 @@ pub struct ProblemReport {
 }
 
 /// Runs `computer` with `program` on every input of [`inputs`]`(problem,
-/// seed)`; stops at the first that comes out wrong.
+/// seed)` and reports the first, in their order, that comes out wrong. The
+/// runs are independent, so they share the cores; the result does not depend
+/// on how many there are.
 pub fn verify_problem(
     computer: &CircuitDocument,
     program: &[u8],
@@ -315,10 +317,29 @@ pub fn verify_problem(
     limits: &Limits,
 ) -> ProblemReport {
     let all = inputs(problem, seed);
+    let threads = std::thread::available_parallelism().map_or(1, |cores| cores.get());
+    let per_thread = all.len().div_ceil(threads).max(1);
+    let runs: Vec<Result<Run, RunError>> = std::thread::scope(|scope| {
+        let handles: Vec<_> = all
+            .chunks(per_thread)
+            .map(|chunk| {
+                scope.spawn(move || {
+                    let ran: Vec<_> = (chunk.iter())
+                        .map(|input| run(computer, program, input, limits))
+                        .collect();
+                    ran
+                })
+            })
+            .collect();
+        handles
+            .into_iter()
+            .flat_map(|handle| handle.join().expect("a run does not panic"))
+            .collect()
+    });
     let (mut time, mut energy, mut max_time) = (0u64, 0u64, 0u64);
-    for input in &all {
+    for (input, ran) in all.iter().zip(runs) {
         let expected = (problem.expected)(input);
-        let got = match run(computer, program, input, limits) {
+        let got = match ran {
             Ok(done) if done.output == expected => {
                 time += done.time;
                 energy += done.energy;

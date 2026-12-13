@@ -15,8 +15,10 @@ use super::temporal::TemporalError;
 #[derive(Debug, Clone)]
 pub struct Timed {
     netlist: Netlist,
-    /// Gates that read each node.
-    readers: Vec<Vec<usize>>,
+    /// Gates that read node `n`: `readers[reader_start[n]..reader_start[n + 1]]`,
+    /// all in one block for speed.
+    reader_start: Vec<usize>,
+    readers: Vec<usize>,
     /// Input ports each node feeds through a wire, by way of an output port.
     feeds: Vec<Vec<usize>>,
     /// Whether a wire drives each input port.
@@ -29,6 +31,10 @@ pub struct Timed {
     /// Gates to look at in the next tick.
     pending: Vec<usize>,
     queued: Vec<bool>,
+    /// Buffers kept between ticks so that a tick allocates nothing.
+    looked: Vec<usize>,
+    changes: Vec<(usize, bool)>,
+    copies: Vec<usize>,
     time: u64,
     energy: u64,
 }
@@ -84,16 +90,24 @@ impl Timed {
                 at = source;
             }
         }
-        let mut readers = vec![Vec::new(); netlist.node_count()];
+        let mut by_node = vec![Vec::new(); netlist.node_count()];
         for (gate, operands) in netlist.gates().iter().enumerate() {
-            readers[operands.a].push(gate);
+            by_node[operands.a].push(gate);
             if operands.b != operands.a {
-                readers[operands.b].push(gate);
+                by_node[operands.b].push(gate);
             }
         }
+        let mut reader_start = Vec::with_capacity(by_node.len() + 1);
+        let mut readers = Vec::new();
+        for gates in &by_node {
+            reader_start.push(readers.len());
+            readers.extend_from_slice(gates);
+        }
+        reader_start.push(readers.len());
         let gates = netlist.gates().len();
         let node_count = netlist.node_count();
         Ok(Self {
+            reader_start,
             readers,
             feeds,
             wired_inputs: (0..inputs).filter(|&input| wired[input]).collect(),
@@ -103,6 +117,9 @@ impl Timed {
             values: vec![false; node_count],
             pending: (0..gates).collect(),
             queued: vec![true; gates],
+            looked: Vec::new(),
+            changes: Vec::new(),
+            copies: Vec::new(),
             time: 0,
             energy: 0,
             netlist,
@@ -110,8 +127,10 @@ impl Timed {
     }
 
     fn schedule_readers(&mut self, node: usize) {
-        for &gate in &self.readers[node] {
-            if !std::mem::replace(&mut self.queued[gate], true) {
+        for at in self.reader_start[node]..self.reader_start[node + 1] {
+            let gate = self.readers[at];
+            if !self.queued[gate] {
+                self.queued[gate] = true;
                 self.pending.push(gate);
             }
         }
@@ -122,7 +141,11 @@ impl Timed {
     fn changed(&mut self, node: usize, value: bool) {
         self.values[node] = value;
         self.schedule_readers(node);
-        let mut copies = self.feeds[node].clone();
+        if self.feeds[node].is_empty() {
+            return;
+        }
+        let mut copies = std::mem::take(&mut self.copies);
+        copies.extend_from_slice(&self.feeds[node]);
         while let Some(input) = copies.pop() {
             if self.values[input] != value {
                 self.values[input] = value;
@@ -130,6 +153,7 @@ impl Timed {
                 copies.extend_from_slice(&self.feeds[input]);
             }
         }
+        self.copies = copies;
     }
 
     /// Sets input port number `input`.
@@ -173,24 +197,28 @@ impl Timed {
     /// One unit of time. Returns how many gates changed.
     pub fn tick(&mut self) -> usize {
         self.time += 1;
-        let looked = std::mem::take(&mut self.pending);
+        let mut looked = std::mem::take(&mut self.looked);
+        std::mem::swap(&mut looked, &mut self.pending);
+        let mut changes = std::mem::take(&mut self.changes);
         let inputs = self.netlist.input_count();
         // Every gate reads the values of the previous instant.
-        let changes: Vec<(usize, bool)> = looked
-            .iter()
-            .filter_map(|&gate| {
-                let value = self.value_of(gate);
-                (value != self.values[inputs + gate]).then_some((inputs + gate, value))
-            })
-            .collect();
         for &gate in &looked {
             self.queued[gate] = false;
+            let value = self.value_of(gate);
+            if value != self.values[inputs + gate] {
+                changes.push((inputs + gate, value));
+            }
         }
-        self.energy += changes.len() as u64;
+        let count = changes.len();
+        self.energy += count as u64;
         for &(node, value) in &changes {
             self.changed(node, value);
         }
-        changes.len()
+        changes.clear();
+        looked.clear();
+        self.changes = changes;
+        self.looked = looked;
+        count
     }
 
     /// Whether nothing would change in the next tick.

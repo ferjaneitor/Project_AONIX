@@ -34,6 +34,60 @@ pub struct Level {
     /// Solutions that must share a signal between two outputs.
     pub sharing_required: usize,
     pub tasks: Vec<Task>,
+    reference: Option<&'static ReferenceFiles>,
+}
+
+/// The files of a human reference computer, compiled in
+/// (`crates/aonix-curriculum/reference/`, written by `aonix-reference`).
+struct ReferenceFiles {
+    computer: &'static str,
+    programs: &'static [(&'static str, &'static [u8])],
+}
+
+static REFERENCES: [(u8, ReferenceFiles); 1] = [(
+    13,
+    ReferenceFiles {
+        computer: include_str!("../reference/level-13/computer.aoncir"),
+        programs: &[
+            (
+                "eco",
+                include_bytes!("../reference/level-13/programs/eco.bin"),
+            ),
+            (
+                "suma",
+                include_bytes!("../reference/level-13/programs/suma.bin"),
+            ),
+            (
+                "maximo",
+                include_bytes!("../reference/level-13/programs/maximo.bin"),
+            ),
+        ],
+    },
+)];
+
+/// A computer made by people, and its programs: what an agent is compared
+/// with. Never shown to an agent.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Reference {
+    pub computer: aoncir::CircuitDocument,
+    /// By problem id.
+    pub programs: BTreeMap<String, Vec<u8>>,
+}
+
+impl Level {
+    /// The reference computer of this level, if it has one. Read on each
+    /// call: it is large and seldom needed.
+    pub fn reference(&self) -> Option<Reference> {
+        let files = self.reference?;
+        let computer = aoncir::parse_document(files.computer)
+            .expect("the saved reference is checked by aonix-reference");
+        let programs = files
+            .programs
+            .iter()
+            .map(|&(id, bytes)| (id.to_string(), bytes.to_vec()))
+            .collect();
+        Some(Reference { computer, programs })
+    }
 }
 
 pub struct Task {
@@ -176,10 +230,13 @@ impl Catalog {
     ///
     /// Only if a file of the crate is wrong, which the tests rule out.
     pub fn builtin() -> Result<Self, CatalogError> {
-        let levels = LEVELS
+        let mut levels = LEVELS
             .iter()
             .map(|text| parse_level(text))
             .collect::<Result<Vec<_>, _>>()?;
+        for (id, files) in &REFERENCES {
+            levels[usize::from(*id)].reference = Some(files);
+        }
         let mut ids = BTreeSet::new();
         for (number, level) in levels.iter().enumerate() {
             if usize::from(level.id) != number {
@@ -292,6 +349,7 @@ pub fn parse_level(text: &str) -> Result<Level, CatalogError> {
         gate_factor_percent: header.gate_factor_percent,
         sharing_required: header.sharing_required,
         tasks,
+        reference: None,
     })
 }
 
